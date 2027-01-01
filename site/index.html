@@ -4,7 +4,7 @@
  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open lesson menu">☰</button>
  <a class="brand" href="#" id="brandHome"><span class="brand-mark">&gt;_</span><span>Sysadmin <b>Academy</b><small>by Alby · free forever</small></span></a>
  <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search lessons…  ( / )" aria-label="Search lessons"></label>
- <div class="top-actions">
+ <div class="xp-pill" id="xpPill" title="Your XP, level and course progress">⭐ 0 XP</div><div class="top-actions">
   <button class="chip-btn" id="roadmapBtn">Roadmap</button>
   <button class="chip-btn" id="themeBtn" aria-label="Toggle light or dark theme">☀ Light</button>
   <button class="chip-btn accent" id="installBtn" hidden>Install app</button>
@@ -29,7 +29,7 @@
    <p class="eyebrow" id="heroEyebrow">NETWORKING · BEGINNER</p>
    <h1 id="lessonTitle">Loading…</h1>
    <p class="lede" id="lessonSummary"></p>
-   <div class="hero-meta"><span id="lessonMins"></span><span id="lessonLevel"></span><button class="chip-btn" id="bookmarkBtn">☆ Bookmark</button><button class="chip-btn" id="completeBtn">Mark complete</button></div>
+   <div class="lesson-stars" id="lessonStars" aria-label="Stars earned in this lesson"></div><div class="hero-meta"><span id="lessonMins"></span><span id="lessonLevel"></span><button class="chip-btn" id="bookmarkBtn">☆ Bookmark</button><button class="chip-btn" id="completeBtn">Mark complete</button></div>
   </section>
 
   <section class="stage-card" aria-label="Animated diagram">
@@ -118,5 +118,5 @@
 </nav>
 <dialog id="roadmapDialog"><div class="dialog-head"><h2>Scratch → Advanced roadmap</h2><button class="icon-btn" id="roadmapClose" aria-label="Close roadmap">✕</button></div><div id="roadmapBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=3"></script>
+<script src="lessons.js?v=3"></script><script src="app.js?v=3"></script>
 </body></html>

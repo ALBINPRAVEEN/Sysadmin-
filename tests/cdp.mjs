@@ -27,10 +27,10 @@ check('packet flow table rows+legend',await ev(`document.querySelectorAll('#flow
 await ev(`document.querySelectorAll('#flowBody tr')[2].click()`);
 check('flow row click sets step+highlight',await ev(`document.querySelector('#stepCount').textContent.startsWith('Step 3')&&document.querySelectorAll('#flowBody tr')[2].classList.contains('on')`));
 await ev(`document.querySelector('#viewSequenceBtn').click()`);
-check('sequence view lifelines+msgs',await ev(`document.querySelectorAll('.seq-actor').length===5&&document.querySelectorAll('.seq-msg').length===5&&document.querySelector('#viewSequenceBtn').classList.contains('on')`));
+check('sequence view lifelines+msgs',await ev(`document.querySelectorAll('.seq-actor').length===6&&document.querySelectorAll('.seq-msg').length===5&&document.querySelector('#viewSequenceBtn').classList.contains('on')`));
 await ev(`document.querySelector('.stage-card').scrollIntoView()`);await sleep(500);await shot('desktop-1440-sequence.png',1440,1000);
 await ev(`document.querySelector('#viewNetworkBtn').click();document.querySelector('#restartBtn').click()`);await sleep(300);
-check('network isometric view back',await ev(`document.querySelectorAll('.iso-top').length===5&&document.querySelector('#viewNetworkBtn').classList.contains('on')`));
+check('network isometric view back',await ev(`document.querySelectorAll('.iso-top').length===6&&document.querySelector('#viewNetworkBtn').classList.contains('on')`));
 check('bottom playbar controls',await ev(`!!document.querySelector('.playbar #playBtn')&&!!document.querySelector('.playbar #nextStepBtn')&&getComputedStyle(document.querySelector('.playbar')).position==='sticky'`));
 check('5 tracks + all',await ev(`document.querySelectorAll('#trackTabs button').length===6`));
 await ev(`document.querySelector('#playBtn').click()`);await sleep(200);await ev(`document.querySelector('#restartBtn').click()`);await sleep(2300);
@@ -46,6 +46,7 @@ const samples=await ev(`(async()=>{const p=document.querySelector('#packet');con
 const maxJump=Math.max(...samples.slice(1).map((a,i)=>Math.hypot(a[0]-samples[i][0],a[1]-samples[i][1])));
 console.log('packet samples',JSON.stringify(samples),'maxJump',Math.round(maxJump));
 check('packet travels continuously no jumps',maxJump<190&&samples.some(a=>a[0]>200));
+check('path Client Switch Router Firewall Internet Server',await ev(`(()=>{const t=[...document.querySelectorAll('#stageSvg .node text')].map(e=>e.textContent);const order=['Client','Switch','Router','Firewall','Internet','Server'].map(n=>t.indexOf(n));return order.every((v,i)=>v>=0&&(i===0||v>order[i-1]))})()`));
 check('route highlighted',await ev(`document.querySelectorAll('#stageSvg .edge.route').length>=1`));
 check('speed select',await ev(`(()=>{const s=document.querySelector('#speedSel');s.value='600';s.dispatchEvent(new Event('change'));return s.value==='600'})()`));
 // lab: goal ping gateway, ping 8.8.8.8, tracert
@@ -61,6 +62,7 @@ check('lab reset',await ev(`document.querySelector('#labStatus').textContent==='
 await ev(`document.querySelectorAll('#quizOpts button')[1].click()`);
 check('quiz correct feedback',await ev(`document.querySelector('#quizFeedback').textContent.includes('Correct')`));
 await ev(`document.querySelector('#completeBtn').click()`);
+check('xp pill + stars everywhere',await ev(`document.querySelector('#xpPill').textContent.includes('XP')&&document.querySelectorAll('#lessonStars .star-chip').length===3&&document.querySelector('#lessonStars').textContent.includes('Quiz')`));
 check('progress updates',await ev(`document.querySelector('#progressText').textContent.startsWith('1 of 41')`));
 await ev(`document.querySelector('#bookmarkBtn').click()`);
 check('bookmark toggles',await ev(`document.querySelector('#bookmarkBtn').textContent.includes('Bookmarked')`));

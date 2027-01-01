@@ -134,3 +134,19 @@ body.light .spec-table th{color:#1746b8}
 .cmd-chip{background:#0b0c12;border:1px solid var(--accent2);color:#7ef0d4;border-radius:9px;padding:5px 11px;margin-right:9px;font-family:ui-monospace,Consolas,monospace;font-size:14.5px;transition:.2s}
 .cmd-chip:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(45,212,191,.3)}
 .cmd-note{font-size:13.5px;margin:11px 0 0}
+.xp-pill{background:linear-gradient(135deg,rgba(251,191,36,.22),var(--panel));border:1px solid rgba(251,191,36,.55);border-radius:999px;padding:8px 15px;font-weight:800;white-space:nowrap}
+.lesson-stars{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.star-chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 13px;font-weight:700}
+.star-chip.on{color:#fbbf24;border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.12)}
+.star-total{color:var(--muted);font-weight:700}
+.list-stars{color:#fbbf24;font-size:12px;letter-spacing:2px}
+@media(max-width:680px){
+ .topbar{flex-wrap:wrap}.search{display:flex;order:5;flex-basis:100%;max-width:none;margin:0}
+ .stage-head{flex-direction:column}.view-toggle{width:100%}.view-toggle button{flex:1}
+ .toast{bottom:158px}.xp-pill{padding:7px 11px;font-size:14px}
+}
+@media(max-width:1100px){.search{max-width:260px}.brand small{display:none}#roadmapBtn{display:none}.xp-pill{font-size:13.5px;padding:7px 11px}}
+@media(max-width:680px){.search{max-width:none}}
+.flow-path{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;white-space:nowrap}
+@media(max-width:1020px){.topbar{flex-wrap:wrap}.search{order:5;flex-basis:100%;max-width:none;margin:0}}
+.shell>*{min-width:0}.main>*{min-width:0}.flow-card,.overview-card,.stage-card{min-width:0;overflow:hidden}
