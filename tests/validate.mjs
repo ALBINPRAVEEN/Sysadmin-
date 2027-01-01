@@ -61,3 +61,15 @@ for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing sta
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
 for(const icon of manifest.icons){assert.ok(fs.existsSync(icon.src));assert.ok(cached.includes(icon.src));}
 console.log('PASS: all HTML and manifest references exist and are included in the offline cache.');
+vm.runInContext(fs.readFileSync('courses/fulltime/weeks.js','utf8')+'\n'+fs.readFileSync('courses/fulltime/interviews.js','utf8')+'\nglobalThis.fullTime={FULLTIME_WEEKS,FULLTIME_HOURS,INTERVIEW_CASES};',ctx);
+const {FULLTIME_WEEKS:weeks,FULLTIME_HOURS:hours,INTERVIEW_CASES:interviews}=ctx.fullTime;
+assert.equal(weeks.length,140);
+assert.equal(Object.values(hours).reduce((n,x)=>n+x,0),35);
+for(let i=1;i<=7;i++)assert.equal(weeks.filter(w=>w.term===i).length,20);
+assert.equal(new Set(weeks.map(w=>w.title)).size,140);
+assert.equal(new Set(weeks.map(w=>w.lab)).size,140);
+assert.ok(weeks.every((w,i)=>w.week===i+1&&w.lab.length>30&&w.evidence.length>20&&Courses.some(c=>c.code===w.course&&c.term===w.term)));
+assert.deepEqual(Array.from(weeks.flatMap(w=>w.ids)),Array.from(ordered),'Weekly reading must preserve complete prerequisite-safe course order');
+assert.equal(interviews.length,32);
+assert.ok(interviews.every(i=>i.length===4&&i[0].length>2&&i.slice(1).every(x=>x.length>10)));
+console.log('PASS: 140 unique weekly lab/project briefs, 4,900 planned hours, all readings assigned in course order, 32 interview/practical cases.');

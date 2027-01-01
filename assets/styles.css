@@ -399,3 +399,21 @@ footer a{color:var(--accent2);font-weight:650;text-decoration:underline;text-und
 #feedbackForm select,#feedbackForm textarea,#feedbackForm input:not([type=hidden]){width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:12px;font:inherit}
 #feedbackForm textarea{resize:vertical;min-height:100px}
 .feedback-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+
+#fullTimeSection,#interviewSection{scroll-margin-top:100px}
+.experience-notice{padding:16px;border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:12px;background:var(--panel)}
+.week-controls{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:16px 0}
+.week-controls label{display:grid;gap:5px;min-width:0;font-weight:600}
+.week-controls select{width:100%;min-width:0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.week-hours{font-weight:600;color:var(--accent2);white-space:nowrap}
+.week-work{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.week-work>div,.week-time>div{padding:12px;background:var(--panel2);border-radius:12px;min-width:0}
+.week-time{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.week-time>div{display:flex;flex-direction:column}.week-time strong{font-size:1.3rem}
+.week-reading{display:flex;flex-wrap:wrap;gap:8px;max-height:360px;overflow:auto;padding:4px}
+.week-reading button{white-space:normal;text-align:left}
+.week-refs{margin:14px 0;overflow-wrap:anywhere}
+.interview-case{margin:8px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.interview-case summary,.week-refs summary{cursor:pointer}
+.interview-case details{margin:10px 0;padding:12px;background:var(--panel2);border-radius:8px}
+@media(max-width:680px){.week-controls,.week-work{grid-template-columns:1fr}.week-hours{white-space:normal}}
