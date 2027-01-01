@@ -1,6 +1,25 @@
 # Sysadmin Academy
 
-Free, browser-based system administration learning. The curriculum starts with computer fundamentals and links to networking, security, Linux, Windows, infrastructure, and professional IT workflows.
+Free, browser-based system administration learning — from non-tech beginner to job-ready sysadmin. The curriculum starts with computer fundamentals and links to networking, security, Linux, Windows, infrastructure, and professional IT workflows.
+
+**Live:** https://sysadmin.albinpraveen.com/ · **Dev preview:** https://dev.sysadmin-academy-3ar.pages.dev/
+
+![Home](docs/screenshots/home.svg)
+
+![Packet travel](docs/screenshots/packet-travel.svg)
+
+![Practice tools](docs/screenshots/practice-tools.svg)
+
+![Official labs](docs/screenshots/official-labs.svg)
+
+## What's inside
+
+- 127 animated lessons, 400 evidence cards, 1,000 practice drills (1,527 items)
+- 22 courses, 140-week guided plan, 18 certification paths, 12 official vendor labs
+- 500 troubleshooting ticket scenarios, 34 cheat sheets (353 entries), 8,000 interview questions with answers (1,000 per role × 8 roles)
+- Practice tools: Explain like a beginner, command playground, network builder, subnet calculator, interview mock, weak-topic detector
+- Pro practice studio: packet capture viewer (120 packets), AD/Entra simulator (120), log analyzer (120), config validator (120), incident game (100), cert exam simulator (125-question bank)
+- Clean one-row section finder, phone header auto-minimizes while scrolling, offline support, no accounts
 
 ## Run locally
 No build process or dependencies are needed. From the repository root:
