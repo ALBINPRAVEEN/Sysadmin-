@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v27-dev')&&html.includes('?v=27')&&html.includes('app/dev.js'),'v27 dev cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v28-dev')&&html.includes('?v=28')&&html.includes('app/dev.js'),'v28 dev cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -167,3 +167,9 @@ assert.ok(cssSrc.includes('.start-card')&&cssSrc.includes('body.simple-home'));
 assert.ok(ui23.includes('officialLabs')&&ui23.includes('developer.cisco.com/docs/sandbox/')&&ui23.includes('netacad.com/courses/getting-started-cisco-packet-tracer')&&ui23.includes('learn.microsoft.com/en-us/training/browse/'),'official vendor lab links (deep pages, no homepages)');
 assert.ok(!JSON.stringify(lessons).includes('windows-server-backup/')&&!JSON.stringify(lessons).includes('identity/ad-ds/\''),'broken Microsoft reference links fixed');
 console.log('PASS: v23 unique options, no filler cue, balanced animated answers, beginner course order, simple UI content.');
+
+/* v28 approved practice tools replace weak dev tools */
+const devSrc=fs.readFileSync('app/dev.js','utf8');
+for(const needle of ['Explain like a beginner','Troubleshooting simulator','Command playground','Network builder','Subnet visual calculator','Interview mock mode','Weak-topic detector','169.254','Client → Switch → Router → Firewall → Internet → Server'])assert.ok(devSrc.includes(needle),'dev tool: '+needle);
+for(const weak of ['Daily challenge','Completion certificate','Job tracker','Resume bullets'])assert.ok(!devSrc.includes(weak),'weak dev tool removed: '+weak);
+console.log('PASS: v28 approved practice tools on dev, weak tools removed.');
