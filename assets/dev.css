@@ -25,3 +25,19 @@
 @media(max-width:760px){.dev-wide{grid-column:span 1}}
 @media(max-width:480px){.dev-tools{padding:14px}.dev-grid{grid-template-columns:1fr}.dev-node{flex-basis:42%}}
 @media print{.dev-tools,.dev-explain{display:none}}
+/* Pro practice studio + phone header minimize */
+.dev-card textarea,.dev-card select{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;border-radius:10px;font-size:16px;box-sizing:border-box}
+.dev-card input[type=checkbox]{display:inline-block;width:auto;min-height:0}
+.pro-table-wrap{overflow-x:auto}
+.pro-table{width:100%;border-collapse:collapse;font-size:14px}
+.pro-table th,.pro-table td{padding:8px;text-align:left;border-bottom:1px solid rgba(140,140,180,.25);white-space:nowrap}
+.pro-table td:last-child{white-space:normal;min-width:180px}
+.pro-table tbody tr{cursor:pointer}
+.pro-table tbody tr:hover,.pro-table tbody tr:focus{background:rgba(109,92,255,.16)}
+.hdr-min-btn{display:none}
+@media(max-width:760px){
+ .hdr-min-btn{display:inline-flex;align-items:center;min-height:44px}
+ body.hdr-min .topbar{grid-template-areas:"menu brand actions";grid-template-columns:40px minmax(0,1fr) auto;padding:4px 10px}
+ body.hdr-min .topbar .search,body.hdr-min .topbar .xp-pill,body.hdr-min .topbar .brand small{display:none!important}
+ body.hdr-min .topbar .brand{font-size:15px}
+}

@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v31')&&html.includes('?v=31')&&html.includes('app/dev.js'),'v31 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v32')&&html.includes('?v=32')&&html.includes('app/dev.js'),'v32 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -177,3 +177,10 @@ assert.ok(devSrc.includes('TICKET_TARGET=500')&&devSrc.includes('472 generated p
 assert.ok(devSrc.includes('Random ticket')&&devSrc.includes('dev-sim-pick'),'ticket picker + random');
 assert.ok(ui23.includes('cheatSearch')&&ui23.includes('cheatDownload')&&ui23.includes('Common ports')&&ui23.includes('Cisco IOS basics')&&ui23.includes('Kubernetes'),'expanded cheat sheets with search + download');
 console.log('PASS: v31 practice tools, 500 ticket scenarios, 34 cheat sheets / 353 entries with search/download/print, weak tools removed.');
+
+/* v32 pro practice studio + phone header minimize (dev preview) */
+const proSrc=fs.readFileSync('app/pro.js','utf8');
+for(const needle of ['Pro practice studio','Packet capture viewer','AD / Entra simulator','Log analyzer','Config validator','Incident timeline game','Cert exam simulator','Minimize header','hdr-min','not real exam questions'])assert.ok(proSrc.includes(needle),'pro tool: '+needle);
+assert.ok(html.includes('app/pro.js')&&worker.includes('app/pro.js'),'pro.js in page + SW cache');
+assert.ok(fs.readFileSync('assets/dev.css','utf8').includes('body.hdr-min .topbar'),'header minimize CSS');
+console.log('PASS: v32 pro practice studio (6 simulators) + phone header minimize.');
