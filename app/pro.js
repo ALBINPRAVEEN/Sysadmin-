@@ -325,6 +325,81 @@ function render(){
  renderInc();
  $('#pro-exam-start').onclick=startExam;
 }
-function init(){installHeaderMin();if(!$('#pro-tools'))render()}
+
+/* Clean navigation: one-row sticky finder for every section + card jumps */
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function goTo(el){
+ if(!el)return;
+ if(el.offsetParent===null&&document.body.classList.contains('simple-home')){
+  var t=$('#simpleToggle');if(t)t.click();
+ }
+ setTimeout(function(){var far=Math.abs(el.getBoundingClientRect().top)>1500;
+  el.scrollIntoView({behavior:far?'instant':'smooth',block:'start'});
+  el.classList.add('nav-flash');setTimeout(function(){el.classList.remove('nav-flash')},1600);},30);
+}
+function installCleanNav(){
+ var nav=$('#quickNav');if(!nav||nav.dataset.clean)return;
+ nav.dataset.clean='1';
+ var toggle=$('#simpleToggle');
+ var links=[
+  ['#startHere','🌱 Start here','beginner new first'],
+  ['#programSection','🎓 Courses','program levels'],
+  ['#catalogSection','🔎 Find a lesson','search library topics'],
+  ['#dev-tools','🧭 Practice tools','ticket simulator command playground network builder subnet interview mock weak topics explain beginner'],
+  ['#pro-tools','🛠 Pro studio','packet capture wireshark ad entra log analyzer config validator incident exam simulator'],
+  ['#cheatSection','⌨️ Cheat sheets','commands ports copy download'],
+  ['#checklistSection','✅ Checklists','real world steps'],
+  ['#officialLabs','🧪 Official labs','cisco microsoft vendor'],
+  ['#practiceSection','🧪 Troubleshooting lab','diagnostic scenario'],
+  ['#handsOnSection','🖥 Hands-on labs','lab library'],
+  ['#certSection','🏅 Certifications','exam paths ccna az'],
+  ['#fullTimeSection','📅 140-week plan','pathway schedule'],
+  ['#glossarySection','📖 Glossary','words terms meaning'],
+  ['#interviewSection','💼 Interviews','jobs questions 8000']];
+ nav.innerHTML='<label class="qnav-find"><span aria-hidden="true">⌕</span><input id="qnavFind" type="search" placeholder="Find a section… packet, ticket, cheat" aria-label="Find a section"></label>'+
+  '<div class="qnav-row" role="list">'+links.map(function(l){
+   return '<a role="listitem" href="'+l[0]+'" data-qnav="'+l[0]+'" data-find="'+esc((l[1]+' '+l[2]).toLowerCase())+'">'+l[1]+'</a>'}).join('')+'</div>';
+ if(toggle)nav.appendChild(toggle);
+ Array.prototype.forEach.call(nav.querySelectorAll('[data-qnav]'),function(a){
+  a.onclick=function(e){e.preventDefault();goTo($(a.dataset.qnav))};});
+ var find=$('#qnavFind');
+ find.oninput=function(){var q=find.value.trim().toLowerCase();
+  Array.prototype.forEach.call(nav.querySelectorAll('[data-qnav]'),function(a){
+   a.hidden=!!q&&a.dataset.find.indexOf(q)<0;});};
+ find.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();
+  var first=nav.querySelector('[data-qnav]:not([hidden])');if(first)first.click();}};
+ /* active section highlight */
+ if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){
+   if(en.isIntersecting){Array.prototype.forEach.call(nav.querySelectorAll('[data-qnav]'),function(a){
+    a.classList.toggle('active',a.dataset.qnav==='#'+en.target.id);});}});},
+   {rootMargin:'-30% 0px -60% 0px'});
+  links.forEach(function(l){var el=$(l[0]);if(el)io.observe(el)});
+ }
+ /* jump chips inside Practice tools + Pro studio */
+ ['#dev-tools','#pro-tools'].forEach(function(sel){
+  var sec=$(sel);if(!sec||sec.querySelector('.card-jumps'))return;
+  var cards=sec.querySelectorAll('.dev-card');if(!cards.length)return;
+  var row=document.createElement('nav');row.className='card-jumps';
+  row.setAttribute('aria-label','Jump to a tool in this section');
+  row.innerHTML='<span>Jump to:</span>'+Array.prototype.map.call(cards,function(c){
+   var h=c.querySelector('h3');var name=h?h.textContent.trim():'Tool';
+   if(!c.id)c.id=sel.slice(1)+'-'+slug(name);
+   return '<button type="button" data-jump="#'+c.id+'">'+esc(name)+'</button>'}).join('');
+  var grid=sec.querySelector('.dev-grid');sec.insertBefore(row,grid);
+  Array.prototype.forEach.call(row.querySelectorAll('[data-jump]'),function(b){
+   b.onclick=function(){goTo($(b.dataset.jump))};});
+ });
+ /* back to top */
+ if(!$('#backTop')){
+  var bt=document.createElement('button');bt.id='backTop';bt.type='button';
+  bt.textContent='↑ Top';bt.setAttribute('aria-label','Back to top');bt.hidden=true;
+  bt.onclick=function(){window.scrollTo({top:0,behavior:window.scrollY>1500?'instant':'smooth'})};
+  document.body.appendChild(bt);
+  window.addEventListener('scroll',function(){bt.hidden=window.scrollY<600},{passive:true});
+ }
+}
+
+function init(){installHeaderMin();if(!$('#pro-tools'))render();installCleanNav();setTimeout(installCleanNav,400)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50)});else setTimeout(init,50);
 })();

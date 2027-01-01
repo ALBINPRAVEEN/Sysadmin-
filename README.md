@@ -47,6 +47,8 @@ Use the **Report a correction** button on any lesson or the footer feedback link
 ## Practice simulators (100+ items each)
 Every simulator ships at least 100 scenarios/items, all original and simulated locally: troubleshooting tickets (500), interview mock bank (8,000 questions with answers), packet capture viewer (120 packets), AD/Entra sign-in simulator (120 scenarios), log analyzer (120 fictional sample logs), config validator (120 sample configs), incident timeline game (100 incidents), cert exam simulator (125-question bank, 20 per session), command playground (100+ simulated commands) and network builder (100 missing-hop challenges). Generated practice variations are labelled honestly in the UI.
 
+Navigation: a sticky one-row section finder (type "packet", "ticket", "cheat"…) plus jump chips inside Practice tools and Pro studio, active-section highlight and back-to-top keep every section one tap away on phone and desktop.
+
 ## Deploy
 The Cloudflare Pages project is Git-connected to this repository's main branch and auto-deploys on push. Do not publish repository metadata or credentials.
 
