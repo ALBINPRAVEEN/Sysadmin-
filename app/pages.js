@@ -92,6 +92,7 @@ function clearSearchLeak(){
  if(f&&f.value){f.value='';Array.prototype.forEach.call(document.querySelectorAll('.qnav-row a'),function(x){x.hidden=false})}
 }
 function showPage(p,push){
+ if(window.hideToast)hideToast();
  if(!PAGES[p])p='home';
  if(p!=='lessons')clearSearchLeak();
  current=p;
@@ -109,7 +110,7 @@ function routeFromHash(){
  if(location.hash.indexOf('#page/')===0){clearSearchLeak();current='home';history.replaceState(null,'','#page/home');applyVisibility();window.scrollTo({top:0,behavior:'instant'});var t=$('#toast');if(t){t.textContent='That page link does not exist — showing home instead.';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}return true}
  var id=location.hash.replace('#','');
  if(SECTION_PAGE[id]){current=SECTION_PAGE[id];applyVisibility();
-  var t=document.getElementById(id);if(t)setTimeout(function(){t.scrollIntoView({block:'start'})},60);return true}
+  var t=document.getElementById(id);if(t){var go=function(){if(location.hash==='#'+id)t.scrollIntoView({block:'start',behavior:'instant'})};setTimeout(go,60);setTimeout(go,420)}return true}
  if(location.hash==='#home'||location.hash===''||location.hash==='#'){current='home';applyVisibility();return true}
  return false;
 }
@@ -126,6 +127,12 @@ Element.prototype.scrollIntoView=function(opts){
 document.addEventListener('click',function(e){
  var a=e.target.closest?e.target.closest('[data-page-link]'):null;
  if(a){e.preventDefault();var f=$('#qnavFind');if(f&&f.value){f.value='';Array.prototype.forEach.call(document.querySelectorAll('.qnav-row a'),function(x){x.hidden=false})}showPage(a.dataset.pageLink,true);return}
+ var sec=e.target.closest?e.target.closest('a[href^="#"]'):null;
+ if(sec&&!sec.dataset.pageLink){var sid=(sec.getAttribute('href')||'').slice(1);
+  if(SECTION_PAGE[sid]){e.preventDefault();if(window.hideToast)hideToast();current=SECTION_PAGE[sid];
+   var homeEl=$('#home');if(homeEl&&homeEl.hidden){var hb=$('#homeBtn');if(hb)hb.click();current=SECTION_PAGE[sid]}
+   applyVisibility();if(location.hash!=='#'+sid)history.pushState(null,'','#'+sid);
+   var target=document.getElementById(sid);if(target)setTimeout(function(){target.scrollIntoView({block:'start',behavior:'instant'})},60);return}}
  var q=e.target.closest?e.target.closest('#quickNav [data-qnav]'):null;
  if(q){var id=(q.dataset.qnav||'').replace('#','');
   if(SECTION_PAGE[id]){current=SECTION_PAGE[id];applyVisibility();

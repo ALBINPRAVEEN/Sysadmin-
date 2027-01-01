@@ -127,7 +127,7 @@ if(typeof TERM_OUTPUT!=='undefined'){
    const dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
    const travelMs=Math.max(1500,Math.min(3400,dist*6)); // slow and clear
    const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-   dot.textContent='● MOVING '+dirs[Math.round(((ang*180/Math.PI)+360)%360/45)%8];
+   dot.style.opacity='1';dot.textContent='● MOVING '+dirs[Math.round(((ang*180/Math.PI)+360)%360/45)%8];
    const t0=performance.now();
    const frame=now=>{
     if(my!==token||!dot.isConnected)return;
@@ -135,11 +135,11 @@ if(typeof TERM_OUTPUT!=='undefined'){
     dot.style.left=(a[0]+(b[0]-a[0])*e)+'px';dot.style.top=(a[1]+(b[1]-a[1])*e)+'px';
     if(raw<1)raf=requestAnimationFrame(frame);
     else{i++;nodes.forEach((n,j)=>n.classList.toggle('travelling',j===i));dot.textContent='⏸ PAUSED';
-     if(i<nodes.length-1)setTimeout(leg,1100);else dot.textContent='✔ DONE'}
+     if(i<nodes.length-1)setTimeout(leg,1100);else{dot.textContent='✔ DONE';setTimeout(()=>{if(my===token)dot.remove()},1800)}}
    };
    raf=requestAnimationFrame(frame);
   }
-  dot.textContent='● READY';const [x,y]=centre(nodes[0]);dot.style.left=x+'px';dot.style.top=y+'px';
+  dot.style.opacity='0';const [x,y]=centre(nodes[0]);dot.style.left=x+'px';dot.style.top=y+'px';
   setTimeout(leg,700);
  }
  new MutationObserver(()=>{clearTimeout(travel._t);travel._t=setTimeout(travel,350)})

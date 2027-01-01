@@ -187,3 +187,6 @@ body.simple-home:not([data-page="home"]) #mediaSection:not([hidden]){display:blo
 
 .before-animation{border:1px solid var(--border,#333);border-radius:14px;padding:14px 16px;margin:10px 0;background:var(--panel,#171923)}
 .before-animation h3{margin:0 0 8px}.before-animation p{margin:6px 0;line-height:1.55}
+
+/* v47 anchored sections clear sticky bars */
+#glossarySection,#catalogSection{scroll-margin-top:calc(var(--sticky-h,150px) + 8px)}

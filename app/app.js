@@ -7,6 +7,8 @@ if(!LESSONS[state.lesson])state.lesson=0;
 const trackOf=l=>TRACKS.find(t=>t.id===l.track);
 const lessonNodes=l=>l.nodes||trackOf(l).nodes;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function hideToast(){const t=$('#toast');if(t){clearTimeout(t._h);t.classList.remove('show')}}
+function syncPlayControls(){const l=LESSONS[state.lesson],btn=$('#playBtn');if(!btn||!l||!l.steps)return;const end=state.step>=l.steps.length-1;btn.textContent=state.playing?'⏸ PAUSE':end?'↺ REPLAY':state.step>=0?'▶ RESUME':'▶ PLAY';btn.setAttribute('aria-pressed',String(!!state.playing));btn.setAttribute('aria-label',state.playing?'Pause animation':end?'Replay animation from the start':state.step>=0?'Resume animation':'Play animation');const nx=$('#nextStepBtn');if(nx){nx.disabled=end;nx.setAttribute('aria-label',end?'End of animation':'Next step')}const pv=$('#prevStepBtn');if(pv)pv.disabled=state.step<0;const rs=$('#restartBtn');if(rs)rs.disabled=state.step<0&&!state.playing}
 function save(){store.set('done',[...state.done]);store.set('bookmarks',[...state.bookmarks]);store.set('quiz',[...state.quizDone]);store.set('lab',[...state.labDone]);store.set('rooms',[...state.roomDone]);store.set('lesson',state.lesson)}
 function xp(){return state.quizDone.size*20+state.labDone.size*30+state.roomDone.size*15}
 const REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +25,7 @@ const reviewDue=id=>reviewQueue[id]&&reviewQueue[id].due<=Date.now();
 function syncComplete(id){if(state.quizDone.has(id)&&state.labDone.has(id)&&!state.done.has(id)){state.done.add(id);save();toast('Lesson complete 🎉 quiz + lab done')}if(id===state.lesson&&typeof openLessonRefreshButtons==='function')openLessonRefreshButtons(LESSONS[id]);renderStars()}
 function lessonStars(id){return (state.done.has(id)?1:0)+(state.quizDone.has(id)?1:0)+(state.labDone.has(id)?1:0)}
 function renderStars(){const id=state.lesson;const parts=[['Complete',state.done.has(id)],['Quiz',state.quizDone.has(id)],['Lab',state.labDone.has(id)]];
- $('#lessonStars').innerHTML=parts.map(([n,on])=>`<span class="star-chip ${on?'on':''}">${on?'★':'☆'} ${n}</span>`).join('')+`<span class="star-total">${lessonStars(id)}/3 stars</span>`}
+ $('#lessonStars').innerHTML=parts.map(([n,on])=>`<span class="star-chip ${on?'on':''}">${on?'★':'☆'} ${n}</span>`).join('')}
 function renderProgress(){const pct=Math.round(state.done.size/LESSONS.length*100);$('#progressPct').textContent=pct+'%';const bar=$('#progressBar');bar.style.width=pct+'%';bar.parentElement.setAttribute('role','progressbar');bar.parentElement.setAttribute('aria-valuenow',pct);bar.parentElement.setAttribute('aria-valuemin','0');bar.parentElement.setAttribute('aria-valuemax','100');bar.parentElement.setAttribute('aria-label','Course progress');const kindDone=k=>LESSONS.filter(l=>itemKind(l)===k&&state.done.has(l.id)).length;$('#progressText').textContent=`${state.done.size} of ${LESSONS.length} items complete — ${kindDone('animated lesson')} animated lessons, ${kindDone('evidence card')} evidence cards, ${kindDone('practice drill')} practice drills`;const x=xp();const lvl=1+Math.floor(Math.sqrt(x/200));const titles=['Beginner','Explorer','Operator','Administrator','Senior Administrator','Architect','Principal Architect','Master Sysadmin'];$('#xpText').textContent=x+' XP';$('#levelText').textContent='Level '+lvl+' · '+titles[Math.min(titles.length-1,Math.floor((lvl-1)/3))];$('#xpPill').textContent=window.matchMedia('(max-width:680px)').matches?`⭐ ${x} XP · ${pct}%`:`⭐ ${x} XP · Lv ${lvl} · ${pct}%`;if($('#lessonStars'))renderStars()}
 function renderTabs(){
  $('#trackTabs').innerHTML=[{id:'all',name:'✨ All tracks'},...TRACKS].map(t=>`<button data-track="${t.id}" class="${state.track===t.id?'on':''}">${t.name}</button>`).join('');
@@ -222,7 +224,7 @@ function movePacket(from,to){
  };
  state.packetRaf=requestAnimationFrame(frame);
 }
-function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){state.step=-1;$('#stepCount').textContent='';return}state.step=Math.max(-1,Math.min(l.steps.length-1,i));$('#prevStepBtn').disabled=state.step<0;$('#nextStepBtn').disabled=state.step>=l.steps.length-1;$$('#stepDots button').forEach((b,j)=>b.setAttribute('aria-current',j===state.step?'step':'false'));
+function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){state.step=-1;$('#stepCount').textContent='';return}state.step=Math.max(-1,Math.min(l.steps.length-1,i));$('#prevStepBtn').disabled=state.step<0;$('#nextStepBtn').disabled=state.step>=l.steps.length-1;syncPlayControls();$$('#stepDots button').forEach((b,j)=>b.setAttribute('aria-current',j===state.step?'step':'false'));
  if(l.id===1&&state.view==='network'){const sub=$('#stageSvg .node[data-node="0"] .sub tspan');if(sub)sub.textContent=state.step>=4?'192.168.1.42/24':'initially unassigned';}
  $$('#stepList li').forEach((li,j)=>li.classList.toggle('on',j===state.step));
  $$('#stepDots button').forEach((b,j)=>b.classList.toggle('on',j===state.step));
@@ -238,12 +240,14 @@ function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){
  const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');if(box.scrollHeight>box.clientHeight)box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:scrollBehavior()})}
  const isNetStep=isPacketLesson(l);$('#packet').textContent=isNetStep?'📦 PACKET '+(state.step+1)+'/'+l.steps.length:'● STEP '+(state.step+1)+'/'+l.steps.length;$('#packet').classList.toggle('step-marker',!isNetStep);movePacket(s.from,s.to);renderPacketInspector(l,state.step);
 }
-function stopPlay(){state.playing=false;clearTimeout(state.timer);cancelAnimationFrame(state.packetRaf);$('#playBtn').textContent='▶ PLAY'}
+function stopPlay(){state.playing=false;clearTimeout(state.timer);cancelAnimationFrame(state.packetRaf);syncPlayControls()}
 function play(){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length)return;if(state.playing){stopPlay();return}
- if(state.step>=l.steps.length-1)setStep(-1);
- state.playing=true;$('#playBtn').textContent='⏸ PAUSE';
- const tick=()=>{if(!state.playing)return;if(state.step>=l.steps.length-1){stopPlay();toast('Animation complete — try the lab below 🧪');return}setStep(state.step+1);const pace=PACE[+$('#speedSel').value]||PACE[6500];state.timer=setTimeout(tick,(state.animMs||pace.travel)+pace.read)};
- tick()}
+ hideToast();
+ const replay=state.step>=l.steps.length-1,resume=state.step>=0&&!replay;
+ if(replay){state.animToastShown=false;setStep(-1)}
+ state.playing=true;syncPlayControls();
+ const tick=()=>{if(!state.playing)return;if(state.step>=l.steps.length-1){state.playing=false;syncPlayControls();if(!state.animToastShown){state.animToastShown=true;toast('Animation complete — try the lab below 🧪')}return}setStep(state.step+1);const pace=PACE[+$('#speedSel').value]||PACE[6500];state.timer=setTimeout(tick,(state.animMs||pace.travel)+pace.read)};
+ if(resume){const pace=PACE[+$('#speedSel').value]||PACE[6500];state.timer=setTimeout(tick,Math.min(900,pace.read))}else tick()}
 const TERM_OUTPUT={
  'help':'Available: help, clear, and the lab commands for this lesson. Goal commands are checked in order.',
  'ping gateway':'Reply from 192.168.1.1: bytes=32 time=1ms TTL=64\nReply from 192.168.1.1: bytes=32 time=1ms TTL=64\nGateway reachable ✓',
@@ -382,10 +386,10 @@ function runCommand(raw){const l=LESSONS[state.lesson];const cmd=normCmd(raw);if
  if(isGoal){state.labIndex++;state.labHint=0;termPrint(`✓ Step ${state.labIndex}/${l.lab.goal.length} done`);
   if(state.labIndex>=l.lab.goal.length){if(!state.labDone.has(l.id)){state.labDone.add(l.id);save();toast('Lab complete 🧪 +30 XP')}else toast('Practise complete ✓ star kept');syncComplete(l.id);renderProgress();renderList();$('#labStatus').textContent='Lab complete ✓ +30 XP';$('#labResetBtn').textContent='Practise again'}}
 }
-function openLesson(id){stopPlay();state.view='network';const _t=$('#toast');if(_t)_t.classList.remove('show');const _ex=$('#dev-explain');if(_ex&&state.lesson!==id)_ex.hidden=true;state.lesson=id;const l=LESSONS[id];save();
- $('#heroEyebrow').textContent=`${trackOf(l).name.replace(/^\S+\s/,'').toUpperCase()} · ${l.level.toUpperCase()} · ITEM ${LEARNING_ORDER.indexOf(id)+1}/${LESSONS.length}`;
+function openLesson(id){stopPlay();state.view='network';state.animToastShown=false;hideToast();const _ex=$('#dev-explain');if(_ex&&state.lesson!==id)_ex.hidden=true;state.lesson=id;const l=LESSONS[id];save();
+ $('#heroEyebrow').textContent=`${trackOf(l).name.replace(/^\S+\s/,'').toUpperCase()} · ITEM ${LEARNING_ORDER.indexOf(id)+1}/${LESSONS.length}`;
  $('#lessonTitle').textContent=l.title;$('#lessonSummary').textContent=l.summary;
- $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent=({Beginner:'🌱 Beginner — no experience needed',Intermediate:'🌿 Intermediate — builds on earlier lessons',Advanced:'🌳 Advanced — professional depth'}[l.level]||'📈 '+l.level);$('#lessonLevel').title='Difficulty: '+l.level+'. Read the difficulty card in “Read this first” below.';
+ $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent=({Beginner:'🌱 Beginner',Intermediate:'🌿 Intermediate',Advanced:'🌳 Advanced'}[l.level]||'📈 '+l.level);$('#lessonLevel').title='Difficulty: '+l.level+'. Read the difficulty card in “Read this first” below.';
  $('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';$('#bookmarkBtn').setAttribute('aria-pressed',state.bookmarks.has(id));
  const gated=!state.done.has(id)&&!state.quizDone.has(id)&&!state.labDone.has(id);$('#completeBtn').textContent=state.done.has(id)?'✓ Completed':gated?'Mark complete (quiz or lab first)':'Mark complete';$('#completeBtn').setAttribute('aria-pressed',state.done.has(id));
  $('#concepts').innerHTML=l.concepts.map(c=>`<li>${xml(c)}</li>`).join('');
@@ -543,9 +547,9 @@ function checkRoomAnswer(r,i,form){
 $('#playBtn').onclick=play;
 $('#viewNetworkBtn').onclick=()=>{state.view='network';renderStage(LESSONS[state.lesson]);setStep(state.step)};
 $('#viewSequenceBtn').onclick=()=>{state.view='sequence';renderStage(LESSONS[state.lesson]);setStep(state.step)};
-$('#restartBtn').onclick=()=>{stopPlay();setStep(-1)};
-$('#prevStepBtn').onclick=()=>{stopPlay();setStep(state.step-1)};
-$('#nextStepBtn').onclick=()=>{stopPlay();setStep(state.step+1)};
+$('#restartBtn').onclick=()=>{stopPlay();state.animToastShown=false;hideToast();setStep(-1)};
+$('#prevStepBtn').onclick=()=>{stopPlay();hideToast();setStep(state.step-1)};
+$('#nextStepBtn').onclick=()=>{stopPlay();hideToast();setStep(state.step+1)};
 const motionBtn=$('#motionBtn');
 function syncMotionBtn(){if(!motionBtn)return;const on=packetMotionOn();motionBtn.textContent='Motion: '+(on?'On':'Off');motionBtn.setAttribute('aria-pressed',String(on))}
 if(motionBtn){syncMotionBtn();motionBtn.onclick=()=>{store.set('packetMotion',!packetMotionOn());syncMotionBtn();toast(packetMotionOn()?'Packet motion on — it travels along the line':'Packet motion off — dotted trail shows the path');setStep(state.step)}}

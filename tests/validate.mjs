@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v46')&&html.includes('?v=46')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v47')&&html.includes('?v=47')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -234,7 +234,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=46')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v46'),'v45 cache');
+ assert.ok(html2.includes('?v=47')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v47'),'v47 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -274,7 +274,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
 {
  const deep=fs.readFileSync('app/deep.js','utf8'),app3=fs.readFileSync('app/app.js','utf8');
  for(const needle of ['Difficulty:','Words to know first','How to understand the animation','What to notice','If you get stuck','Meet the parts in the diagram','No experience needed'])assert.ok(deep.includes(needle),'v43 deep: '+needle);
- assert.ok(app3.includes('Beginner — no experience needed')&&app3.includes('What to notice'),'v43 difficulty label + step notice');
+ assert.ok(app3.includes('🌱 Beginner')&&app3.includes('What to notice'),'v43 difficulty label + step notice');
  assert.ok(!deep.includes('l.interpretation')&&!deep.includes('quiz.a'),'v43 no answer leak');
  console.log('PASS: v43 beginner difficulty card, words, analogy, animation guide, step notices.');
 }
@@ -311,4 +311,19 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  assert.ok(pro5.includes('Load log sample')&&pro5.includes('Load config sample'),'v46 lab sample labels');
  assert.ok(v23.includes("q.split(/\\s+/)"),'v46 cheat multi-word search');
  console.log('PASS: v46 explain-before-animation, packet numbering, leaks, sequence, quiz cue, search/header, grammar, labs, cheat.');
+}
+
+/* v47 animation toast/end controls/badges/glossary anchor */
+{
+ const app6=fs.readFileSync('app/app.js','utf8'),html6=fs.readFileSync('index.html','utf8'),
+  pages6=fs.readFileSync('app/pages.js','utf8'),v20ui=fs.readFileSync('app/v20-ui.js','utf8'),
+  devCss6=fs.readFileSync('assets/dev.css','utf8'),sw6=fs.readFileSync('sw.js','utf8');
+ assert.ok(sw6.includes('sysadmin-academy-v47')&&html6.includes('?v=47'),'v47 cache/assets');
+ assert.ok(app6.includes('syncPlayControls')&&app6.includes('↺ REPLAY')&&app6.includes('▶ RESUME'),'v47 end/resume controls');
+ assert.ok(app6.includes('animToastShown')&&app6.includes('function hideToast'),'v47 toast once + cleared on navigation');
+ assert.ok(!app6.includes('star-total')&&!html6.includes('active-chip'),'v47 duplicate badges removed');
+ assert.ok(!v20ui.includes("dot.textContent='● READY'"),'v47 no duplicate READY badge');
+  assert.ok(pages6.includes('SECTION_PAGE[sid]'),'v47 section anchor routing');
+ assert.ok(devCss6.includes('#glossarySection,#catalogSection{scroll-margin-top'),'v47 glossary anchor clears sticky bars');
+ console.log('PASS: v47 animation toast once, REPLAY/RESUME end controls, duplicate badges removed, glossary anchor routing.');
 }
