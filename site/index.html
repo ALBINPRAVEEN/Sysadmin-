@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=4"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=5"></head>
 <body>
 <header class="topbar">
  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open lesson menu">☰</button>
@@ -34,7 +34,7 @@
 
   <section class="stage-card" aria-label="Animated diagram">
    <div class="stage-head">
-    <div><h2>Watch it work</h2><p id="stageCaption">Press play and follow the packet.</p></div>
+    <div><h2>Watch it work</h2><p id="stageCaption">Press play and follow the packet — slowly, pausing at every hop.</p></div>
     <div class="view-toggle" role="tablist" aria-label="Diagram view">
      <button id="viewNetworkBtn" class="on" role="tab" aria-selected="true">▦ Network</button>
      <button id="viewSequenceBtn" role="tab" aria-selected="false">⇄ Sequence</button>
@@ -48,14 +48,14 @@
   </section>
 
   <section class="card overview-card" id="overviewCard" aria-label="Protocol overview">
-   <div class="overview-head"><p class="eyebrow">PROTOCOL OVERVIEW</p><span class="active-chip">● ACTIVE</span></div>
+   <div class="overview-head"><p class="eyebrow" id="overviewEyebrow">PROTOCOL OVERVIEW</p><span class="active-chip">● ACTIVE</span></div>
    <h2 id="overviewName">—</h2><p class="overview-full" id="overviewFull"></p>
    <p id="overviewDesc"></p>
    <table class="spec-table"><tbody id="overviewTable"></tbody></table>
   </section>
 
   <section class="card flow-card" aria-label="Packet flow">
-   <div class="flow-head"><h2>Packet flow</h2><div class="flow-legend" id="flowLegend"></div></div>
+   <div class="flow-head"><h2 id="flowTitle">Packet flow</h2><div class="flow-legend" id="flowLegend"></div></div>
    <div class="flow-scroll"><table class="flow-table">
     <thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Info</th></tr></thead>
     <tbody id="flowBody"></tbody>
@@ -66,7 +66,7 @@
   </section>
 
   <div class="playbar" aria-label="Animation controls">
-   <label class="speed-wrap"><select id="speedSel" aria-label="Animation speed"><option value="1700">0.5×</option><option value="1050" selected>1×</option><option value="600">2×</option></select></label>
+   <label class="speed-wrap"><select id="speedSel" aria-label="Animation pace"><option value="6500" selected>🐢 Learning</option><option value="4000">Normal</option><option value="2000">Fast</option></select></label>
    <button class="playbar-btn" id="prevStepBtn" aria-label="Previous step">‹</button>
    <button class="play-btn playbar-play" id="playBtn">▶ PLAY</button>
    <button class="playbar-btn wide" id="nextStepBtn">STEP</button>
@@ -103,6 +103,13 @@
 
   <section class="card quiz-card"><h2>✅ Quick check</h2><p id="quizQ"></p><div class="quiz-opts" id="quizOpts"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></section>
 
+  <section class="card rooms-card" id="roomsCard" aria-label="Guided rooms">
+   <h2>🚪 Guided rooms</h2>
+   <p>TryHackMe-style practice rooms: read the scenario, answer each task, use hints freely, capture the flag. +15 XP per task. Beginner rooms first.</p>
+   <div class="room-list" id="roomList"></div>
+   <div id="roomBody"></div>
+  </section>
+
   <nav class="lesson-nav">
    <button class="chip-btn" id="prevLessonBtn">← Previous lesson</button>
    <button class="play-btn" id="nextLessonBtn">Next lesson →</button>
@@ -118,5 +125,5 @@
 </nav>
 <dialog id="roadmapDialog"><div class="dialog-head"><h2>Scratch → Advanced roadmap</h2><button class="icon-btn" id="roadmapClose" aria-label="Close roadmap">✕</button></div><div id="roadmapBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="lessons.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="lessons.js?v=5"></script><script src="app.js?v=5"></script>
 </body></html>

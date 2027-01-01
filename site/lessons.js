@@ -83,7 +83,7 @@ L('networking','Advanced','Routing, NAT & VPN',12,'Routing picks paths, NAT shar
  {q:'Why do two sites need different subnets for a VPN?',opts:['Speed','Routing ambiguity','Licensing','Wi-Fi channels'],a:1,why:'Identical networks make destinations ambiguous; traffic never leaves.'}),
 
 
-L('networking','Beginner','OSI model & encapsulation byte-by-byte',12,'Data gains a header at every layer on the way down and loses one at every layer on the way up. That wrapping is encapsulation.',
+L('networking','Intermediate','OSI model & encapsulation byte-by-byte',12,'Data gains a header at every layer on the way down and loses one at every layer on the way up. That wrapping is encapsulation.',
  ['L7 data → L4 segment/datagram → L3 packet → L2 frame → L1 bits','Ethernet header 14 bytes, IPv4 header 20 bytes minimum, TCP header 20 bytes minimum, UDP header 8 bytes','MTU 1500 bytes on standard Ethernet limits the IP packet inside one frame'],
  [S(0,1,'L7: HTTP request created','Browser builds an HTTP request. At this point it is just application data, no addresses yet.'),
   S(0,1,'L4: TCP header added','Source port (ephemeral, e.g. 51514), destination port 443, sequence number, flags. Now it is a TCP segment.'),
@@ -505,7 +505,7 @@ L('workflow','Advanced','Automation & infrastructure as code',12,'If you did it 
  {title:'bash',prompt:'Version-control mindset.',goal:['git status','ls','cat /etc/os-release'],hint:'Start with: git status'},
  {q:'Idempotent means…',opts:['Runs once only','Safe to re-run, same result','Needs root','Deletes data'],a:1,why:'Re-running converges to the same state.'}),
 
-L('workflow','Advanced','Career roadmap: certs & homelab',8,'Certs open doors, homelabs prove skill, and a portfolio shows both. Build in public, document everything.',
+L('workflow','Beginner','Career roadmap: certs & homelab',8,'Certs open doors, homelabs prove skill, and a portfolio shows both. Build in public, document everything.',
  ['Start: IT fundamentals → networking → cloud/identity','Homelab: hypervisor, AD, Linux, firewall, monitoring','Portfolio projects beat certificate lists alone'],
  [S(0,1,'Pick a track','Networking, Microsoft, Linux or security — depth first.'),
   S(1,2,'Build the lab','Virtual machines replicate enterprise patterns safely.'),
@@ -517,4 +517,38 @@ L('workflow','Advanced','Career roadmap: certs & homelab',8,'Certs open doors, h
  {title:'bash',prompt:'Check your lab readiness.',goal:['hostname','ip addr','df -h'],hint:'Start with: hostname'},
  {q:'Strongest interview evidence?',opts:['Cert list only','Working homelab + write-ups','Buzzwords','Long resume'],a:1,why:'Demonstrated, documented skill wins.'})
 ];
+
+/* Topic-appropriate diagrams: non-network lessons are concept flows, not packets.
+   Each override gives nodes + steps that match the actual topic. */
+const DIAGRAM_OVERRIDES={
+ 'PowerShell for sysadmins':{nodes:[['You type','PowerShell prompt'],['PowerShell engine','runs the cmdlet'],['Pipeline','objects flow'],['Services','processes & system'],['Output & log','report / transcript']],
+  steps:[S(0,1,'You type Get-Service','You enter a Verb-Noun command. PowerShell parses it — no packets are involved, this all happens on the machine.'),
+   S(1,3,'Engine queries Windows','The PowerShell engine asks Windows for the list of services and their status.'),
+   S(3,2,'Objects return','Each service comes back as an object with properties (Name, Status), not plain text.'),
+   S(2,2,'Filter in the pipeline','Where-Object Status -eq Stopped filters the objects — only stopped services continue.'),
+   S(2,4,'Output, export, log','Results display, Export-Csv saves a report, and a transcript logs what you ran.')]},
+ 'TLS, certificates & HTTPS':{nodes:[['Browser','your device'],['Network','untrusted path'],['Certificate & CA','identity proof'],['Web server','destination'],['Encrypted session','private channel']],
+  steps:[S(0,1,'Client hello','Browser offers TLS versions and cipher suites, with randomness.'),
+   S(1,3,'Reach the server','The hello crosses the network to the web server. Nothing secret is sent yet.'),
+   S(3,2,'Server certificate','Server sends its certificate chain: identity + public key, signed by a CA.'),
+   S(2,0,'Verify chain','Browser checks signatures up to a trusted root, name match and expiry.'),
+   S(0,4,'Keys agreed, data encrypted','Ephemeral key exchange creates session keys; HTTP now flows encrypted inside TLS.')]},
+ 'Patching, EDR & backups':{nodes:[['Vendor disclosure','flaw published'],['Patch ring','pilot → fleet'],['EDR agent','behaviour watch'],['Servers & PCs','protected fleet'],['Backups','immutable copies']],
+  steps:[S(0,1,'Vulnerability disclosed','A flaw is published; exploitation often starts within days.'),
+   S(1,3,'Patch deployed in rings','Test, pilot group first, then fleet-wide with reboot windows.'),
+   S(3,2,'EDR watches endpoints','The agent flags suspicious behaviour even if something slips through.'),
+   S(3,4,'Backups verified','Restore tests prove backups work before ransomware day.'),
+   S(4,3,'Recover clean','Immutable copies let you rebuild without paying anyone.')]},
+ 'Linux from scratch: files & shell':{nodes:[['Shell','you type here'],['Kernel','core of Linux'],['Tools','ls · grep · cat'],['Files','/etc /var /home'],['Terminal output','what you read']],
+  steps:[S(0,2,'You run ls /etc','The shell finds the ls program and runs it. This is local — no network packets.'),
+   S(2,3,'Tool reads files','ls asks for the /etc directory listing: configuration files live there.'),
+   S(3,1,'Kernel mediates','Every file read goes through the kernel, which enforces permissions.'),
+   S(1,4,'Output returns','Results travel back and print in your terminal.'),
+   S(0,4,'Pipe and filter','ls | grep conf chains tools: output of one feeds the next.')]}
+};
+for(const l of LESSONS){const o=DIAGRAM_OVERRIDES[l.title];if(o){l.nodes=o.nodes;l.steps=o.steps}}
+/* Beginner → Intermediate → Advanced inside every track (stable order). */
+const LEVEL_RANK={Beginner:0,Intermediate:1,Advanced:2};
+const TRACK_RANK=Object.fromEntries(TRACKS.map((t,i)=>[t.id,i]));
+LESSONS.sort((a,b)=>TRACK_RANK[a.track]-TRACK_RANK[b.track]||LEVEL_RANK[a.level]-LEVEL_RANK[b.level]);
 LESSONS.forEach((l,i)=>l.id=i);

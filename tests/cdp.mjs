@@ -48,7 +48,26 @@ console.log('packet samples',JSON.stringify(samples),'maxJump',Math.round(maxJum
 check('packet travels continuously no jumps',maxJump<190&&samples.some(a=>a[0]>200));
 check('path Client Switch Router Firewall Internet Server',await ev(`(()=>{const t=[...document.querySelectorAll('#stageSvg .node text')].map(e=>e.textContent);const order=['Client','Switch','Router','Firewall','Internet','Server'].map(n=>t.indexOf(n));return order.every((v,i)=>v>=0&&(i===0||v>order[i-1]))})()`));
 check('route highlighted',await ev(`document.querySelectorAll('#stageSvg .edge.route').length>=1`));
-check('speed select',await ev(`(()=>{const s=document.querySelector('#speedSel');s.value='600';s.dispatchEvent(new Event('change'));return s.value==='600'})()`));
+check('slow learning pace default',await ev(`document.querySelector('#speedSel').value==='6500'`));
+check('speed select',await ev(`(()=>{const s=document.querySelector('#speedSel');s.value='2000';s.dispatchEvent(new Event('change'));const ok=s.value==='2000';s.value='6500';return ok})()`));
+// pause at hop explanation appears during slow play
+await ev(`document.querySelector('#restartBtn').click()`);await sleep(2600);
+check('hop pause explanation shown',await ev(`(()=>{const h=document.querySelector('#hopLine');return h&&!h.hidden&&/Paused at this hop|Arrived/.test(h.textContent)})()`));
+await ev(`document.querySelector('#playBtn').click()`); // pause
+// rooms: answer task 1 wrong then right, hint works, XP grows
+await ev(`document.querySelector('#roomsCard').scrollIntoView()`);
+check('rooms render beginner first',await ev(`document.querySelectorAll('.room-chip').length===4&&document.querySelector('#roomBody').textContent.includes('Network Detective')`));
+await ev(`document.querySelector('#roomBody .room-hint-btn').click()`);
+check('room hint shows',await ev(`!document.querySelector('#roomBody .room-hint').hidden`));
+await ev(`(()=>{const f=document.querySelector('#roomBody .room-form');f.querySelector('input').value='wrong';f.requestSubmit()})()`);
+check('room wrong answer feedback',await ev(`document.querySelector('#roomBody .room-feedback').textContent.includes('Not quite')`));
+await ev(`(()=>{const f=document.querySelector('#roomBody .room-form');f.querySelector('input').value='Client > Switch > Router > Firewall > Internet > Server';f.requestSubmit()})()`);await sleep(200);
+check('room task solved + progress',await ev(`document.querySelector('#roomBody').textContent.includes('1/3 tasks')&&document.querySelector('#roomBody').textContent.includes('Solved')`));
+// PowerShell topic diagram: no packet/firewall nodes, step flow naming
+await ev(`[...document.querySelectorAll('#trackTabs button')].find(b=>b.dataset.track==='all').click()`);
+await ev(`(()=>{const i=document.querySelector('#searchInput');i.value='PowerShell for sysadmins';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.lesson-item').click()})()`);
+check('PowerShell diagram topic-appropriate',await ev(`(()=>{const t=document.querySelector('#stageSvg').textContent;return t.includes('Pipeline')&&!t.includes('Firewall')&&document.querySelector('#flowTitle').textContent==='Step flow'})()`));
+await ev(`document.querySelector('#brandHome').click()`);
 // lab: goal ping gateway, ping 8.8.8.8, tracert
 for(const c of ['ping gateway','ping 8.8.8.8','tracert']){await ev(`(()=>{const i=document.querySelector('#termInput');i.value=${JSON.stringify(c)};document.querySelector('#termForm').requestSubmit()})()`);await sleep(150)}
 check('commands taught before lab',await ev(`document.querySelectorAll('#cmdGuide li').length===3&&document.querySelector('#cmdGuide').textContent.includes('ping gateway')&&document.querySelector('#cmdGuide').textContent.includes('router/gateway')`));

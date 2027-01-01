@@ -30,5 +30,19 @@ let cmds=0;
 for(const l of LESSONS)for(const c of l.lab.goal){cmds++;if(!taught.has(c.toLowerCase()))bad(`${l.title}: command not taught: ${c}`)}
 // stars/XP interconnected wiring present
 for(const needle of ['lessonStars','renderStars','xpPill','star-chip','list-stars'])if(!appSrc.includes(needle)&&!fs.readFileSync(root+'site/index.html','utf8').includes(needle))bad('missing '+needle);
+// beginner -> advanced ordering, no Advanced label on easy/short lessons
+const RANK={Beginner:0,Intermediate:1,Advanced:2};
+for(const t of TRACKS){const ls=LESSONS.filter(l=>l.track===t.id);
+ for(let i=1;i<ls.length;i++)if(RANK[ls[i].level]<RANK[ls[i-1].level])bad(t.id+' level order breaks at '+ls[i].title);
+ for(const l of ls)if(l.level==='Advanced'&&l.mins<=8)bad(l.title+' easy but Advanced');}
+// topic diagrams: PowerShell must not use packet/network nodes
+const ps=LESSONS.find(l=>l.title==='PowerShell for sysadmins');
+if(!ps.nodes||ps.nodes.some(n=>/firewall|packet|router|switch/i.test(n[0])))bad('PowerShell diagram not topic-appropriate');
+if(!ps.nodes.some(n=>/pipeline/i.test(n[0])))bad('PowerShell diagram missing pipeline');
+// slow learning pace default + hop pauses + rooms present
+for(const needle of ['6500','PACE','showHop','Paused at this hop','ROOMS','roomDone','ALBY{'])if(!appSrc.includes(needle))bad('missing '+needle);
+const html=fs.readFileSync(root+'site/index.html','utf8');
+if(!html.includes('value="6500" selected'))bad('learning pace not default');
+if(!html.includes('roomsCard'))bad('rooms section missing');
 console.log(`AUDIT ${LESSONS.length} lessons, ${steps} steps, ${cmds} lab commands taught, ${fail} failures`);
 process.exit(fail?1:0);
