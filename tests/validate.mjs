@@ -9,13 +9,13 @@ const commandSetup=experience.slice(experience.indexOf('const commands='),experi
 vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('diagrams/concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS,PRACTICE_SERIES,PRACTICE_GROUPS,COURSES,COURSE_BY_ID};',ctx);
 const {LESSONS:L,TRACKS:T,LEARNING_ORDER:O,PREREQ:P,TERM_OUTPUT:C,CONCEPT_MODELS:M}=ctx.result;
 assert.equal(L.length,O.length);assert.equal(new Set(O).size,L.length);assert.equal(new Set(L.map(l=>l.id)).size,L.length);
-const unknown=[];for(const l of L){assert.ok(T.some(t=>t.id===l.track));assert.ok(l.quiz.opts[l.quiz.a]);assert.ok(l.concepts.length>=3);const n=l.nodes||T.find(t=>t.id===l.track).nodes;for(const s of l.steps){assert.ok(s.from>=0&&s.from<n.length&&s.to>=0&&s.to<n.length,l.title)}for(const c of l.lab.goal){if(!Object.hasOwn(C,c.toLowerCase()))unknown.push([l.id,c]);}}
+const unknown=[];for(const l of L){assert.ok(T.some(t=>t.id===l.track));assert.ok(l.quiz.opts[l.quiz.a]);assert.ok(l.concepts.length>=3);const n=l.nodes||T.find(t=>t.id===l.track).nodes;for(const s of l.steps){assert.ok(s.from>=0&&s.from<n.length&&s.to>=0&&s.to<n.length,l.title)}for(const c of l.lab.goal){if(!Object.hasOwn(C,c.toLowerCase())&&!l.lab.output)unknown.push([l.id,c]);}}
 assert.deepEqual(unknown,[]);for(const [id,parents] of Object.entries(P))for(const parent of parents)assert.ok(O.indexOf(parent)<O.indexOf(+id),'Prerequisite order: '+parent+' before '+id);
 const uncovered=L.filter(l=>!['networking','workflow'].includes(l.track)&&!M[l.id]).map(l=>l.title);assert.equal(uncovered.length,0,uncovered.join(", "));for(const [id,m] of Object.entries(M)){assert.ok(L.some(l=>l.id===+id));assert.ok(m.rows.length>=3);for(const r of m.rows){if(r.nodes)assert.ok(r.nodes.length>0&&r.nodes.every(n=>!!n.title&&!!n.sub));else assert.ok(r.label)}}
 assert.equal(new Set(L.map(l=>l.title.toLowerCase())).size,L.length,'unique titles');
 const groups=ctx.result.EXPANSION_GROUPS;assert.equal(groups.length,20);assert.equal(L.filter(l=>l.conceptOnly&&!l.practiceOnly).length,400);
 for(const g of groups){assert.equal(g.topics.length,20);assert.ok(g.source.startsWith('https://'));for(const t of g.topics){assert.equal(t.length,5);assert.ok(t.every(v=>v.length>3));assert.notEqual(t[3],t[4]);}}
-for(const l of L.filter(l=>l.conceptOnly)){assert.ok(l.source&&l.module&&l.evidence);assert.equal(l.steps.length,0);assert.equal(l.quiz.opts[l.quiz.a],l.interpretation);assert.ok(C[l.lab.goal[0]].includes(l.evidence));assert.ok(M[l.id]);}
+for(const l of L.filter(l=>l.conceptOnly)){assert.ok(l.source&&l.module&&l.evidence);assert.equal(l.steps.length,0);assert.equal(l.quiz.opts[l.quiz.a],l.interpretation);assert.ok((l.lab.output||C[l.lab.goal[0].toLowerCase()]||'').includes(l.evidence));assert.ok(M[l.id]);}
 console.log('PASS: 400 focused lessons across 20 source-linked modules, unique titles, evidence, and answer checks.');
 console.log('PASS:',Object.keys(M).length,'concept diagrams;');
 console.log('PASS:',L.length,'lessons, all command goals mapped, valid diagram actors, quiz indices and prerequisite order.');
@@ -61,24 +61,40 @@ for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing sta
 const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
 for(const icon of manifest.icons){assert.ok(fs.existsSync(icon.src));assert.ok(cached.includes(icon.src));}
 console.log('PASS: all HTML and manifest references exist and are included in the offline cache.');
-vm.runInContext(fs.readFileSync('courses/fulltime/weeks.js','utf8')+'\n'+fs.readFileSync('courses/fulltime/interviews.js','utf8')+'\nglobalThis.fullTime={FULLTIME_WEEKS,FULLTIME_HOURS,INTERVIEW_CASES};',ctx);
-const {FULLTIME_WEEKS:weeks,FULLTIME_HOURS:hours,INTERVIEW_CASES:interviews}=ctx.fullTime;
+vm.runInContext(fs.readFileSync('courses/fulltime/weeks.js','utf8')+'\n'+fs.readFileSync('courses/fulltime/interviews.js','utf8')+'\nglobalThis.fullTime={FULLTIME_WEEKS,INTERVIEW_CASES};',ctx);
+const {FULLTIME_WEEKS:weeks,INTERVIEW_CASES:interviews}=ctx.fullTime;
 assert.equal(weeks.length,140);
-assert.equal(Object.values(hours).reduce((n,x)=>n+x,0),35);
-for(let i=1;i<=7;i++)assert.equal(weeks.filter(w=>w.term===i).length,20);
+assert.deepEqual([1,2,3,4,5,6,7].map(i=>weeks.filter(w=>w.term===i).length),[21,21,20,20,23,15,20]);
 assert.equal(new Set(weeks.map(w=>w.title)).size,140);
 assert.equal(new Set(weeks.map(w=>w.lab)).size,140);
 assert.ok(weeks.every((w,i)=>w.week===i+1&&w.lab.length>30&&w.evidence.length>20&&Courses.some(c=>c.code===w.course&&c.term===w.term)));
 assert.deepEqual(Array.from(weeks.flatMap(w=>w.ids)),Array.from(ordered),'Weekly reading must preserve complete prerequisite-safe course order');
 assert.equal(interviews.length,32);
 assert.ok(interviews.every(i=>i.length===4&&i[0].length>2&&i.slice(1).every(x=>x.length>10)));
-console.log('PASS: 140 unique weekly lab/project briefs, 4,900 planned hours, all readings assigned in course order, 32 interview/practical cases.');
-vm.runInContext(fs.readFileSync('courses/fulltime/timing.js','utf8')+'\nglobalThis.timing={LAB_TIME_RANGES,SETUP_TIME_RANGES,MEDIA_STUDY_RANGES,SCENARIO_TIME_RANGES,total:readingMinutes(LESSONS.map(l=>l.id)),planned:COURSES.reduce((n,c)=>n+coursePlanHours(c.code),0)};',ctx);
+console.log('PASS: 140 unique weekly lab/project briefs at 5-7 guided hours a week, all readings assigned in course order, 32 interview/practical cases.');
+vm.runInContext('const courseOf=code=>COURSES.find(c=>c.code===code);'+fs.readFileSync('courses/fulltime/timing.js','utf8')+'\nglobalThis.timing={LAB_TIME_RANGES,SETUP_TIME_RANGES,MEDIA_STUDY_RANGES,SCENARIO_TIME_RANGES,total:readingMinutes(LESSONS.map(l=>l.id)),planned:COURSES.reduce((n,c)=>n+courseHours(c.code).totalLo,0),plannedHi:COURSES.reduce((n,c)=>n+courseHours(c.code).totalHi,0),kinds:KIND_COUNTS};',ctx);
 const timings=ctx.timing;
 assert.equal(timings.total,L.reduce((n,l)=>n+l.mins,0));
-assert.equal(timings.planned,4900);
+assert.ok(timings.planned>=600&&timings.plannedHi<=1150,'honest guided hours '+timings.planned+'-'+timings.plannedHi);
+assert.deepEqual({...timings.kinds},{animated:90,cards:400,drills:1000});
 assert.equal(timings.LAB_TIME_RANGES.length,ctx.realLabs.HANDS_ON.length);
 assert.equal(timings.SETUP_TIME_RANGES.length,D.LAB_GUIDES.length);
 assert.equal(timings.MEDIA_STUDY_RANGES.length,ctx.realLabs.MEDIA_GUIDES.length);
 assert.equal(timings.SCENARIO_TIME_RANGES.length,scenarios.length);
 console.log('PASS: lesson hours, every course plan and all lab/setup/media/scenario estimate counts.');
+
+/* v19 audit-fix assertions */
+assert.equal(L.length,1490);
+assert.equal(L.filter(l=>!l.module&&!l.practiceOnly).length,90);
+assert.equal(L.filter(l=>l.module&&!l.practiceOnly).length,400);
+assert.equal(L.filter(l=>l.practiceOnly).length,1000);
+for(const l of L){assert.equal(l.quiz.opts.length,4,'four options: '+l.id);
+ assert.ok(!l.lab.goal.some(g=>/inspect (case|exercise)/.test(g)),'real lab command: '+l.id);}
+const posCount=a=>a.reduce((m,l)=>(m[l.quiz.a]=(m[l.quiz.a]||0)+1,m),{});
+assert.deepEqual(posCount(L.filter(l=>l.module&&!l.practiceOnly)),{0:100,1:100,2:100,3:100});
+assert.deepEqual(posCount(L.filter(l=>l.practiceOnly)),{0:250,1:250,2:250,3:250});
+for(const l of L.filter(l=>l.module&&!l.practiceOnly))
+ assert.ok(!l.concepts.join(' ').includes(l.quiz.opts[l.quiz.a]),'no answer leak: '+l.id);
+for(const l of L.filter(l=>l.practiceOnly)){assert.ok(l.evidence&&l.principle,'exam evidence: '+l.id);}
+for(const id of [1483,1484,1485,1486,1487,1488,1489])assert.ok(L[id],'early job lesson '+id);
+console.log('PASS: v19 counts 90/400/1000, four options, balanced answers, no leaks, real labs, exam evidence.');

@@ -10,7 +10,7 @@ Workstation maintenance project|Build a patch, disk health, encryption/recovery 
 Ethernet and ARP|Clear only lab-client neighbor state, capture ARP and ICMP, compare switch MAC-learning state before and after.|A trace with source/destination MACs and correct broadcast scope.
 IPv4 addressing|Make a private office IP plan, configure two clients and a gateway, introduce one wrong mask then diagnose it.|Address table and corrected connectivity with test results.
 Subnetting and VLSM|Allocate private subnets to departments with different host counts; compute ranges and test boundaries using independent calculations.|Non-overlapping subnet plan, usable ranges and justification.
-IPv6 fundamentals preview|Compare IPv4/IPv6 address notation, loopback and link-local scope; inspect dual-stack addresses without assuming Internet connectivity.|Address classification and a short packet/neighbor comparison.
+DNS, web and ping checks|Compare IPv4/IPv6 address notation, loopback and link-local scope; inspect dual-stack addresses without assuming Internet connectivity.|Address classification and a short packet/neighbor comparison.
 Transport and application services|Run a local HTTP service and compare TCP port checks with ICMP; examine DNS query/answer and UDP behavior in a controlled trace.|A protocol stack explanation and evidence for two fault cases.
 Network foundations practical|Build an office network in a simulator; assign IPs, verify links, test gateway and name resolution; diagnose a deliberately wrong setting.|Working topology, addressing plan, verification matrix and troubleshooting log.`],
 ['SA103',`Linux shell orientation|Create a disposable Linux account, navigate paths and use man/help, identify shell versus kernel and OS distribution.|Command transcript explaining absolute/relative paths and exit status.
@@ -32,8 +32,8 @@ Identity and authorization|Build a role matrix, contrast authentication, authori
 Firewall and hardening|Write an allowlist of required lab flows; test blocked/allowed connections, review service exposure and patch priorities.|Firewall matrix, least-privilege justification and rollback plan.
 Security foundation project|Apply a documented baseline to disposable systems, review logs and a benign vulnerability finding, prioritize corrections.|Before/after inventory, risk register and retest evidence.`],
 ['SA202',`AD DS architecture|Design a fictional domain, OUs, sites and DNS naming; provision an isolated evaluation domain controller if possible.|Directory topology, DNS records and role rationale.
-Domain join and group design|Join a test workstation to the lab domain; create users, global/domain local groups and delegated resource access.|Domain join proof and role-to-group matrix.
-Group Policy and endpoint settings|Create a scoped GPO in a test OU, use gpresult to verify application, diagnose a security-filter issue.|Policy precedence explanation and resultant policy evidence.
+Domain join, users, groups and Entra ID|Join a test workstation to the lab domain; create users, global/domain local groups and delegated resource access.|Domain join proof and role-to-group matrix.
+Group Policy, Intune, Defender and devices|Create a scoped GPO in a test OU, use gpresult to verify application, diagnose a security-filter issue.|Policy precedence explanation and resultant policy evidence.
 Windows network services|Configure an isolated DHCP scope, DNS A/PTR records and forwarding; verify lease and name lookup.|Service configuration, scope exclusions and lookup evidence.
 File services and troubleshooting|Create a fictional SMB share; compare share/NTFS effective access and inspect DNS/Kerberos failures in the lab.|Access matrix, client test and documented rollback.
 Directory services project|Deliver a small fictional office directory with join, groups, policy, secure shares, support runbook and rollback.|Tested identity workflow, policy output and user-access acceptance tests.`],
@@ -119,7 +119,7 @@ Container platform project|Build or model a two-tier service with reverse proxy,
 ['SA603',`Microsoft 365 tenant foundations|Review eligibility for a developer sandbox, map licenses and roles, model tenant architecture if no access.|Tenant boundary and least-privilege matrix.
 Exchange and mail flow|Trace fictional mail, compare mailbox permissions, connectors, SPF/DKIM/DMARC and message tracing.|Mail flow diagram and diagnosis of a synthetic failed delivery.
 Collaboration and data permissions|Model Teams, SharePoint and OneDrive access, guest lifecycle and file-sharing restrictions using fictional users.|Access review report and documented sharing decisions.
-Endpoint and cloud identity operations|Review Intune enrollment, compliance, conditional access and recovery flows in a lab or mock tenant.|Policy design, test matrix and rollback considerations.
+Intune, Conditional Access and device checks (review)|Review Intune enrollment, compliance, conditional access and recovery flows in a lab or mock tenant.|Policy design, test matrix and rollback considerations.
 Collaboration project|Prepare a tenant onboarding/offboarding runbook, emergency access, mail troubleshooting and data recovery checklist.|Service handover with simulated or authorized evidence.`],
 ['SA701',`Capstone kickoff and requirements|Choose a fictional organization, define users, services, performance, security and budget constraints; inventory lab resources.|Project charter and measurable acceptance criteria.
 Architecture and threat model|Draw network, systems, trust boundaries, clients, services and external dependencies; identify assets and threats.|Architecture diagrams and risk register.
@@ -142,9 +142,29 @@ Portfolio and career preparation|Sanitize artifacts, write an architecture summa
 Mock interviews and timed practical|Complete the interview bank below, run a timed read-only diagnosis or disposable repair, explain reasoning aloud.|Answers, scored practical evidence and improvement notes.
 Final defence and review|Demonstrate the environment, show proof of each acceptance criterion, present tradeoffs and limitations; tear down optional cloud resources.|Final portfolio, self-assessment rubric, cleanup and continued development plan.`]
 ];
-const FULLTIME_HOURS={study:6,lab:16,project:7,diagnosis:4,review:2};
+// Each week starts at a named lesson; reading is the journey slice from that
+// lesson to the next week's starting lesson, so cards/drills land in the week
+// that teaches them.
+const WEEK_ANCHORS={SA101:[41,50,42,65,36],SA102:[43,7,1,8,2,3,3],SA103:[26,26,27,27,27],
+ SA203:[20,21,22,23],SA302:[1483,1484,37,80,38],SA202:[31,1485,33,34,66,67],SA204:[32,64,64,58],
+ SA201:[4,16,17,9,10,11],SA603:[1487,1487,1487,53,53],SA301:[12,13,5,18,54,19,74,75,75,75],
+ SA303:[24,25,71,71,71],SA401:[35,35,35,35,35,69],SA402:[60,28,29,62,63,30],SA403:[39,39,79,79,79],
+ SA104:[57,82,82],SA404:[463,466,469],SA501:[45,45,46,46,73,49,49],SA502:[15,287,291,295,299,603,623],
+ SA503:[78,78,81,81,81,81],SA601:[56,56,76,76,76,76,76,76],SA602:[47,47,48,77,77,77,77],
+ SA701:[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,59,59,59]};
+WEEK_BLOCKS.sort((a,b)=>COURSE_ORDER.indexOf(a[0])-COURSE_ORDER.indexOf(b[0]));
 const FULLTIME_WEEKS=[];
 for(const [code,rows] of WEEK_BLOCKS){
  const c=COURSES.find(c=>c.code===code),entries=rows.trim().split('\n').map(x=>x.split('|'));
- for(let i=0;i<entries.length;i++){const [title,lab,evidence]=entries[i],start=Math.ceil(i*c.ids.length/entries.length),end=Math.ceil((i+1)*c.ids.length/entries.length);FULLTIME_WEEKS.push({week:FULLTIME_WEEKS.length+1,term:c.term,course:code,title,lab,evidence,ids:c.ids.slice(start,end),final:i===entries.length-1});}
+ const n=c.ids.length,weeks=entries.length,bounds=[0];
+ for(let i=1;i<weeks;i++){const ideal=Math.round(i*n/weeks);let bound=ideal;
+  // Snap the boundary to the nearest animated lesson so a week starts with
+  // teaching, not mid-drill, when one is reasonably close.
+  for(let d=0;d<=Math.max(4,Math.round(n/weeks*0.6));d++){
+   if(ideal+d<n&&lessonById(c.ids[ideal+d])&&kindRank(c.ids[ideal+d])===0){bound=ideal+d;break}
+   if(ideal-d>bounds[i-1]&&ideal-d<n&&lessonById(c.ids[ideal-d])&&kindRank(c.ids[ideal-d])===0){bound=ideal-d;break}}
+  bounds.push(Math.max(bounds[i-1],Math.min(n,bound)));}
+ bounds.push(n);
+ for(let i=0;i<weeks;i++){const [title,lab,evidence]=entries[i];
+  FULLTIME_WEEKS.push({week:FULLTIME_WEEKS.length+1,term:c.term,course:code,title,lab,evidence,ids:c.ids.slice(bounds[i],bounds[i+1]),final:i===weeks-1});}
 }

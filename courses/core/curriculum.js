@@ -236,4 +236,6 @@ more('infrastructure','Intermediate','SQL basics for system administrators','Rea
  [practice('SELECT id, name FROM devices;',' id | name\n----+-------------\n  1 | lab-web-01\n  2 | lab-db-01','Practice SELECT statements in the simulated SQL console.'),practice('SELECT name FROM devices WHERE id = 1;',' name\n--------------\n lab-web-01','Filter records by a known key.')],
  Q('Which SQL statement reads rows without explicitly modifying them?',['DELETE','DROP','SELECT','UPDATE'],2,'SELECT retrieves rows; use read-only access where appropriate.'),'Use a read-only account for routine reporting.','Do not run unbounded DELETE or UPDATE statements in production.',57,[57]);
 LESSONS[LESSONS.length-1].lab.title='sql';
+// Balance correct-answer position (was mostly B). Deterministic by lesson id.
+for(const l of LESSONS){const q=l.quiz;if(!q||q.opts.length<2)continue;const target=l.id%q.opts.length;const right=q.opts.splice(q.a,1)[0];q.opts.splice(target,0,right);q.a=target;}
 sorted.length=0;visiting.clear();for(const id of LEARNING_ORDER)visit(id);LEARNING_ORDER.splice(0,LEARNING_ORDER.length,...sorted);

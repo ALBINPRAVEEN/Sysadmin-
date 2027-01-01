@@ -417,3 +417,30 @@ footer a{color:var(--accent2);font-weight:650;text-decoration:underline;text-und
 .interview-case summary,.week-refs summary{cursor:pointer}
 .interview-case details{margin:10px 0;padding:12px;background:var(--panel2);border-radius:8px}
 @media(max-width:680px){.week-controls,.week-work{grid-template-columns:1fr}.week-hours{white-space:normal}}
+
+/* v19 audit fixes: accessibility, targets, contrast */
+body.light{--accent:#5346c8;--accent2:#0a6b60;--good:#0e7a4d;--warn:#b45309;--bad:#be123c}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent,#6d5df6);color:#fff;padding:12px 18px;z-index:200;border-radius:0 0 12px 0;font-weight:700}
+.skip-link:focus{left:0}
+.sidebar-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.seq-hop{fill:var(--accent,#6d5df6)}
+.packet.step-marker{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.plan-box{margin:14px 0;padding:16px;border:1px solid var(--border,#333);border-radius:16px}
+.plan-box select,.glossary-list{margin:6px 0}
+.glossary-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.glossary-item{border:1px solid var(--border,#333);border-radius:12px;padding:12px}
+.glossary-item p{margin:6px 0 0}
+#glossarySearch{min-height:44px;padding:10px 14px;border-radius:12px;width:min(420px,100%)}
+button,.chip-btn,.play-btn,.playbar-btn,.icon-btn,summary,select,input[type=search]{min-height:44px}
+.search input{min-height:44px}
+.brand{min-height:44px;display:inline-flex;align-items:center}
+.step-dots button{min-width:44px;min-height:44px}
+.step-list li{padding:10px 8px}
+.catalog-item,.lesson-item{min-height:44px}
+.exam-question label{display:block;padding:10px 8px;min-height:44px}
+.capstone-task{min-height:44px;display:flex;align-items:center;gap:10px}
+:focus-visible{outline:3px solid var(--accent,#6d5df6);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.meta,small{font-size:max(13px,.85em)}
+@media (max-width:380px){.brand small{display:none}.brand{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

@@ -54,7 +54,7 @@ scenario('Kerberos clock skew','A domain user reports authentication failure. DN
  ['nltest /dsgetdc:lab.example.test','DC: \\DC01.lab.example.test'],
  ['w32tm /query /status','Source: Local CMOS Clock\nLast Successful Sync Time: unspecified'],
  ['w32tm /stripchart /computer:dc01.lab.example.test /samples:3 /dataonly','+00:08:10\n+00:08:10\n+00:08:10'],
- ['Get-WinEvent -LogName System -MaxEvents 5','Kerberos: clock skew too great']],
+ ['Get-WinEvent -LogName System -MaxEvents 5','Time-Service (W32Time) Id 37: time source unreachable; Kerberos reports clock skew too great']],
  ['Missing DNS zone','Disabled user account','Client clock outside configured Kerberos tolerance'],2,[2,3],
  'The clock offset and Kerberos error support time synchronization as the cause. Tolerance is configurable; common AD deployments use five minutes.','Inspect the domain time hierarchy and authorized time configuration, synchronize correctly, then retry authentication.'),
 scenario('SMB share denied','The network share opens for a colleague but not for this user.',66,'PS>',[

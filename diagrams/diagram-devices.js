@@ -102,3 +102,53 @@ LESSONS[18].steps=[
 ];
 LESSONS[18].diagramNote='Two separate private LANs connected through encrypted tunnel endpoints. The destination-site LAN switch and intermediate Internet routers are omitted.';
 LESSONS[19].staticDiagram=true;
+
+/* Full path rule: Client -> Switch -> Router -> Firewall -> Internet -> Server,
+   and the reply travels back the same way. No hop is ever skipped. */
+const FULL_PATH_NODES=[['Client','192.168.1.42'],['Switch','Layer 2 · MAC table'],['Router','gateway 192.168.1.1'],['Firewall','policy check'],['Internet','ISP + backbone hops'],['Server','203.0.113.10 (example)']];
+const FULL_PATH_TOPOLOGY=[[0,1],[1,2],[2,3],[3,4],[4,5]];
+function fullPath(id,steps,note){LESSONS[id].nodes=FULL_PATH_NODES.map(n=>[...n]);LESSONS[id].topology=FULL_PATH_TOPOLOGY.map(n=>[...n]);LESSONS[id].steps=steps;LESSONS[id].diagramNote=note}
+fullPath(0,[
+ S(0,1,'1 · Client sends','Your device builds the packet. Destination IP is the server; the Ethernet frame is addressed to the gateway MAC, because the server is on another network.'),
+ S(1,2,'2 · Switch forwards','The switch reads the destination MAC and forwards the frame only to the router port. It never changes the IP packet.'),
+ S(2,3,'3 · Router forwards','The router reads the destination IP, picks the best route (longest prefix match), decrements TTL, and builds a new frame toward the firewall.'),
+ S(3,4,'4 · Firewall checks','The firewall checks policy: is this traffic allowed out? Stateful firewalls remember the connection so the reply is allowed back.'),
+ S(4,5,'5 · Internet carries it','ISP and backbone routers forward the packet hop by hop. Each router only needs the next hop, not the whole path.'),
+ S(5,4,'6 · Server replies','The server answers. The reply destination is your public address (after NAT, the firewall/router maps it back to your device).'),
+ S(4,3,'7 · Reply crosses the Internet','Back through the backbone toward your network. The return route can differ from the outward route.'),
+ S(3,2,'8 · Firewall allows the reply','The firewall recognises the established connection and lets the reply in. Unsolicited inbound traffic would be blocked.'),
+ S(2,1,'9 · Router delivers locally','The router frames the packet for your device MAC and hands it to the switch.'),
+ S(1,0,'10 · Switch delivers to client','The switch forwards to your port. TCP reassembles the ordered byte stream; TLS decrypts; the browser renders.')],
+ 'Every packet follows Client → Switch → Router → Firewall → Internet → Server, and the reply returns in reverse. 203.0.113.10 is a documentation example address, not a real host.');
+fullPath(14,[
+ S(0,1,'1 · DNS query leaves','Before HTTPS, the browser asks DNS for the server address. That query also travels Client → Switch → Router → Firewall → Internet.'),
+ S(1,2,'2 · Switch to router','Frame addressed to the gateway MAC; IP destination is the DNS resolver.'),
+ S(2,3,'3 · Router forwards','Longest-prefix route toward the resolver; TTL decremented.'),
+ S(3,4,'4 · Firewall allows DNS out','Outbound UDP/TCP 53 allowed by policy; the reply will match this connection.'),
+ S(4,5,'5 · Resolver answers','The resolver returns the address and TTL. (The web server node stands for the remote endpoint in this simplified path.)'),
+ S(5,0,'6 · Answer returns','The DNS answer travels back Internet → Firewall → Router → Switch → Client.'),
+ S(0,5,'7 · TCP SYN','Now the browser opens TCP to the server on port 443 — again through switch, router, firewall and Internet, hop by hop.'),
+ S(5,0,'8 · SYN-ACK returns','The server acknowledges and supplies its initial sequence number; the reply retraces the path.'),
+ S(0,5,'9 · ACK + TLS ClientHello','TCP established. TLS offers versions, cipher suites, SNI hostname and a key share.'),
+ S(5,0,'10 · Certificate + Finished','Server sends its certificate chain; the browser verifies name, expiry and trust to a root CA.'),
+ S(0,5,'11 · Encrypted HTTP request','After Finished, the HTTP request travels inside TLS encryption.'),
+ S(5,0,'12 · Encrypted response','The page returns encrypted; the browser decrypts and renders. No hop was skipped in either direction.')],
+ 'HTTPS in order: DNS first, then TCP, then TLS, then HTTP — every packet through Client → Switch → Router → Firewall → Internet → Server and back.');
+fullPath(8,[
+ S(0,0,'1 · Link-local + DAD','The client creates a link-local fe80:: address and checks nobody else uses it (Duplicate Address Detection).'),
+ S(0,1,'2 · Router solicitation','The client asks local routers to advertise prefixes. The switch forwards this multicast inside the LAN.'),
+ S(1,0,'3 · Router advertisement','The router advertises the prefix and default-router lifetime back through the switch.'),
+ S(0,0,'4 · SLAAC','The client builds a global IPv6 address from the advertised prefix and checks it for duplicates.'),
+ S(0,1,'5 · Neighbour solicitation','To reach the gateway, ICMPv6 asks: who has the gateway address? (IPv6 replacement for ARP.)'),
+ S(1,0,'6 · Neighbour advertisement','The gateway replies with its link-layer address.'),
+ S(0,5,'7 · IPv6 traffic to server','Off-link traffic goes Client → Switch → Router → Firewall → Internet → Server, exactly like IPv4. No NAT is needed for ordinary IPv6.'),
+ S(5,0,'8 · Reply returns','The server replies along the reverse path. Do not block ICMPv6 — IPv6 needs it to work.')],
+ 'IPv6 setup happens on the local link (switch + router), then traffic follows the full path Client → Switch → Router → Firewall → Internet → Server.');
+fullPath(52,[
+ S(0,1,'1 · Echo request leaves','Ping sends an ICMP echo request. It travels Client → Switch → Router → Firewall → Internet → Server.'),
+ S(1,2,'2 · Switch forwards','Frame to the gateway MAC; ICMP type 8 inside the IP packet.'),
+ S(2,3,'3 · Router forwards','Each router decrements TTL. If TTL hits zero, that router returns ICMP Time Exceeded — that is how traceroute maps hops.'),
+ S(3,4,'4 · Firewall policy','ICMP may be allowed, rate-limited or blocked by policy. A blocked ping does not prove the server is down.'),
+ S(4,5,'5 · Server receives','The server kernel answers ICMP echo automatically if allowed.'),
+ S(5,0,'6 · Echo reply returns','ICMP type 0 retraces Internet → Firewall → Router → Switch → Client. Round-trip time is measured here.')],
+ 'ICMP ping follows the full path both ways. No reply can mean filtering, not only a dead host.');

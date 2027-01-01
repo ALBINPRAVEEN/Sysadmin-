@@ -27,16 +27,18 @@ function learningReference(g,i,title){
 for(const g of EXPANSION_GROUPS){
  for(let i=0;i<g.topics.length;i++){
   const [title,principle,evidence,answer,misconception]=g.topics[i];
-  const id=LESSONS.length,command='inspect case-'+String(id+1).padStart(3,'0');
-  const options=id%2?[misconception,answer]:[answer,misconception];
+  const id=LESSONS.length;
+  const lab=realLabFor({title,principle,evidence,track:g.track,module:g.name});
+  const distractors=[misconception];
+  for(let s=1;distractors.length<3&&s<g.topics.length;s++){const other=g.topics[(i+s*7)%g.topics.length][3];if(other!==answer&&!distractors.includes(other))distractors.push(other);}
+  const options=distractors.slice(0,3);const correct=id%4;options.splice(correct,0,answer);
   const l=L(g.track,g.level,title,5,principle,
-   [principle,'Example evidence: '+evidence,'How to interpret it: '+answer],
-   [],'In a real support or change ticket, record the observation before recommending action. '+answer,misconception,
-   {title:'evidence review',prompt:'Open the fictional case evidence with the academy-only inspect command. This is not an operating-system command. Read the evidence and answer the knowledge check.',goal:[command],hint:'Inspect the supplied evidence: '+command},
-   Q('Given this evidence: '+evidence+' — which interpretation is best?',options,id%2,answer+' '+principle));
+   [principle,'Example evidence: '+evidence,'Think first: what does this evidence prove, and what does it not prove? Answer the quick check below before reading the explanation.'],
+   [],'In a real support or change ticket, record what you observed, what you think it means, and what you will check next — before recommending a fix.','Jumping to a fix before checking what the evidence actually proves.',
+   {title:lab.shell,prompt:'First read the command guide below — it explains the command in plain words. Then type the command yourself in the simulated terminal, read the output, and answer the quick check. Nothing runs on your real machine.',goal:[lab.command],teach:[lab.teach],output:lab.output,hint:'Start with the command in the guide above the terminal.'},
+   Q('Given this evidence: '+evidence+' — which interpretation is best?',options,correct,answer+' '+principle+' A common wrong turn: '+misconception));
   Object.assign(l,{id,module:g.name,source:learningReference(g,i,title),conceptOnly:true,evidence,principle,interpretation:answer,nodes:[['Concept',title],['Evidence','Fictional case']]});
   LESSONS.push(l);LEARNING_ORDER.push(id);PREREQ[id]=[g.prereq];
-  EXTRA_COMMANDS[command]={output:'FICTIONAL CASE EVIDENCE\n'+evidence+'\n\nReview the observed facts, then answer the knowledge check.',explanation:'Academy-only case reader. Displays the supplied practice evidence without executing a command.'};
  }
 }
 sorted.length=0;visiting.clear();for(const id of LEARNING_ORDER)visit(id);LEARNING_ORDER.splice(0,LEARNING_ORDER.length,...sorted);
