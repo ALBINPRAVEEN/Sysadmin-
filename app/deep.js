@@ -39,6 +39,12 @@ function renderDeep(l){
   const goals=(l.lab&&l.lab.goal)||[];
   const teach=(l.lab&&l.lab.teach)||[];
   const lab=goals.map((g,i)=>'<li><code>'+esc(g)+'</code>'+(teach[i]?' — '+esc(teach[i]):' — run it in the simulated terminal below and read every line of output before deciding.')+'</li>').join('');
+  const DEPTH={
+   Beginner:{title:'🌱 Straightforward path — keep it simple',body:'<ol><li><strong>One idea only:</strong> '+esc(l.summary)+'</li><li><strong>Watch it happen:</strong> follow the marker step by step; do not memorise yet.</li><li><strong>Try one command</strong> in the lab and read its output out loud.</li></ol><p>That is enough for today. If you can say the one-sentence summary in your own words, you understood this lesson. Advanced detail comes later, in order.</p>'},
+   Intermediate:{title:'🌿 Going deeper — combine the ideas',body:'<p>Now combine this with what came before. Ask three harder questions:</p><ol><li><strong>What breaks first?</strong> If one part in the diagram fails, what symptom would the user see?</li><li><strong>What evidence separates causes?</strong> Which log, command output or test proves it is this layer and not the one before or after?</li><li><strong>What is the safe order?</strong> Observe → prove → change one thing → verify with the user → document.</li></ol><p>'+(l.principle?esc(l.principle)+' ':'')+'On the job this is where tickets stop being “it does not work” and become a provable cause.</p>'},
+   Advanced:{title:'🌳 Full elaboration — professional depth',body:'<p>Work this like a senior engineer. <strong>Design:</strong> where does this sit in an enterprise, what scale and failure modes matter, and what would you monitor? <strong>Evidence:</strong> name the exact logs, counters and captures you would collect before any change, and what each one rules in or out. <strong>Trade-offs:</strong> security vs usability, availability vs cost, automation vs blast radius — state your choice and why. <strong>Recovery:</strong> how do you roll back safely, and how do you prove recovery to the business?</p><p>'+(l.principle?esc(l.principle)+' ':'')+esc(l.onJob)+' Document the decision, the evidence and the verification — that record is what makes it professional work, not just a fix.</p>'}
+  };
+  const depth=DEPTH[l.level]||DEPTH.Beginner;
   const readMins=Math.max(2,Math.round(l.mins*0.4)),watchMins=Math.max(2,Math.round(l.mins*0.3)),labMins=Math.max(2,l.mins-readMins-watchMins);
   box.innerHTML=
    '<h3>📖 Read this first — '+esc(l.title)+' in plain words</h3>'+
@@ -58,6 +64,7 @@ function renderDeep(l){
    (l.principle?'<h4>The rule behind it</h4><p>'+esc(l.principle)+'</p>':'')+
    '<h4>How it works, step by step</h4><ol>'+steps+'</ol>'+
    '<h4>Key ideas explained</h4><ul>'+concepts+'</ul>'+
+   '<h4>'+depth.title+'</h4>'+depth.body+
    '<h4>Why this matters on the job</h4><p>'+esc(l.onJob)+'</p>'+
    '<h4>Common mistake — and the safe check</h4><p>'+esc(l.mistake)+' Safe professional habit: state what you observed, what it proves, what it does <em>not</em> prove, and the safest next check — before changing anything. One change at a time, then verify.</p>'+
    '<h4>Commands you will practise</h4><p class="muted">Read what each command does first. Then type it yourself in the simulated terminal — typing it is how it sticks. Nothing runs on your real machine.</p><ul>'+lab+'</ul>'+

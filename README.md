@@ -115,7 +115,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v43**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v44**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -143,7 +143,7 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Subpages (v43, live)
+## Subpages (v44, live)
 
 Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
 
@@ -189,6 +189,11 @@ ask first.
 | Practice drills | 1,000 | 50 series × 20 generated cases in `courses/practice/practice.js`, built by `courses/practice/practice-integrate.js` |
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
+
+v44: elaboration scales with difficulty — 🌱 Beginner gets a
+straightforward one-idea path, 🌿 Intermediate gets complex
+combine-the-ideas failure/evidence questions, 🌳 Advanced gets full
+professional elaboration (design, evidence, trade-offs, recovery).
 
 v43: every lesson opens with a beginner difficulty card
 (🌱 Beginner / 🌿 Intermediate / 🌳 Advanced, with read/watch/lab time split),
