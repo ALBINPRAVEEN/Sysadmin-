@@ -22,15 +22,32 @@ check('networking first 20 listed',await ev(`document.querySelectorAll('.lesson-
 check('packet inspector visible',await ev(`!document.querySelector('#packetCard').hidden&&document.querySelectorAll('.pkt-row').length>=3`));
 await ev(`document.querySelector('#subnetIp').value='10.0.5.130';document.querySelector('#subnetPrefix').value='26';document.querySelector('#subnetBtn').click()`);
 check('subnet calculator /26',await ev(`document.querySelector('#subnetOut').textContent.includes('10.0.5.128')&&document.querySelector('#subnetOut').textContent.includes('62 usable')`));
+check('overview table layer/port/rfc',await ev(`document.querySelectorAll('#overviewTable tr').length===5&&document.querySelector('#overviewTable').textContent.includes('Layer')`));
+check('packet flow table rows+legend',await ev(`document.querySelectorAll('#flowBody tr').length===5&&document.querySelector('#flowBody').textContent.includes('192.168.1.42')&&document.querySelector('#flowLegend').textContent.length>3`));
+await ev(`document.querySelectorAll('#flowBody tr')[2].click()`);
+check('flow row click sets step+highlight',await ev(`document.querySelector('#stepCount').textContent.startsWith('Step 3')&&document.querySelectorAll('#flowBody tr')[2].classList.contains('on')`));
+await ev(`document.querySelector('#viewSequenceBtn').click()`);
+check('sequence view lifelines+msgs',await ev(`document.querySelectorAll('.seq-actor').length===5&&document.querySelectorAll('.seq-msg').length===5&&document.querySelector('#viewSequenceBtn').classList.contains('on')`));
+await ev(`document.querySelector('.stage-card').scrollIntoView()`);await sleep(500);await shot('desktop-1440-sequence.png',1440,1000);
+await ev(`document.querySelector('#viewNetworkBtn').click();document.querySelector('#restartBtn').click()`);await sleep(300);
+check('network isometric view back',await ev(`document.querySelectorAll('.iso-top').length===5&&document.querySelector('#viewNetworkBtn').classList.contains('on')`));
+check('bottom playbar controls',await ev(`!!document.querySelector('.playbar #playBtn')&&!!document.querySelector('.playbar #nextStepBtn')&&getComputedStyle(document.querySelector('.playbar')).position==='sticky'`));
 check('5 tracks + all',await ev(`document.querySelectorAll('#trackTabs button').length===6`));
-await ev(`document.querySelector('#playBtn').click()`);await sleep(2300);
+await ev(`document.querySelector('#playBtn').click()`);await sleep(200);await ev(`document.querySelector('#restartBtn').click()`);await sleep(2300);
 check('animation advances steps',await ev(`document.querySelector('#stepCount').textContent!=='Step 0 / 5'`));
 check('packet visible',await ev(`getComputedStyle(document.querySelector('#packet')).opacity==='1'`));
 await ev(`document.querySelector('#playBtn').click()`); // pause
 await ev(`document.querySelector('#nextStepBtn').click();document.querySelector('#prevStepBtn').click();document.querySelector('#restartBtn').click()`);await sleep(1300);
 await ev(`document.querySelector('#playBtn').click()`); // pause again
 check('step controls work',true);
-check('speed select',await ev(`(()=>{const s=document.querySelector('#speedSel');s.value='550';s.dispatchEvent(new Event('change'));return s.value==='550'})()`));
+// continuous packet travel: sample positions during a return step, no teleport jumps
+await ev(`document.querySelector('#restartBtn').click()`);await sleep(200);
+const samples=await ev(`(async()=>{const p=document.querySelector('#packet');const out=[];for(let i=0;i<14;i++){out.push([+p.dataset.x||0,+p.dataset.y||0]);await new Promise(r=>setTimeout(r,90))}return out})()`);
+const maxJump=Math.max(...samples.slice(1).map((a,i)=>Math.hypot(a[0]-samples[i][0],a[1]-samples[i][1])));
+console.log('packet samples',JSON.stringify(samples),'maxJump',Math.round(maxJump));
+check('packet travels continuously no jumps',maxJump<190&&samples.some(a=>a[0]>200));
+check('route highlighted',await ev(`document.querySelectorAll('#stageSvg .edge.route').length>=1`));
+check('speed select',await ev(`(()=>{const s=document.querySelector('#speedSel');s.value='600';s.dispatchEvent(new Event('change'));return s.value==='600'})()`));
 // lab: goal ping gateway, ping 8.8.8.8, tracert
 for(const c of ['ping gateway','ping 8.8.8.8','tracert']){await ev(`(()=>{const i=document.querySelector('#termInput');i.value=${JSON.stringify(c)};document.querySelector('#termForm').requestSubmit()})()`);await sleep(150)}
 check('lab completes',await ev(`document.querySelector('#labStatus').textContent.includes('complete')`));
@@ -74,6 +91,7 @@ check('all networking lessons render steps+quiz ('+allOk+')',allOk===20);
 await ev(`(()=>{const i=document.querySelector('#searchInput');i.value='TCP flags';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.lesson-item').click()})()`);
 check('TCP packet inspector byte-accurate',await ev(`document.querySelector('#packetStack').textContent.includes('Sequence number')&&document.querySelector('#packetNote').textContent.includes('20 B')`));
 await ev(`document.querySelector('#brandHome').click();document.querySelector('#playBtn').click()`);await sleep(1200);
+await ev(`document.querySelector('.stage-card').scrollIntoView()`);await sleep(600);
 let ov=0;
 ov+=await shot('desktop-1920-dark.png',1920,1080);
 ov+=await shot('desktop-1440-dark.png',1440,1000);

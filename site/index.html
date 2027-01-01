@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=2"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=3"></head>
 <body>
 <header class="topbar">
  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open lesson menu">☰</button>
@@ -35,25 +35,45 @@
   <section class="stage-card" aria-label="Animated diagram">
    <div class="stage-head">
     <div><h2>Watch it work</h2><p id="stageCaption">Press play and follow the packet.</p></div>
-    <div class="stage-tools">
-     <label>Speed <select id="speedSel" aria-label="Animation speed"><option value="1600">0.5×</option><option value="1000" selected>1×</option><option value="550">2×</option></select></label>
-     <button class="chip-btn" id="restartBtn">↺ Restart</button>
+    <div class="view-toggle" role="tablist" aria-label="Diagram view">
+     <button id="viewNetworkBtn" class="on" role="tab" aria-selected="true">▦ Network</button>
+     <button id="viewSequenceBtn" role="tab" aria-selected="false">⇄ Sequence</button>
     </div>
    </div>
    <div class="stage" id="stage">
-    <svg id="stageSvg" viewBox="0 0 900 340" role="img" aria-label="Animated flow diagram"></svg>
+    <svg id="stageSvg" viewBox="0 0 900 460" role="img" aria-label="Animated isometric network diagram"></svg>
     <div class="packet" id="packet" aria-hidden="true"></div>
    </div>
-   <div class="controls">
-    <button class="play-btn" id="playBtn">▶ Play</button>
-    <button class="chip-btn" id="prevStepBtn">← Step</button>
-    <span class="step-count" id="stepCount">Step 0 / 0</span>
-    <button class="chip-btn" id="nextStepBtn">Step →</button>
-    <div class="step-dots" id="stepDots"></div>
-   </div>
    <article class="step-detail" id="stepDetail"><h3>Ready when you are</h3><p>Each step explains what moves, where it goes, and why it matters on a real network.</p></article>
+  </section>
+
+  <section class="card overview-card" id="overviewCard" aria-label="Protocol overview">
+   <div class="overview-head"><p class="eyebrow">PROTOCOL OVERVIEW</p><span class="active-chip">● ACTIVE</span></div>
+   <h2 id="overviewName">—</h2><p class="overview-full" id="overviewFull"></p>
+   <p id="overviewDesc"></p>
+   <table class="spec-table"><tbody id="overviewTable"></tbody></table>
+  </section>
+
+  <section class="card flow-card" aria-label="Packet flow">
+   <div class="flow-head"><h2>Packet flow</h2><div class="flow-legend" id="flowLegend"></div></div>
+   <div class="flow-scroll"><table class="flow-table">
+    <thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Info</th></tr></thead>
+    <tbody id="flowBody"></tbody>
+   </table></div>
+   <div class="flow-progress"><i id="flowProgress"></i></div>
+   <p class="flow-note">Illustrative timing for learning — real latency varies by link, distance and load. Example addresses use documentation ranges where shown.</p>
    <ol class="step-list" id="stepList"></ol>
   </section>
+
+  <div class="playbar" aria-label="Animation controls">
+   <label class="speed-wrap"><select id="speedSel" aria-label="Animation speed"><option value="1700">0.5×</option><option value="1050" selected>1×</option><option value="600">2×</option></select></label>
+   <button class="playbar-btn" id="prevStepBtn" aria-label="Previous step">‹</button>
+   <button class="play-btn playbar-play" id="playBtn">▶ PLAY</button>
+   <button class="playbar-btn wide" id="nextStepBtn">STEP</button>
+   <button class="playbar-btn" id="restartBtn" aria-label="Restart animation">↺</button>
+   <span class="step-count" id="stepCount">Step 0 / 0</span>
+   <div class="step-dots" id="stepDots"></div>
+  </div>
 
   <section class="card packet-card" id="packetCard" aria-label="Packet inspector">
    <div class="packet-head"><div><h2>🔍 Packet inspector</h2><p>Accurate headers, byte sizes and fields for this lesson. The highlighted layer follows the animation step.</p></div><span class="proto-chip" id="packetProto"></span></div>
@@ -98,5 +118,5 @@
 </nav>
 <dialog id="roadmapDialog"><div class="dialog-head"><h2>Scratch → Advanced roadmap</h2><button class="icon-btn" id="roadmapClose" aria-label="Close roadmap">✕</button></div><div id="roadmapBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body></html>

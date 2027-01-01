@@ -520,7 +520,7 @@ L('workflow','Advanced','Career roadmap: certs & homelab',8,'Certs open doors, h
 LESSONS.forEach((l,i)=>l.id=i);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('sysadmin-academy-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sysadmin-academy-'+k,JSON.stringify(v))}catch{}}};
-let state={track:'networking',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),step:-1,playing:false,timer:null,labIndex:0};
+let state={track:'networking',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),step:-1,playing:false,timer:null,labIndex:0,view:'network',packetNode:null,packetPos:null,packetRaf:null};
 if(!LESSONS[state.lesson])state.lesson=0;
 const trackOf=l=>TRACKS.find(t=>t.id===l.track);
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -536,36 +536,142 @@ function renderTabs(){
 function filtered(){const q=$('#searchInput').value.trim().toLowerCase();return LESSONS.filter(l=>(state.track==='all'||l.track===state.track)&&(state.level==='All'||l.level===state.level)&&(!q||(l.title+' '+l.summary+' '+l.track).toLowerCase().includes(q)))}
 function renderList(){const list=filtered();$('#lessonList').innerHTML=list.length?list.map(l=>`<button class="lesson-item ${l.id===state.lesson?'on':''}" data-id="${l.id}"><small>${trackOf(l).name} · ${l.level} · ${l.mins} min ${state.bookmarks.has(l.id)?'· ★':''}</small><b>${state.done.has(l.id)?'<span class="done">✓</span> ':''}${l.title}</b></button>`).join(''):'<p class="empty">No lessons match. Clear search or filters.</p>';
  $$('.lesson-item').forEach(b=>b.onclick=()=>{openLesson(+b.dataset.id);closeSidebar()})}
-const NODE_POS=[[110,170],[290,80],[470,250],[650,80],[800,190]];
+const NODE_POS=[[118,325],[308,205],[498,335],[672,190],[800,310]];
+const NODE_ADDR={networking:['192.168.1.42','192.168.1.2','192.168.1.1','ISP transit','203.0.113.10'],security:['10.0.0.42','10.0.0.1','idp.example','10.0.2.10','siem.local'],linux:['shell','kernel','systemd','/etc · /var','sockets'],windows:['10.0.0.42','dc01.local','policy','srv01.local','event log'],workflow:['requester','triage','change','verify','knowledge base']};
+const NODE_ICON=['💻','🔀','📡','☁️','🖥️'];
+function isoCube(x,y,w,h,d,cls){const t=`${x},${y-h} ${x+w/2},${y-h-d/2} ${x+w},${y-h} ${x+w/2},${y-h+d/2}`;
+ const l=`${x},${y-h} ${x+w/2},${y-h+d/2} ${x+w/2},${y+d/2} ${x},${y}`;
+ const r=`${x+w/2},${y-h+d/2} ${x+w},${y-h} ${x+w},${y} ${x+w/2},${y+d/2}`;
+ return `<polygon class="iso-top ${cls}" points="${t}"/><polygon class="iso-left ${cls}" points="${l}"/><polygon class="iso-right ${cls}" points="${r}"/>`}
 function renderStage(l){
- const nodes=trackOf(l).nodes;
- $('#stageSvg').innerHTML=nodes.slice(0,-1).map((_,i)=>`<line class="edge" data-edge="${i}" x1="${NODE_POS[i][0]}" y1="${NODE_POS[i][1]}" x2="${NODE_POS[i+1][0]}" y2="${NODE_POS[i+1][1]}"/>`).join('')
- +nodes.map((n,i)=>`<g class="node" data-node="${i}"><rect x="${NODE_POS[i][0]-78}" y="${NODE_POS[i][1]-42}" width="156" height="84" rx="18"/><text x="${NODE_POS[i][0]}" y="${NODE_POS[i][1]-2}" text-anchor="middle">${n[0]}</text><text class="sub" x="${NODE_POS[i][0]}" y="${NODE_POS[i][1]+22}" text-anchor="middle">${n[1]}</text></g>`).join('');
- $('#stepList').innerHTML=l.steps.map((s,i)=>`<li data-step="${i}"><b>${s.label}</b> — ${s.detail}</li>`).join('');
- $$('#stepList li').forEach(li=>li.onclick=()=>setStep(+li.dataset.step));
+ const nodes=trackOf(l).nodes,addr=NODE_ADDR[l.track]||[];
+ if(state.view==='sequence'){
+  const xs=nodes.map((_,i)=>110+i*170);
+  let svg=nodes.map((n,i)=>`<g class="seq-actor" data-node="${i}"><rect x="${xs[i]-72}" y="18" width="144" height="62" rx="12"/><text x="${xs[i]}" y="45" text-anchor="middle">${n[0]}</text><text class="sub" x="${xs[i]}" y="65" text-anchor="middle">${addr[i]||n[1]}</text><line class="lifeline" x1="${xs[i]}" y1="80" x2="${xs[i]}" y2="438"/></g>`).join('');
+  svg+=l.steps.map((st,i)=>{const y=128+i*Math.min(54,300/Math.max(1,l.steps.length));const x1=xs[st.from],x2=xs[st.to];const dir=x2>=x1?1:-1;
+   const self=st.from===st.to;
+   const path=self?`M ${x1} ${y} h 44 v 16 h -44`:`M ${x1} ${y} L ${x2-dir*8} ${y}`;
+   const head=self?`${x1+8},${y+16} ${x1},${y+11} ${x1},${y+21}`:`${x2},${y} ${x2-dir*10},${y-5} ${x2-dir*10},${y+5}`;
+   return `<g class="seq-msg" data-seq="${i}"><path d="${path}"/><polygon points="${head}"/><text x="${self?x1+52:(x1+x2)/2}" y="${y-7}" text-anchor="${self?'start':'middle'}">${i+1}. ${st.label}</text></g>`}).join('');
+  $('#stageSvg').innerHTML=svg;
+ }else{
+  let grid='';
+  for(let i=-6;i<14;i++){grid+=`<line class="iso-grid" x1="${i*90}" y1="380" x2="${i*90+260}" y2="120"/><line class="iso-grid" x1="${i*90}" y1="120" x2="${i*90+260}" y2="380"/>`}
+  let svg=grid+nodes.slice(0,-1).map((_,i)=>`<line class="edge" data-edge="${i}" x1="${NODE_POS[i][0]}" y1="${NODE_POS[i][1]-62}" x2="${NODE_POS[i+1][0]}" y2="${NODE_POS[i+1][1]-62}"/>`).join('');
+  // long links for non-adjacent steps drawn faint
+  svg+=nodes.map((n,i)=>{const[x,y]=NODE_POS[i];const big=i===4||i===2;
+   return `<g class="node" data-node="${i}"><ellipse class="iso-shadow" cx="${x}" cy="${y+16}" rx="66" ry="15"/>${isoCube(x-58,y,116,big?84:60,56,'')}
+   <text class="node-icon" x="${x}" y="${y-(big?92:68)}" text-anchor="middle">${NODE_ICON[i]}</text>
+   <text x="${x}" y="${y+44}" text-anchor="middle">${n[0]}</text><text class="sub" x="${x}" y="${y+66}" text-anchor="middle">${addr[i]||n[1]}</text></g>`}).join('');
+  $('#stageSvg').innerHTML=svg;
+ }
+ $('#stage').classList.toggle('sequence',state.view==='sequence');
+ $('#viewNetworkBtn').classList.toggle('on',state.view==='network');$('#viewSequenceBtn').classList.toggle('on',state.view==='sequence');
+ $('#viewNetworkBtn').setAttribute('aria-selected',state.view==='network');$('#viewSequenceBtn').setAttribute('aria-selected',state.view==='sequence');
+ $('#stepList').innerHTML=l.steps.map((st,i)=>`<li data-step="${i}"><b>${st.label}</b> — ${st.detail}</li>`).join('');
+ $$('#stepList li').forEach(li=>li.onclick=()=>{stopPlay();setStep(+li.dataset.step)});
  $('#stepDots').innerHTML=l.steps.map((_,i)=>`<button data-step="${i}" aria-label="Go to step ${i+1}"></button>`).join('');
- $$('#stepDots button').forEach(b=>b.onclick=()=>setStep(+b.dataset.step));
+ $$('#stepDots button').forEach(b=>b.onclick=()=>{stopPlay();setStep(+b.dataset.step)});
+ renderOverview(l);renderFlow(l);
 }
-function movePacket(from,to){const stage=$('#stage'),p=$('#packet');const sx=stage.clientWidth/900,sy=stage.clientHeight/340;
- p.style.transition='none';p.style.left=NODE_POS[from][0]*sx+'px';p.style.top=NODE_POS[from][1]*sy+'px';p.style.opacity=1;
- requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transition='';p.style.left=NODE_POS[to][0]*sx+'px';p.style.top=NODE_POS[to][1]*sy+'px'}))}
+/* Protocol overview metadata — original wording, standard facts */
+const OVERVIEW=[
+ [/HTTPS click/i,'HTTPS','Hypertext Transfer Protocol Secure','Application (Layer 7)','443','TCP (QUIC/UDP for HTTP/3)','Encrypted HTTP inside TLS records','RFC 9110, RFC 9112; TLS 1.3 RFC 8446'],
+ [/DNS/i,'DNS','Domain Name System','Application (Layer 7)','53','UDP, TCP for large answers','Binary query/response with records + TTL','RFC 1034, RFC 1035'],
+ [/DHCP/i,'DHCP','Dynamic Host Configuration Protocol','Application (Layer 7)','67 server / 68 client','UDP broadcast, then unicast','BOOTP-based messages + options','RFC 2131, RFC 2132'],
+ [/TCP flags/i,'TCP','Transmission Control Protocol','Transport (Layer 4)','— (ports identify apps)','—','Segments: 20 B min header, seq/ACK/flags','RFC 9293'],
+ [/TCP vs UDP/i,'TCP / UDP','Transmission Control / User Datagram Protocol','Transport (Layer 4)','22 SSH · 53 DNS · 443 HTTPS','—','TCP segments / UDP datagrams (8 B header)','RFC 9293; RFC 768'],
+ [/IPv6/i,'IPv6','Internet Protocol version 6','Network (Layer 3)','—','ICMPv6 for NDP','40 B fixed header, 128-bit addresses','RFC 8200; NDP RFC 4861'],
+ [/subnet|VLSM|IP addresses/i,'IPv4','Internet Protocol version 4','Network (Layer 3)','—','—','20 B min header, 32-bit addresses, CIDR prefixes','RFC 791; CIDR RFC 4632'],
+ [/ARP|Ethernet/i,'Ethernet / ARP','IEEE 802.3 framing + Address Resolution Protocol','Data Link (Layer 2)','EtherType 0x0806 (ARP)','—','Frames: dst/src MAC, EtherType, payload, FCS','IEEE 802.3; RFC 826'],
+ [/OSI|encapsulation/i,'OSI / TCP-IP','Layered model + encapsulation','Layers 1–7','—','—','Data → segment → packet → frame → bits','ISO/IEC 7498-1; RFC 1122'],
+ [/VLAN tagging/i,'802.1Q / STP','VLAN tagging + Spanning Tree Protocol','Data Link (Layer 2)','TPID 0x8100','—','4 B tag: priority + 12-bit VLAN ID','IEEE 802.1Q; IEEE 802.1D/w'],
+ [/VLANs, switching/i,'VLAN / Wi-Fi','Virtual LANs + IEEE 802.11 wireless','Data Link (Layer 2)','—','—','Tagged trunks, untagged access, shared airtime','IEEE 802.1Q; IEEE 802.11'],
+ [/Wi-Fi/i,'802.11','IEEE wireless LAN','Data Link / Physical (L2/L1)','Channels 1/6/11 (2.4 GHz)','—','Half-duplex frames, CSMA/CA, WPA3 encryption','IEEE 802.11'],
+ [/VPN|IPsec|WireGuard/i,'IPsec / WireGuard','Encrypted IP tunnels','Network (Layer 3)','UDP 500/4500 · WG 51820 default','UDP encapsulation','Inner packet encrypted inside outer packet','RFC 4301; WireGuard protocol paper'],
+ [/NAT/i,'NAT / PAT','Network / Port Address Translation','Network (Layer 3)','Rewritten source ports','—','Private socket ↔ public socket table','RFC 3022'],
+ [/Routing tables|OSPF|BGP/i,'OSPF / BGP','Interior + exterior routing protocols','Network (Layer 3)','OSPF proto 89 · BGP TCP 179','IP / TCP','Link-state database / path-vector updates','RFC 2328; RFC 4271'],
+ [/Routing, NAT/i,'Routing / NAT / VPN','Forwarding, translation, tunnels','Network (Layer 3)','—','—','Longest-prefix match, TTL decrement per hop','RFC 791; RFC 3022'],
+ [/Wireshark/i,'Packet capture','Frame-by-frame traffic analysis','Layers 1–7','—','—','Timestamped frames with decoded headers','libpcap / pcapng format'],
+ [/internet actually/i,'IP / TCP / HTTP','End-to-end packet delivery','Layers 3–7','443 HTTPS','TCP','Packets hop router to router, reassembled in order','RFC 791; RFC 9293; RFC 9110']
+];
+function renderOverview(l){
+ const m=OVERVIEW.find(o=>o[0].test(l.title));
+ const name=m?m[1]:trackOf(l).name.replace(/^\S+\s/,''),full=m?m[2]:l.level+' lesson';
+ $('#overviewName').textContent=name;$('#overviewFull').textContent=full;$('#overviewDesc').textContent=l.summary;
+ const rows=m?[['Layer',m[3]],['Default port',m[4]],['Transport',m[5]],['Data format',m[6]],['Defined in',m[7]]]
+  :[['Track',trackOf(l).name.replace(/^\S+\s/,'')],['Level',l.level],['Time','≈ '+l.mins+' minutes'],['Format','Animated steps + lab + quiz'],['Defined in','Original Sysadmin Academy lesson']];
+ $('#overviewTable').innerHTML=rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+}
+const FLOW_KIND=s=>/dns|name/i.test(s.label)?['DNS','#4f8cff']:/(syn|ack|tcp|handshake|retransmit|fin|rst)/i.test(s.label)?['TCP','#2fbf71']:/(repl|response|answer|return|deliver|render|complete)/i.test(s.label)?['Response','#9b7cff']:/(request|ask|send|discover|query|hello)/i.test(s.label)?['Request','#f5b83d']:['Flow','#38bdf8'];
+function renderFlow(l){
+ const nodes=trackOf(l).nodes,addr=NODE_ADDR[l.track]||[];let t=0;const kinds=new Map();
+ $('#flowBody').innerHTML=l.steps.map((st,i)=>{t+=i===0?0:0.011+((i*7)%5)*0.006;const[k,c]=FLOW_KIND(st);kinds.set(k,c);
+  const src=`${nodes[st.from][0]}${addr[st.from]?' · '+addr[st.from]:''}`,dst=`${nodes[st.to][0]}${addr[st.to]?' · '+addr[st.to]:''}`;
+  return `<tr data-step="${i}" tabindex="0"><td><span class="flow-no" style="background:${c}">${i+1}</span></td><td class="mono">${t.toFixed(3)}s</td><td class="mono">${src}</td><td class="mono">${dst}</td><td>${st.label}</td></tr>`}).join('');
+ $('#flowLegend').innerHTML=[...kinds].map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('');
+ $$('#flowBody tr').forEach(r=>{const go=()=>{stopPlay();setStep(+r.dataset.step)};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+}
+function packetXY(i,step){return state.view==='sequence'?[110+i*170,128+(step??state.step)*Math.min(54,300/Math.max(1,LESSONS[state.lesson].steps.length))]:[NODE_POS[i][0],NODE_POS[i][1]-68]}
+function drawPacket(pos){const stage=$('#stage'),p=$('#packet');if(!pos)return;
+ p.style.transition='none';p.style.left=pos[0]*stage.clientWidth/900+'px';p.style.top=pos[1]*stage.clientHeight/460+'px';p.style.opacity=1;
+ p.dataset.x=Math.round(pos[0]);p.dataset.y=Math.round(pos[1]);state.packetPos=[...pos]}
+function movePacket(from,to){
+ cancelAnimationFrame(state.packetRaf);
+ // Continuous route: start where packet actually is, travel node-to-node to target.
+ const startNode=state.packetNode==null?from:state.packetNode;
+ let route=[];
+ if(state.view==='sequence'||startNode===to)route=[startNode,to];
+ else{const dir=to>startNode?1:-1;for(let n=startNode;;n+=dir){route.push(n);if(n===to)break}}
+ // If a step begins elsewhere (e.g. request starts at client), route passes through its origin naturally when on the way;
+ // otherwise travel current -> origin -> destination so request/return path is always visible, never a jump.
+ if(state.packetNode!=null&&from!==startNode&&!route.includes(from)){
+   const leg1=[];const d1=from>startNode?1:-1;for(let n=startNode;;n+=d1){leg1.push(n);if(n===from)break}
+   const leg2=[];const d2=to>from?1:-1;if(from===to)leg2.push(to);else for(let n=from+d2;;n+=d2){leg2.push(n);if(n===to)break}
+   route=[...leg1,...leg2];
+ }
+ const pts=route.map(n=>packetXY(n));
+ if(state.packetPos&&state.packetNode!=null)pts[0]=[...state.packetPos];
+ // Highlight full route, brighter as packet traverses each segment
+ const routeEdges=new Set();for(let i=0;i<route.length-1;i++)routeEdges.add(Math.min(route[i],route[i+1]));
+ $$('#stageSvg .edge').forEach(e=>{const j=+e.dataset.edge;e.classList.toggle('route',routeEdges.has(j))});
+ const segs=[];let total=0;
+ for(let i=0;i<pts.length-1;i++){const len=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(len);total+=len}
+ if(total<1){drawPacket(pts[pts.length-1]);state.packetNode=to;return}
+ const base=+$('#speedSel').value;const duration=Math.max(420,Math.min(base*1.15,base*(0.45+total/520)));
+ const t0=performance.now();
+ const frame=now=>{const raw=Math.min(1,(now-t0)/duration);
+  const eased=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2; // smooth accel/decel, no jumps
+  let dist=eased*total,i=0;
+  while(i<segs.length-1&&dist>segs[i]){dist-=segs[i];i++}
+  const f=segs[i]?dist/segs[i]:1;
+  drawPacket([pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]);
+  // segment being traversed glows strongest
+  const segEdge=Math.min(route[i],route[i+1]);
+  $$('#stageSvg .edge').forEach(e=>e.classList.toggle('active',+e.dataset.edge===segEdge&&raw<1));
+  if(raw<1)state.packetRaf=requestAnimationFrame(frame);
+  else{state.packetNode=to;drawPacket(pts[pts.length-1])}};
+ state.packetRaf=requestAnimationFrame(frame);
+}
 function setStep(i){const l=LESSONS[state.lesson];state.step=Math.max(-1,Math.min(l.steps.length-1,i));
  $$('#stepList li').forEach((li,j)=>li.classList.toggle('on',j===state.step));
  $$('#stepDots button').forEach((b,j)=>b.classList.toggle('on',j===state.step));
- $$('#stageSvg .node').forEach(n=>n.classList.remove('active'));$$('#stageSvg .edge').forEach(e=>e.classList.remove('active'));
- if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>Press play, or tap any step below.</p>';$('#packet').style.opacity=0;return}
+ $$('#flowBody tr').forEach((r,j)=>r.classList.toggle('on',j===state.step));
+ $('#flowProgress').style.width=((state.step+1)/l.steps.length*100)+'%';
+ $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>n.classList.remove('active'));$$('#stageSvg .edge').forEach(e=>e.classList.remove('active','route'));$$('#stageSvg .seq-msg').forEach(e=>e.classList.remove('active'));
+ if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>Press play, or tap any step or packet-flow row.</p>';state.packetNode=null;state.packetPos=packetXY(l.steps[0].from,0);drawPacket(state.packetPos);$('#packet').style.opacity=.55;return}
  const s=l.steps[state.step];
  $('#stepCount').textContent=`Step ${state.step+1} / ${l.steps.length}`;
- $('#stepDetail').innerHTML=`<h3>${s.label}</h3><p>${s.detail}</p>`;
- $$('#stageSvg .node').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
- const lo=Math.min(s.from,s.to),hi=Math.max(s.from,s.to);
- $$('#stageSvg .edge').forEach(e=>{const i=+e.dataset.edge;if(i>=lo&&i<hi)e.classList.add('active')});
+ $('#stepDetail').innerHTML=`<h3>${state.step+1}. ${s.label}</h3><p>${s.detail}</p>`;
+ $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
+ $$('#stageSvg .seq-msg').forEach(e=>{if(+e.dataset.seq===state.step)e.classList.add('active')});
+ const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:'smooth'})}
  $('#packet').textContent=s.label.split(':')[0].split(' ')[0];movePacket(s.from,s.to);renderPacketInspector(l,state.step);
 }
-function stopPlay(){state.playing=false;clearTimeout(state.timer);$('#playBtn').textContent='▶ Play'}
+function stopPlay(){state.playing=false;clearTimeout(state.timer);$('#playBtn').textContent='▶ PLAY'}
 function play(){const l=LESSONS[state.lesson];if(state.playing){stopPlay();return}
  if(state.step>=l.steps.length-1)setStep(-1);
- state.playing=true;$('#playBtn').textContent='⏸ Pause';
+ state.playing=true;$('#playBtn').textContent='⏸ PAUSE';
  const tick=()=>{if(!state.playing)return;if(state.step>=l.steps.length-1){stopPlay();toast('Animation complete — try the lab below 🧪');return}setStep(state.step+1);state.timer=setTimeout(tick,+$('#speedSel').value)};
  tick()}
 const TERM_OUTPUT={
@@ -643,7 +749,7 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#quizQ').textContent=l.quiz.q;$('#quizFeedback').textContent=state.quizDone.has(id)?'Already answered correctly ✓':'';
  $('#quizOpts').innerHTML=l.quiz.opts.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
  $$('#quizOpts button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i,b));
- renderStage(l);renderPacketInspector(l,-1);setStep(-1);resetLab();renderList();renderProgress();
+ state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);renderStage(l);renderPacketInspector(l,-1);setStep(-1);resetLab();renderList();renderProgress();
  $('#prevLessonBtn').disabled=id===0;$('#nextLessonBtn').textContent=id===LESSONS.length-1?'🎓 Finish course':'Next lesson →';
  document.title=l.title+' · Sysadmin Academy';
 }
@@ -697,6 +803,8 @@ function calcSubnet(){
 
 /* wiring — every control */
 $('#playBtn').onclick=play;
+$('#viewNetworkBtn').onclick=()=>{state.view='network';renderStage(LESSONS[state.lesson]);setStep(state.step)};
+$('#viewSequenceBtn').onclick=()=>{state.view='sequence';renderStage(LESSONS[state.lesson]);setStep(state.step)};
 $('#restartBtn').onclick=()=>{stopPlay();setStep(-1);play()};
 $('#prevStepBtn').onclick=()=>{stopPlay();setStep(state.step-1)};
 $('#nextStepBtn').onclick=()=>{stopPlay();setStep(state.step+1)};
