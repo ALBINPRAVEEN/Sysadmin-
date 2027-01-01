@@ -65,3 +65,15 @@
  #backTop{bottom:92px;right:12px}
 }
 @media print{.quick-nav,#backTop,.card-jumps{display:none!important}}
+
+/* Phone sticky minimize: topbar + quick nav shrink while scrolling down */
+@media(max-width:760px){
+ .topbar,.quick-nav{transition:padding .2s ease}
+ body.sticky-min .topbar,body.hdr-min .topbar{grid-template-areas:"menu brand actions";grid-template-columns:40px minmax(0,1fr) auto;padding:4px 10px}
+ body.sticky-min .topbar .search,body.sticky-min .topbar .xp-pill,body.sticky-min .topbar .brand small{display:none!important}
+ body.sticky-min .topbar .brand{font-size:15px}
+ body.sticky-min .quick-nav,body.hdr-min .quick-nav{top:52px;padding:4px 0}
+ body.sticky-min .qnav-find,body.sticky-min #simpleToggle{display:none!important}
+ body.sticky-min .qnav-row a{min-height:36px;padding:6px 11px;font-size:14px}
+ body.sticky-min .home-section,body.sticky-min .dev-card{scroll-margin-top:105px}
+}
