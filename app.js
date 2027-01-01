@@ -46,7 +46,7 @@ function renderStage(l){
  }else{
   const physical=!!l.topology||(!l.nodes&&l.track==='networking');
   let svg=diagramEdges(l,nodes.length).map(([a,b])=>{const [x1,y1]=nodePos(a),[x2,y2]=nodePos(b);return `<line class="edge ${physical?'physical':'logical'}" data-pair="${pairKey(a,b)}" x1="${x1}" y1="${y1-32}" x2="${x2}" y2="${y2-32}"/>`}).join('');
-  svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);return `<g class="node" data-node="${i}">${deviceSvg(deviceKind(n[0]),x,y-32,1.12)}<circle class="node-num" cx="${x-67}" cy="${y-79}" r="14"/><text class="node-num-text" x="${x-67}" y="${y-74}" text-anchor="middle">${i+1}</text>${diagramText(n[0],x,y+31,22,'device-label')}${diagramText(addr[i]||n[1],x,y+76,28,'sub')}</g>`}).join('');
+  svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);return `<g class="node" data-node="${i}">${deviceSvg(deviceKind(n[0]),x,y-32,1.12)}<circle class="node-num" cx="${x-67}" cy="${y-79}" r="14"/><text class="node-num-text" x="${x-67}" y="${y-74}" text-anchor="middle">${i+1}</text>${diagramText(n[0],x,y+43,22,'device-label')}${diagramText(addr[i]||n[1],x,y+87,28,'sub')}</g>`}).join('');
   $('#stageSvg').innerHTML=svg;
  }
  $('#diagramLegend').textContent=state.view==='sequence'?'Sequence shows logical message order, not physical cabling.':l.diagramNote||(l.topology?'Solid lines show a simplified physical topology.':!l.nodes&&l.track==='networking'?'Illustrative network path; not every step represents a real packet.':'Dashed lines show logical relationships; intermediate devices are omitted.');
@@ -92,7 +92,8 @@ const FLOW_KIND=s=>/dns|name/i.test(s.label)?['DNS','#4f8cff']:/(syn|ack|tcp|han
 function renderFlow(l){
  const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);let t=0;const kinds=new Map();
  $('#flowBody').innerHTML=l.steps.map((st,i)=>{t+=i===0?0:0.011+((i*7)%5)*0.006;const[k,c]=FLOW_KIND(st);kinds.set(k,c);
-  const src=`${nodes[st.from][0]}${addr[st.from]?' · '+addr[st.from]:''}`,dst=`${nodes[st.to][0]}${addr[st.to]?' · '+addr[st.to]:''}`;
+  const address=n=>l.id===1&&n===0?(i===4?'192.168.1.42':'initially unassigned'):addr[n];
+  const src=nodes[st.from][0]+(address(st.from)?' · '+address(st.from):''),dst=nodes[st.to][0]+(address(st.to)?' · '+address(st.to):'');
   const hops=diagramRoute(l,st.from,st.to,nodes.length).map(n=>nodes[n][0]);
   const specific=l.id===13?TCP_EXAMPLE[i]:null;return `<tr data-step="${i}" tabindex="0"><td><span class="flow-no" style="background:${c}">${i+1}</span></td><td class="mono">${t.toFixed(3)}s</td><td class="mono">${src}</td><td class="mono">${dst}</td><td>${st.label}${specific?' · '+specific[0]+' · '+specific[1]+' B*':''}<small class="flow-path">${src} → ${dst}<br>${hops.join(' → ')}</small></td></tr>`}).join('');
  $('#flowLegend').innerHTML=[...kinds].map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('');
@@ -156,6 +157,7 @@ function movePacket(from,to){
  state.packetRaf=requestAnimationFrame(frame);
 }
 function setStep(i){const l=LESSONS[state.lesson];state.step=Math.max(-1,Math.min(l.steps.length-1,i));
+ if(l.id===1&&state.view==='network'){const sub=$('#stageSvg .node[data-node="0"] .sub tspan');if(sub)sub.textContent=state.step>=4?'192.168.1.42/24':'initially unassigned';}
  $$('#stepList li').forEach((li,j)=>li.classList.toggle('on',j===state.step));
  $$('#stepDots button').forEach((b,j)=>b.classList.toggle('on',j===state.step));
  $$('#flowBody tr').forEach((r,j)=>r.classList.toggle('on',j===state.step));
