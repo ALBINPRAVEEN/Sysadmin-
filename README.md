@@ -10,10 +10,10 @@ python3 -m http.server 8000
 Open http://localhost:8000. Progress and bookmarks are device-local. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
 
 ## Curriculum
-83 lessons, seven tracks, prerequisite links, a recommended journey, interactive concept diagrams for non-networking technical lessons, demonstrations where useful, command practice, quizzes and guided exercises. Packet traces use illustrative addresses and sizes; they are not live captures.
+83 lessons, seven tracks, prerequisite links, a recommended journey, interactive concept diagrams for non-networking technical lessons, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
 
 ## Deploy
-This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the ten static application assets (index.html, styles.css, lessons.js, curriculum.js, app.js, concepts.js, experience.js, sw.js, icon.svg, manifest.webmanifest). Do not publish repository metadata or credentials.
+This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the eleven static application assets (index.html, styles.css, lessons.js, curriculum.js, app.js, concepts.js, scenarios.js, experience.js, sw.js, icon.svg, manifest.webmanifest). Do not publish repository metadata or credentials.
 
 ## Technical references
 - [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791)

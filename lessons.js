@@ -135,7 +135,7 @@ L('networking','Intermediate','IPv6, SLAAC & Neighbour Discovery',12,'IPv6 is 12
  {title:'bash',prompt:'Inspect IPv6 state.',goal:['ip addr','ip route','ping gateway'],hint:'Start with: ip addr'},
  {q:'What replaces ARP in IPv6?',opts:['DHCP','NDP (ICMPv6)','Broadcast','NAT'],a:1,why:'Neighbour Discovery Protocol uses ICMPv6 multicast instead of broadcast ARP.'}),
 
-L('networking','Intermediate','DHCP DORA deep dive: ports, broadcast, relay',11,'DORA over UDP 67/68. The client has no IP, so everything starts as broadcast — and relays carry it across subnets.',
+L('networking','Intermediate','DHCP DORA deep dive: ports, broadcast, relay',11,'DORA over UDP 67/68. Initial discovery typically uses broadcast; offers and acknowledgments may be broadcast or unicast. Relays carry DHCP across subnets.',
  ['Client UDP 68 → server UDP 67; Discover and Request are broadcast 255.255.255.255','Offer includes IP, mask, gateway, DNS, lease time; server may unicast or broadcast it','DHCP relay (ip helper-address) forwards broadcasts to a central server as unicast'],
  [S(0,1,'Discover broadcast','Source 0.0.0.0:68 → 255.255.255.255:67, transaction ID (xid) chosen by client, chaddr = client MAC.'),
   S(1,2,'Relay if needed','Router on another subnet relays to the DHCP server, stamping giaddr with the client subnet so the right scope is chosen.'),
@@ -397,7 +397,7 @@ L('linux','Advanced','SSH hardening & automation',12,'SSH is the front door to e
  {title:'bash',prompt:'Audit SSH exposure.',goal:['ss','last','journalctl'],hint:'Start with: last'},
  {q:'Safest SSH login method?',opts:['Root password','Key auth, root disabled','Telnet','Shared account'],a:1,why:'Keys plus no direct root is the baseline.'}),
 
-L('windows','Beginner','Windows & Active Directory basics',9,'AD is the directory: users, computers, groups and policies. Entra ID extends it to the cloud.',
+L('windows','Beginner','Windows & Active Directory basics',9,'AD DS manages domain users, computers, groups and policies. Microsoft Entra ID is a separate cloud identity service that can integrate with AD DS.',
  ['Domain controllers authenticate and replicate','Groups grant access; never assign rights per-user','OUs organise; GPOs configure'],
  [S(0,1,'Logon request','Workstation contacts a domain controller to validate credentials.'),
   S(1,0,'Kerberos ticket','You receive tickets proving identity to services without re-typing passwords.'),

@@ -11,3 +11,8 @@ assert.deepEqual(unknown,[]);for(const [id,parents] of Object.entries(P))for(con
 const uncovered=L.filter(l=>!['networking','workflow'].includes(l.track)&&!M[l.id]).map(l=>l.title);assert.equal(uncovered.length,0,uncovered.join(", "));for(const [id,m] of Object.entries(M)){assert.ok(L.some(l=>l.id===+id));assert.ok(m.rows.length>=3);for(const r of m.rows){if(r.nodes)assert.ok(r.nodes.length>0&&r.nodes.every(n=>!!n.title&&!!n.sub));else assert.ok(r.label)}}
 console.log('PASS:',Object.keys(M).length,'concept diagrams;');
 console.log('PASS:',L.length,'lessons, all command goals mapped, valid diagram actors, quiz indices and prerequisite order.');
+
+vm.runInContext(fs.readFileSync('scenarios.js','utf8')+'\n globalThis.scenarios=CASES;',ctx);
+const scenarios=ctx.scenarios;assert.equal(new Set(scenarios.map(c=>c.title)).size,scenarios.length);
+for(const c of scenarios){assert.ok(L.some(l=>l.id===c.lesson));assert.ok(c.checks.length>=3&&c.options.length>=3);assert.ok(c.options[c.answer]);assert.ok(c.explanation&&c.next&&c.evidence.length>=2);assert.ok(c.evidence.every(i=>c.checks[i]&&c.checks[i][1]));}
+console.log('PASS:',scenarios.length,'evidence-based diagnostic scenarios and lesson links.');
