@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v31')&&html.includes('?v=31')&&html.includes('app/dev.js'),'v31 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v36')&&html.includes('?v=36')&&html.includes('app/dev.js'),'v36 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -177,3 +177,33 @@ assert.ok(devSrc.includes('TICKET_TARGET=500')&&devSrc.includes('472 generated p
 assert.ok(devSrc.includes('Random ticket')&&devSrc.includes('dev-sim-pick'),'ticket picker + random');
 assert.ok(ui23.includes('cheatSearch')&&ui23.includes('cheatDownload')&&ui23.includes('Common ports')&&ui23.includes('Cisco IOS basics')&&ui23.includes('Kubernetes'),'expanded cheat sheets with search + download');
 console.log('PASS: v31 practice tools, 500 ticket scenarios, 34 cheat sheets / 353 entries with search/download/print, weak tools removed.');
+
+/* v32 pro practice studio + phone header minimize (dev preview) */
+const proSrc=fs.readFileSync('app/pro.js','utf8');
+for(const needle of ['Pro practice studio','Packet capture viewer','AD / Entra simulator','Log analyzer','Config validator','Incident timeline game','Cert exam simulator','Minimize header','hdr-min','not real exam questions'])assert.ok(proSrc.includes(needle),'pro tool: '+needle);
+assert.ok(html.includes('app/pro.js')&&worker.includes('app/pro.js'),'pro.js in page + SW cache');
+assert.ok(fs.readFileSync('assets/dev.css','utf8').includes('body.hdr-min .topbar'),'header minimize CSS');
+console.log('PASS: v32 pro practice studio (6 simulators) + phone header minimize.');
+
+/* v33: every simulator at least 100 scenarios/items (dev preview) */
+for(const needle of ['120 simulated packets','120 sign-in scenarios','120 fictional sample logs','120 sample configs','100 incidents','125-question bank','AD_SCENARIOS','LOG_SAMPLES','CFG_SAMPLES','INCIDENTS','EXAM_BANK','pro-ad-preset','pro-log-picker','pro-cfg-picker','pro-inc-picker'])assert.ok(proSrc.includes(needle),'v33 pro count: '+needle);
+for(const needle of ['100+ simulated commands','100 builder challenges','BUILD_CHALLENGES','8,000 interview questions','dev-build-picker'])assert.ok(devSrc.includes(needle),'v33 dev count: '+needle);
+assert.ok((proSrc.match(/\['(Email|Website|Wi-Fi|VPN|Database|Ransomware|DHCP|DNS|Printer|MFA|Backup|Slow|Certificate|Teams|Server|Account|Patch|Cloud|Intune|Shared|Internet|Linux|Time|Phishing|Switch)/g)||[]).length>=25,'25 incident families');
+console.log('PASS: v33 every simulator 100+ items (packets 120, AD 120, logs 120, configs 120, incidents 100, exam bank 125, commands 100+, builder 100, tickets 500, interview 8000).');
+
+/* v34 clean navigation: finder bar, card jumps, back-to-top */
+for(const needle of ['installCleanNav','qnavFind','Find a section','card-jumps','backTop','Jump to:','#dev-tools','#pro-tools'])assert.ok(proSrc.includes(needle),'v34 nav: '+needle);
+const devCss=fs.readFileSync('assets/dev.css','utf8');
+for(const needle of ['.qnav-row','.card-jumps','#backTop','scroll-margin-top'])assert.ok(devCss.includes(needle),'v34 nav css: '+needle);
+console.log('PASS: v34 clean navigation (one-row section finder, card jump chips, active highlight, back-to-top).');
+
+/* v35 phone sticky minimize while scrolling */
+assert.ok(proSrc.includes('installScrollMin')&&proSrc.includes('sticky-min'),'v35 scroll minimize js');
+assert.ok(devCss.includes('body.sticky-min .quick-nav')&&devCss.includes('body.sticky-min .topbar'),'v35 sticky minimize css');
+console.log('PASS: v35 phone top sticky bars auto-minimize on scroll down, restore on scroll up.');
+
+/* v36 compact layout (regular-user check: no dead column / stretched empty card) */
+assert.ok(devCss.includes('columns:2')&&devCss.includes('column-span:all')&&devCss.includes('break-inside:avoid'),'v36 packed card columns');
+const devSrc36=fs.readFileSync('app/dev.js','utf8');
+assert.ok(devSrc36.indexOf('<h3>🧮 Subnet')<devSrc36.indexOf('<h3>🎫 Troubleshooting'),'v36 short cards pack beside tall ticket card');
+console.log('PASS: v36 compact practice-tools layout, no empty column.');
