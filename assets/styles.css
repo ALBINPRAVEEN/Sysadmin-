@@ -537,3 +537,13 @@ body.light .seq-msg.active text{fill:#7c2d12}
 @media(max-width:680px){.home-section{padding:18px}.start-grid{grid-template-columns:1fr}.start-card{min-height:0}.cheat-row{grid-template-columns:1fr auto}.cheat-row span{grid-column:1/-1;order:3}.learn-loop span{flex:1 1 42%;justify-content:center}}
 
 .official-card p{margin:.35rem 0}.official-card .chip-btn{display:inline-block;margin-top:.4rem;text-decoration:none}
+
+/* v24: no clipped controls on phone/tablet/small desktop */
+#visualArea{grid-template-columns:minmax(0,1fr)}
+#visualArea>*,.stage-card,.main,.shell{min-width:0;max-width:100%}
+.playbar{flex-wrap:wrap!important;max-width:100%;box-sizing:border-box}
+.playbar>*{min-width:0}
+.view-toggle{flex-wrap:wrap;max-width:100%}
+select,#scenarioSelect,#diagnosis{max-width:100%;box-sizing:border-box}
+.section-heading{flex-wrap:wrap}
+.diagnostic-controls select{flex:1 1 220px;min-width:0}

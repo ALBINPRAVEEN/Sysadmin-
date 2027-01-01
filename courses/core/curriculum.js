@@ -1,6 +1,6 @@
 'use strict';
 // Stable numeric IDs retained for existing progress. New lessons are appended.
-const lessonById=id=>LESSONS.find(l=>l.id===Number(id));
+const _lessonMap=new Map();const lessonById=id=>{const n=Number(id);if(_lessonMap.size!==LESSONS.length){_lessonMap.clear();for(const l of LESSONS)_lessonMap.set(l.id,l)}return _lessonMap.get(n)};
 const add=(track,level,title,mins,summary,concepts,nodes,steps,onJob,mistake,goal,quiz)=>{
  const l=L(track,level,title,mins,summary,concepts,steps,onJob,mistake,{title:track==='windows'?'powershell':'bash',prompt:'Run these commands in the simulated practice environment and interpret the results.',goal,hint:'Start with: '+goal[0]},quiz);
  l.nodes=nodes;l.id=LESSONS.length;LESSONS.push(l);return l;

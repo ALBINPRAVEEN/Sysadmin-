@@ -393,7 +393,7 @@ function answerQuiz(i,btn){const l=LESSONS[state.lesson];const right=i===l.quiz.
  if(state.quizDone.has(l.id)&&!reviewDue(l.id)&&!(window.__quizRetry&&window.__quizRetry.has(l.id)))return;
  window.__quizAttempts=window.__quizAttempts||{};window.__quizAttempts[l.id]=(window.__quizAttempts[l.id]||0)+1;
  $$('#quizOpts button').forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.classList.toggle('right',right&&j===i);b.classList.toggle('wrong',!right&&j===i)});
- if(right){$('#quizFeedback').textContent='✅ Correct! '+l.quiz.why;scheduleReview(l.id,true);
+ if(right){if(window.__quizRetry)window.__quizRetry.delete(l.id);if(window.__quizAttempts)delete window.__quizAttempts[l.id];$('#quizFeedback').textContent='✅ Correct! '+l.quiz.why;scheduleReview(l.id,true);
   if(!state.quizDone.has(l.id)){state.quizDone.add(l.id);save();toast('Quiz correct ✅ +20 XP')}syncComplete(l.id);renderProgress();renderList();openLessonRefreshButtons(l)}
  else{window.__quizRetry=window.__quizRetry||new Set();window.__quizRetry.add(l.id);$('#quizFeedback').textContent=(window.__quizAttempts[l.id]>=3?'❌ Three tries used. Re-read the key ideas above, then try again — guessing earns no XP.':'❌ Not quite. Re-read the key ideas above and try again — this question was added to your review queue.');scheduleReview(l.id,false)}}
 function openLessonRefreshButtons(l){const gated=!state.done.has(l.id)&&!state.quizDone.has(l.id)&&!state.labDone.has(l.id);$('#completeBtn').textContent=state.done.has(l.id)?'✓ Completed':gated?'Mark complete (quiz or lab first)':'Mark complete'}
