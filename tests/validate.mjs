@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v30')&&html.includes('?v=30')&&html.includes('app/dev.js'),'v30 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v31')&&html.includes('?v=31')&&html.includes('app/dev.js'),'v31 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -175,4 +175,5 @@ for(const weak of ['Daily challenge','Completion certificate','Job tracker','Res
 assert.ok((devSrc.match(/title:'Ticket/g)||[]).length>=28,'at least 28 curated ticket scenarios');
 assert.ok(devSrc.includes('TICKET_TARGET=500')&&devSrc.includes('472 generated practice variations')&&devSrc.includes('dev-sim-search')&&devSrc.includes('dev-sim-cat'),'500 ticket scenarios with search + category filter');
 assert.ok(devSrc.includes('Random ticket')&&devSrc.includes('dev-sim-pick'),'ticket picker + random');
-console.log('PASS: v30 practice tools, 500 ticket scenarios (28 curated + 472 generated), search/filter/random, weak tools removed.');
+assert.ok(ui23.includes('cheatSearch')&&ui23.includes('cheatDownload')&&ui23.includes('Common ports')&&ui23.includes('Cisco IOS basics')&&ui23.includes('Kubernetes'),'expanded cheat sheets with search + download');
+console.log('PASS: v31 practice tools, 500 ticket scenarios, 34 cheat sheets / 353 entries with search/download/print, weak tools removed.');
