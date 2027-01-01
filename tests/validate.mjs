@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v37')&&html.includes('?v=37')&&html.includes('app/dev.js'),'v37 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v39')&&html.includes('?v=39')&&html.includes('app/dev.js'),'v39 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -209,3 +209,16 @@ assert.ok(devSrc36.indexOf('<h3>🧮 Subnet')<devSrc36.indexOf('<h3>🎫 Trouble
 console.log('PASS: v36 compact practice-tools layout, no empty column.');
 assert.ok(devCss.includes('backdrop-filter:none')&&devCss.includes('.qnav-row::-webkit-scrollbar'),'v37 solid phone header, no blur, clean chip row');
 console.log('PASS: v37 phone header solid (no blur see-through).');
+
+/* v38 subpages: clean main, sections on own pages */
+const pagesSrc=fs.readFileSync('app/pages.js','utf8');
+for(const needle of ['pageHub','pageHead','#page/','data-page-link','Back to home','What do you want to do?','SECTION_PAGE','scrollIntoView'])assert.ok(pagesSrc.includes(needle),'v38 pages: '+needle);
+for(const p of ['courses','lessons','practice','pro','cheat','labs','interviews'])assert.ok(pagesSrc.includes(p+':{'),'v38 page '+p);
+assert.ok(html.includes('app/pages.js')&&worker.includes('app/pages.js'),'pages.js in page + SW cache');
+assert.ok(devCss.includes('.hub-grid')&&devCss.includes('.page-head'),'v38 hub css');
+for(const needle of ['searchStatus','orderSections','dataset.page','measureSticky','--sticky-h'])assert.ok(pagesSrc.includes(needle),'v39 pages: '+needle);
+assert.ok(devCss.includes('var(--topbar-h')&&devCss.includes('simple-home:not([data-page="home"])'),'v39 nav overlap + simple leakage css');
+const v20=fs.readFileSync('app/v20-data.js','utf8'),concepts=fs.readFileSync('diagrams/concepts.js','utf8');
+assert.ok(!v20.includes("['Given'")&&!v20.includes("'Apply the rule'")&&v20.includes('TOPIC_ACTORS'),'no generic Given/Rule/Decide diagrams');
+assert.ok(!concepts.includes("box('Technical rule'")&&!concepts.includes("box('Observation'")&&concepts.includes('how it fits together'),'topic-correct concept maps');
+console.log('PASS: v38 subpages + v39 fixes + unique topic diagrams (no generic Given/Rule/Decide).');

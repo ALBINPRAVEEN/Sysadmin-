@@ -34,7 +34,7 @@ for(const g of EXPANSION_GROUPS){
   for(let s=1;distractors.length<3&&s<g.topics.length;s++){const other=g.topics[(i+s*7)%g.topics.length][3];if(other!==answer&&!distractors.includes(other))distractors.push(other);}
   const options=distractors.slice(0,3);const correct=id%4;options.splice(correct,0,answer);
   const l=L(g.track,g.level,title,5,principle,
-   [principle,'Example evidence: '+evidence,'Think first: what does this evidence prove, and what does it not prove? Answer the quick check below before reading the explanation.'],
+   [principle,'Example evidence: '+evidence,'In '+g.name+', '+title.toLowerCase()+' is judged by evidence like this — what does it prove, and what does it not prove? Answer the quick check before reading the explanation.'],
    [],'In a real support or change ticket, record what you observed, what you think it means, and what you will check next — before recommending a fix.','Jumping to a fix before checking what the evidence actually proves.',
    {title:lab.shell,prompt:'First read the command guide below — it explains the command in plain words. Then type the command yourself in the simulated terminal, read the output, and answer the quick check. Nothing runs on your real machine.',goal:[lab.command],teach:[lab.teach],output:lab.output,hint:'Start with the command in the guide above the terminal.'},
    Q('Given this evidence: '+evidence+' — which interpretation is best?',options,correct,answer+' '+principle+' A common wrong turn: '+misconception));

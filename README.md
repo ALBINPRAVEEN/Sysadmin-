@@ -142,6 +142,10 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
+## Subpages (v39, dev preview)
+
+Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
+
 ## Pro practice studio
 
 A separate **Pro practice studio** section, every simulator with 100+ original items, simulated locally:

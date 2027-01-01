@@ -383,15 +383,62 @@ CAPSTONE_TASKS.push(
  ['Security incident tabletop','Ransomware scenario: isolate, preserve evidence, communicate, recover, prevent — timed.'],
  ['Handover defence','Inventory, runbooks, risk register, costs, limitations; defend tradeoffs out loud.']
 );
-/* ---- 4b. Animated workflow on EVERY page (cards/drills too) ---- */
+/* ---- 4b. Topic-specific diagram on EVERY card/drill (no generic Given/Rule/Decide) ---- */
+const TOPIC_ACTORS=[
+ [/local account/i,[['This PC','sign-in screen'],['Local account database','SAM on this computer'],['.\\labuser','local account'],['Local groups','rights on this PC only']]],
+ [/domain account|active directory|domain controller|kerberos/i,[['Workstation','domain-joined PC'],['Domain controller','AD DS + Kerberos'],['Domain account','one identity, many PCs'],['Group Policy','settings from the domain']]],
+ [/entra|conditional access|mfa|multi-factor|password/i,[['User','signs in'],['Entra ID','identity + MFA'],['Conditional Access','allow / block / step-up'],['Cloud app','least-privilege access']]],
+ [/intune|autopilot|compliance|enrol/i,[['Device','Windows / macOS / phone'],['Intune','policies + apps + updates'],['Compliance check','encryption + OS version'],['Access decision','compliant or blocked']]],
+ [/group policy|gpo/i,[['AD / Intune','policy source'],['OU / device group','who it targets'],['Windows device','applies settings'],['gpresult','proof of what applied']]],
+ [/exchange|mailbox|outlook|spf|dkim|dmarc|mail flow/i,[['Sender','composes mail'],['Exchange Online','mailbox + transport'],['SPF / DKIM / DMARC','sender authentication'],['Recipient mailbox','delivered or quarantined']]],
+ [/teams|sharepoint|onedrive/i,[['User','opens the app'],['Microsoft 365','identity + licence'],['Team / site','shared files + chat'],['Permissions','who can see what']]],
+ [/cpu|core|thread|processor/i,[['Physical cores','execute instructions'],['Threads (SMT)','share core resources'],['Scheduler','assigns runnable work'],['Task Manager','cores vs logical CPUs']]],
+ [/ram|memory|pagefile|swap/i,[['Applications','working sets'],['Physical RAM','fast, volatile'],['Pagefile / swap','disk-backed overflow'],['Performance counters','pressure evidence']]],
+ [/disk|ssd|nvme|raid|storage|volume|partition/i,[['Disk','physical device'],['Partition / volume','carved space'],['Filesystem','files + folders'],['Health + space','SMART / free-space evidence']]],
+ [/printer|print/i,[['Application','print job'],['Print spooler','queue on the PC'],['Printer','renders the page'],['Driver','translates for the model']]],
+ [/dns|name resolution/i,[['Client','asks for a name'],['DNS resolver','cache + forwarding'],['Authoritative zone','the record owner'],['IP address','answer used to connect']]],
+ [/dhcp|lease|scope|relay|helper/i,[['Client','broadcasts Discover'],['Switch / relay','forwards to server'],['DHCP server','scope of leases'],['Lease','IP + gateway + DNS']]],
+ [/vlan|trunk|802\.1q|switch/i,[['Access port','one VLAN, untagged'],['Switch','forwards by MAC + VLAN'],['Trunk port','tagged VLANs'],['Router / SVI','between VLANs']]],
+ [/wi-?fi|wireless|ssid|roaming|channel/i,[['Client radio','associates to SSID'],['Access point','airtime + channel'],['Controller / LAN','wired side'],['Roaming','move AP without dropping']]],
+ [/firewall|acl|security group|nsg/i,[['Source','who is connecting'],['Firewall rules','allow / deny by port'],['Destination service','the protected app'],['Logs','what was blocked']]],
+ [/vpn|ipsec|wireguard|tunnel/i,[['Remote client','outside the office'],['Encrypted tunnel','IPsec / WireGuard'],['VPN gateway','authenticates + routes'],['Internal resources','only allowed subnets']]],
+ [/routing|ospf|bgp|gateway|route table/i,[['Router','compares routes'],['Routing table','best next hop'],['Neighbour router','advertised networks'],['Destination network','packet delivered']]],
+ [/nat|pat|port forwarding/i,[['Private client','192.168.x.x'],['NAT router','rewrites source + port'],['Translation table','maps replies back'],['Public server','sees public IP']]],
+ [/subnet|ipv4|ipv6|cidr|prefix|host capacity|broadcast address/i,[['Network address','first address'],['Usable hosts','assignable range'],['Broadcast address','last address'],['Prefix length','where the split is']]],
+ [/certificate|tls|ssl|pki|https/i,[['Browser','validates the chain'],['Server certificate','name + public key'],['Certificate authority','signs identity'],['Encrypted session','TLS keys protect data']]],
+ [/backup|restore|rpo|rto|snapshot/i,[['Production data','live state'],['Backup copy','versioned + separate'],['Retention','how far back'],['Test restore','proof it works']]],
+ [/permission|acl|chmod|sudo|privilege/i,[['User + groups','who is asking'],['Permission bits / ACL','rwx for owner/group/other'],['File / folder','the protected object'],['Effective access','allow or deny']]],
+ [/systemd|service|daemon|journal/i,[['Unit file','how to run it'],['systemd (PID 1)','starts + supervises'],['Daemon process','the running service'],['journalctl','logs + status']]],
+ [/ssh|remote shell/i,[['SSH client','private key stays here'],['Host key check','is this the right server?'],['SSH server','authorized public keys'],['Encrypted shell','commands + SFTP']]],
+ [/linux|bash|shell|kernel|package/i,[['Shell','your commands'],['Kernel','hardware + processes'],['Filesystem','/etc /home /var'],['Services + logs','systemd + journal']]],
+ [/sql|database|query|table/i,[['Application','parameterized query'],['Tables','rows + keys'],['Database engine','join + transaction'],['Result set','only requested rows']]],
+ [/docker|container|image/i,[['Image','packaged template'],['Container','running instance'],['Volume','persistent data'],['Host kernel','shared, isolated']]],
+ [/kubernetes|pod|deployment/i,[['Deployment','desired replicas'],['Pods','running containers'],['Service','stable access point'],['Worker nodes','run the pods']]],
+ [/azure|aws|cloud|virtual machine|hypervisor|vm\b/i,[['Cloud portal / IaC','desired state'],['Virtual network','subnets + rules'],['Virtual machine','guest OS + apps'],['Monitoring + cost','health and spend']]],
+ [/git|version control|branch|commit/i,[['Working tree','your edits'],['Commit','recorded snapshot'],['Branch / review','proposed change'],['Main','approved history']]],
+ [/powershell|script|automation|ansible|terraform/i,[['Script / config','reviewed desired state'],['Shell / engine','runs each step'],['Target systems','changed safely'],['Output + logs','verify the result']]],
+ [/log|monitor|alert|siem|event/i,[['Systems','emit events'],['Log collection','central + timestamped'],['Detection rule','pattern that matters'],['Analyst','investigates the alert']]],
+ [/malware|phishing|ransomware|threat|attack/i,[['Attacker','lure or exploit'],['Endpoint protection','block + alert'],['User report','early warning'],['Response','contain + recover']]],
+ [/ticket|helpdesk|incident|escalat|triage/i,[['User report','symptom + impact'],['Ticket','priority + owner'],['Diagnosis','evidence first'],['Fix + verify','user confirms']]],
+ [/update|patch/i,[['Update source','vendor release'],['Pilot ring','test on a few'],['Fleet','staged rollout'],['Reports','installed or failed']]],
+];
+function topicActors(l){
+ const hay=(l.title+' '+(l.module||'')+' '+l.track);
+ for(const [re,nodes] of TOPIC_ACTORS)if(re.test(hay))return nodes.map(n=>[n[0],n[1]]);
+ const short=l.title.replace(/\s*[—–-]\s*.*/,'').slice(0,42);
+ return [[short,(l.module||l.track)+' topic'],['Evidence in this case','what was observed'],['How '+short+' works','the mechanism'],['Check on the job','verify before changing']];
+}
 for(const l of LESSONS){
  if(l.conceptOnly&&(!l.steps||!l.steps.length)){
-  const kind=l.practiceOnly?'calculation':'evidence';
-  l.nodes=[['Given',kind+' inputs'],['Rule','principle'],['Decide','interpretation'],['Verify','check + record']];
+  const a=topicActors(l);
+  a[2]=[a[2][0],l.title.slice(0,46)];
+  a[3]=[a[3][0],String(l.evidence||l.module||'').slice(0,46)];
+  l.nodes=a;
+  const ev=String(l.evidence||l.summary||'').slice(0,110);
   l.steps=[
-   {from:0,to:1,label:'Read the given '+kind,detail:(l.evidence||l.summary)+' — slow down: what exactly is stated, and what is assumed?'},
-   {from:1,to:2,label:'Apply the rule',detail:(l.principle||l.summary)},
-   {from:2,to:3,label:'Decide, then verify',detail:'Choose the interpretation the evidence supports, rule out the common wrong turn, then run the lab command and answer the quick check.'}
+   {from:0,to:1,label:'Look at '+a[0][0].toLowerCase()+': '+ev.slice(0,64),detail:ev+' — what exactly does this show about '+l.title.toLowerCase()+'?'},
+   {from:1,to:2,label:'How '+a[1][0].toLowerCase()+' leads to '+a[2][0].toLowerCase(),detail:(l.principle||l.summary)},
+   {from:2,to:3,label:l.practiceOnly?'Work it out, then check '+a[3][0].toLowerCase():'Decide what '+a[2][0].toLowerCase()+' proves, then verify',detail:l.practiceOnly?('Use the '+l.title.toLowerCase()+' model on these inputs, then answer the quick check and run the lab command to verify.'):('Choose the interpretation this '+l.title.toLowerCase()+' evidence supports, rule out the common wrong turn, then run the lab command and answer the quick check.')}
   ];
  }
 }

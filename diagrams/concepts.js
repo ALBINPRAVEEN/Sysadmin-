@@ -364,22 +364,28 @@ Object.assign(CONCEPT_MODELS,{
 
 // Evidence maps show the concept and its application, not invented packet workflows.
 for(const l of LESSONS.filter(l=>l.conceptOnly&&!l.practiceOnly)){
- CONCEPT_MODELS[l.id]=model(l.title+' — evidence map','Connect the technical rule to the observed case and the interpretation.',
- row(box('Technical rule',l.title,l.principle)),
- relation('Apply to the observed evidence'),
- row(box('Observation',l.evidence,l.evidence)),
- relation('Interpret without overclaiming'),
- row(box('Supported conclusion',l.interpretation,l.interpretation),box('Common misconception',l.mistake,'Avoid this assumption: '+l.mistake)));
+ const a=l.nodes&&l.nodes.length>=4?l.nodes:[['Start',l.title],['Mechanism',l.module||l.track],['Result','what it proves'],['Verify','check on the job']];
+ CONCEPT_MODELS[l.id]=model(l.title+' — how it fits together',l.principle,
+ row(box(a[0][0],a[0][1],l.evidence)),
+ relation('leads to'),
+ row(box(a[1][0],a[1][1],l.principle)),
+ relation('so in this case'),
+ row(box(a[2][0],l.evidence,l.interpretation),box('Watch out',String(l.mistake||'').slice(0,70),'Avoid this assumption: '+l.mistake)),
+ relation('then'),
+ row(box(a[3][0],a[3][1],'Run the lab command and answer the quick check to verify this on the job.')));
 }
 
 // Interactive practice maps preserve the answer until the learner submits the quiz.
 for(const l of LESSONS.filter(l=>l.practiceOnly)){
- CONCEPT_MODELS[l.id]=model(l.title+' — problem map','Use the stated inputs and technical model to derive an answer.',
- row(box('Technical rule','Read the model',l.principle)),
- relation('Apply to these inputs'),
- row(box('Case evidence','Inspect the given facts',l.evidence)),
- relation('Calculate or decide independently'),
- row(box('Your task',l.quiz.q,'Submit your answer in the quick check to see the worked solution.')));
+ const a=l.nodes&&l.nodes.length>=4?l.nodes:[['Inputs',l.title],['Model',l.module||l.track],['Answer','derive it'],['Verify','check units']];
+ CONCEPT_MODELS[l.id]=model(l.title+' — working it out',l.principle,
+ row(box(a[0][0],l.evidence,l.evidence)),
+ relation('apply the '+l.title.split('—')[0].trim().toLowerCase()+' model'),
+ row(box(a[1][0],a[1][1],l.principle)),
+ relation('derive, do not guess'),
+ row(box(a[2][0],l.quiz.q,'Submit your answer in the quick check to see the worked solution.')),
+ relation('then'),
+ row(box(a[3][0],a[3][1],'Check the answer makes sense for these inputs before moving on.')));
 }
 // Topics with no packet exchange are presented as diagrams of their actual relationships.
 CONCEPT_MODELS[7]=model('Split one /24 into four /26 subnets','Subnetting changes which bits identify a network. This is an address-space diagram, not a packet workflow.',
@@ -430,4 +436,9 @@ Object.assign(CONCEPT_MODELS,{
 for(const l of LESSONS.filter(l=>l.id>=1490&&l.nodes&&!CONCEPT_MODELS[l.id])){
  CONCEPT_MODELS[l.id]=model(l.title+' — workflow map','Follow the work in order. The animated diagram above shows the same path travelling step by step.',
   ...l.nodes.flatMap((n,i)=>i?[relation('Then'),row(box(n[0],n[1]||'',l.steps[Math.min(i-1,l.steps.length-1)]?.detail||n[1]||''))]:[row(box(n[0],n[1]||'',l.summary))]));
+}
+
+for(const l of LESSONS.filter(l=>!l.conceptOnly&&!CONCEPT_MODELS[l.id]&&l.steps&&l.steps.length)){
+ CONCEPT_MODELS[l.id]=model(l.title+' — step by step',l.summary,
+  ...l.steps.flatMap((st,i)=>i?[relation('Then'),row(box(st.label,String(st.detail||'').slice(0,70),st.detail))]:[row(box(st.label,String(st.detail||'').slice(0,70),st.detail))]));
 }
