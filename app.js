@@ -208,34 +208,34 @@ const TERM_OUTPUT={
  'ip addr':'2: eth0: inet 192.168.1.42/24 brd 192.168.1.255 scope global',
  'ip route':'default via 192.168.1.1 dev eth0\n192.168.1.0/24 dev eth0 proto kernel',
  'arp':'192.168.1.1  ether  aa:bb:cc:dd:ee:ff  C eth0',
- 'whoami':'albin\\albin.praveen  (or: albin on Linux)',
- 'net user':'User accounts: Administrator, albin, Guest(disabled)',
+ 'whoami':'learner\\learner.user  (or: learner on Linux)',
+ 'net user':'User accounts: Administrator, learner, Guest(disabled)',
  'eventlog':'Recent: 4624 logon success · 4625 failed logon ×2 · 4740 lockout none',
  'get-eventlog':'4624 logon success · 7036 service started · no critical errors',
  'ufw status':'Status: active\n22/tcp ALLOW · 443/tcp ALLOW · default deny incoming',
  'ss':'LISTEN 0 4096 0.0.0.0:22\nLISTEN 0 511 0.0.0.0:443',
- 'journalctl':'-- Boot --\nsshd: Accepted publickey for albin\napp.service: Started successfully\nNo errors in last hour ✓',
+ 'journalctl':'-- Boot --\nsshd: Accepted publickey for learner\napp.service: Started successfully\nNo errors in last hour ✓',
  'curl':'HTTP/2 200\nserver: nginx\nstrict-transport-security: max-age=31536000\nTLS handshake OK ✓',
  'openssl':'Protocol: TLSv1.3\nCipher: TLS_AES_256_GCM_SHA384\nVerify return code: 0 (ok) ✓',
  'get-hotfix':'KB5034441  Security Update  installed\nKB5034123  Security Update  installed\nSystem patched ✓',
  'get-mpcomputerstatus':'AntivirusEnabled: True\nRealTimeProtectionEnabled: True\nSignatureAge: 0 days ✓',
  'dsregcmd':'AzureAdJoined: YES\nDomainJoined: YES\nDeviceId present · WorkplaceJoined: NO\nHybrid join healthy ✓',
- 'pwd':'/home/albin',
+ 'pwd':'/home/learner',
  'ls':'Documents  Downloads  projects  notes.txt',
- 'ls -l':'drwxr-x--- 2 albin albin 4096 projects\n-rw-r----- 1 albin albin  512 notes.txt',
+ 'ls -l':'drwxr-x--- 2 learner learner 4096 projects\n-rw-r----- 1 learner learner  512 notes.txt',
  'cat /etc/os-release':'PRETTY_NAME="Ubuntu 24.04 LTS"\nID=ubuntu\nVERSION_ID="24.04"',
- 'id':'uid=1000(albin) gid=1000(albin) groups=1000(albin),27(sudo)',
+ 'id':'uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo)',
  'systemctl status':'● app.service - Academy App\n   Active: active (running)\n   Main PID: 1234',
  'df -h':'Filesystem  Size  Used Avail Use%\n/dev/sda1    80G   42G   35G  55%',
  'free -h':'Mem: 16Gi total · 6.2Gi used · 8.1Gi available',
  'top':'top - load average: 0.42, 0.38, 0.31\nCPU: 12% used · Memory healthy ✓',
- 'last':'albin  pts/0  today  still logged in\nalbin  pts/0  yesterday  (02:14)',
- 'get-aduser':'Name: Albin Praveen\nEnabled: True\nMemberOf: IT-Admins, VPN-Users',
+ 'last':'learner  pts/0  today  still logged in\nlearner  pts/0  yesterday  (02:14)',
+ 'get-aduser':'Name: Lab User\nEnabled: True\nMemberOf: IT-Admins, VPN-Users',
  'gpresult':'Applied GPOs: Default Domain Policy, Security Baseline, Drive Maps\nNo policy errors ✓',
  'get-service':'Status  Name\nRunning Spooler\nRunning WinDefend\nStopped Fax',
  'get-process':'CPU  ProcessName\n 42  Code\n 18  chrome\n  6  System',
  'get-windowsfeature':'[X] AD-Domain-Services\n[X] DNS\n[X] DHCP\n[ ] Fax',
- 'hostname':'albin-lab-01',
+ 'hostname':'academy-lab-01',
  'arp -a':'192.168.1.1  aa-bb-cc-dd-ee-ff  dynamic',
  'ipconfig /release':'IP address released. Adapter now 0.0.0.0',
  'ipconfig /renew':'DHCP DORA complete. IPv4 192.168.1.42 leased ✓',
@@ -297,7 +297,7 @@ function renderCmdGuide(l){
 }
 function termPrint(text){const out=$('#termOut');out.textContent+=text+'\n';out.scrollTop=out.scrollHeight}
 function resetLab(){const l=LESSONS[state.lesson];state.labIndex=state.labDone.has(l.id)?l.lab.goal.length:0;
- $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':'$';
+ $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':'$';
  $('#termOut').textContent=`Sysadmin Academy lab — safe simulation, nothing runs on your machine.\nGoal: ${l.lab.goal.join('  →  ')}\nType "help" anytime.\n`;
  $('#labStatus').textContent=state.labDone.has(l.id)?'Lab complete ✓ +30 XP':''}
 function runCommand(raw){const l=LESSONS[state.lesson];const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;
@@ -382,25 +382,25 @@ function calcSubnet(){
 
 /* TryHackMe-style guided rooms: tasks, hints, flags, points. Original content. */
 const ROOMS=[
- {id:'net-detective',icon:'🕵️',name:'Network Detective',level:'Beginner',mins:10,flag:'ALBY{packet_path_master}',
+ {id:'net-detective',icon:'🕵️',name:'Network Detective',level:'Beginner',mins:10,flag:'ACADEMY{packet_path_master}',
   intro:'A user says "the internet is down". Walk the exact path and prove where it breaks.',
   tasks:[
    {q:'Type the full path a packet takes, in order, separated by > (example: A > B > C).',a:['client>switch>router>firewall>internet>server'],hint:'Six stops. The firewall is never skipped.',why:'Client > Switch > Router > Firewall > Internet > Server.'},
    {q:'Which device forwards packets between different networks?',a:['router','the router','default gateway','gateway'],hint:'It is also called the default gateway.',why:'Routers forward between networks; switches stay inside one LAN.'},
    {q:'DNS is broken but ping 8.8.8.8 works. Which port does DNS normally use?',a:['53','port 53','udp 53'],hint:'Two digits, UDP and TCP.',why:'DNS uses port 53 (UDP, TCP for large answers).'}]},
- {id:'linux-basics',icon:'🐧',name:'Linux Basics Room',level:'Beginner',mins:10,flag:'ALBY{shell_explorer}',
+ {id:'linux-basics',icon:'🐧',name:'Linux Basics Room',level:'Beginner',mins:10,flag:'ACADEMY{shell_explorer}',
   intro:'You just SSHed into a fresh Linux server. Orient yourself like a sysadmin.',
   tasks:[
    {q:'Which command prints the folder you are currently in?',a:['pwd'],hint:'Three letters: print working directory.',why:'pwd shows your current path.'},
    {q:'Which folder holds system configuration files? (include the slash)',a:['/etc','etc'],hint:'Think: editable text configuration.',why:'/etc holds host configuration.'},
    {q:'chmod 640 — who can write to the file?',a:['owner','the owner','file owner'],hint:'6 = read+write, and it is the first digit.',why:'Owner rw, group r, others none.'}]},
- {id:'powershell-room',icon:'🪟',name:'PowerShell Room',level:'Beginner',mins:10,flag:'ALBY{object_pipeline_pro}',
+ {id:'powershell-room',icon:'🪟',name:'PowerShell Room',level:'Beginner',mins:10,flag:'ACADEMY{object_pipeline_pro}',
   intro:'No packets here — PowerShell runs on the machine and passes objects through a pipeline.',
   tasks:[
    {q:'Which cmdlet lists Windows services?',a:['get-service','get service'],hint:'Verb-Noun: Get + the thing you want.',why:'Get-Service returns service objects.'},
    {q:'PowerShell pipelines pass what — text or objects?',a:['objects','object'],hint:'That is its superpower over old shells.',why:'Objects with properties you can filter and sort.'},
    {q:'Which switch previews a destructive command without running it? (include the dash)',a:['-whatif','whatif'],hint:'It asks: what if I ran this?',why:'-WhatIf previews changes safely.'}]},
- {id:'incident-room',icon:'🚨',name:'Incident Response Room',level:'Intermediate',mins:12,flag:'ALBY{calm_under_fire}',
+ {id:'incident-room',icon:'🚨',name:'Incident Response Room',level:'Intermediate',mins:12,flag:'ACADEMY{calm_under_fire}',
   intro:'EDR just flagged malware on a finance PC. First hour, done properly.',
   tasks:[
    {q:'First move: reimage instantly, or isolate and preserve evidence?',a:['isolate','isolate and preserve evidence','contain','isolate and preserve'],hint:'Contain first — evidence tells you how they got in.',why:'Isolate the host, disable accounts, preserve evidence.'},

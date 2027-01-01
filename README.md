@@ -10,10 +10,10 @@ python3 -m http.server 8000
 Open http://localhost:8000. Progress and bookmarks are device-local. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
 
 ## Curriculum
-60 lessons, seven tracks, prerequisite links, a recommended journey, demonstrations where useful, command practice, quizzes and guided exercises. Packet traces use illustrative addresses and sizes; they are not live captures.
+83 lessons, seven tracks, prerequisite links, a recommended journey, interactive concept diagrams for non-networking technical lessons, demonstrations where useful, command practice, quizzes and guided exercises. Packet traces use illustrative addresses and sizes; they are not live captures.
 
 ## Deploy
-This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the nine static application assets (index.html, styles.css, lessons.js, curriculum.js, app.js, experience.js, sw.js, icon.svg, manifest.webmanifest). Do not publish repository metadata or credentials.
+This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the ten static application assets (index.html, styles.css, lessons.js, curriculum.js, app.js, concepts.js, experience.js, sw.js, icon.svg, manifest.webmanifest). Do not publish repository metadata or credentials.
 
 ## Technical references
 - [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791)
@@ -27,3 +27,7 @@ This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out m
 - [Docker learning paths](https://docs.docker.com/learn/paths/get-started-with-docker-containers/)
 
 The original 41 lesson IDs are preserved to maintain existing learner progress.
+
+- [Microsoft Learn: Active Directory logical model](https://learn.microsoft.com/windows-server/identity/ad-ds/plan/understanding-the-active-directory-logical-model)
+- [GNU Coreutils: file permissions](https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html)
+- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)

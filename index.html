@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=7"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=8"></head>
 <body>
 <header class="topbar">
  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open lesson menu">☰</button>
- <a class="brand" href="#" id="brandHome"><span class="brand-mark">&gt;_</span><span>Sysadmin <b>Academy</b><small>by Alby · free forever</small></span></a>
+ <a class="brand" href="#" id="brandHome"><span class="brand-mark">&gt;_</span><span>Sysadmin <b>Academy</b><small>free forever</small></span></a>
  <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search lessons…  ( / )" aria-label="Search lessons"></label>
  <div class="xp-pill" id="xpPill" title="Your XP, level and course progress">⭐ 0 XP</div><div class="top-actions">
   <button class="chip-btn" id="homeBtn">Home</button><button class="chip-btn" id="roadmapBtn">Roadmap</button>
@@ -15,7 +15,7 @@
 <section class="home-section"><div class="section-heading"><div><p class="eyebrow">YOUR ROADMAP</p><h2>One journey, seven learning paths</h2></div><button class="chip-btn" id="capstoneBtn">Try a troubleshooting lab →</button></div><p class="muted">Start with the fundamentals. Every lesson connects the concepts, demonstration, hands-on practice, and knowledge check. Revisit any step whenever you need to.</p><div id="pathGrid" class="path-grid"></div></section>
 <section class="home-section" id="practiceSection"><div class="section-heading"><div><p class="eyebrow">PRACTICE WITH EVIDENCE</p><h2>Troubleshooting lab</h2></div><select id="scenarioSelect" aria-label="Choose troubleshooting scenario"></select></div><p id="scenarioBrief"></p><div id="scenarioTests" class="scenario-tests"></div><pre id="scenarioLog" tabindex="0" aria-live="polite"></pre><div class="diagnostic-controls"><select id="diagnosis" aria-label="Select diagnosis"></select><button class="play-btn" id="checkDiagnosis">Check diagnosis</button><button class="chip-btn" id="caseReset">Reset</button></div><p id="scenarioFeedback" role="status"></p></section>
 <section class="home-section" id="catalogSection"><div class="section-heading"><div><p class="eyebrow">LESSON LIBRARY</p><h2>Explore the full curriculum</h2></div></div><div class="catalog-controls"><input id="catalogSearch" type="search" placeholder="Find a topic, skill or lesson" aria-label="Search catalog"><select id="catalogFilter" aria-label="Filter lesson library"></select></div><div id="catalog" class="catalog"></div></section>
-<footer>Sysadmin Academy by Alby · Free learning · Simulated labs only · Progress stays on your device.</footer></main><div class="shell">
+<footer>Sysadmin Academy · Free learning · Simulated labs only · Progress stays on your device. <a href="https://albinpraveen.com/" target="_blank" rel="noopener noreferrer">Made by Albin</a></footer></main><div class="shell">
  <aside class="sidebar" id="sidebar" aria-label="Lessons">
   <div class="progress-card">
    <div class="progress-head"><span>Your progress</span><b id="progressPct">0%</b></div>
@@ -37,7 +37,7 @@
    <div class="lesson-stars" id="lessonStars" aria-label="Stars earned in this lesson"></div><div class="hero-meta"><span id="lessonMins"></span><span id="lessonLevel"></span><button class="chip-btn" id="bookmarkBtn">☆ Bookmark</button><button class="chip-btn" id="completeBtn">Mark complete</button></div>
   </section><section class="card connections" id="connections"></section>
 
-  <section id="learnFirst" class="card"><h2>Understand the concept</h2><ul class="concepts" id="concepts"></ul><h3>On the job</h3><p id="onJob"></p><h3>Common mistake</h3><p class="mistake" id="mistake"></p></section><div id="visualToggleRow" hidden><button class="chip-btn" id="visualToggle" aria-expanded="false">Show optional visual walkthrough</button></div><div id="visualArea"><section class="stage-card" aria-label="Animated diagram">
+  <section id="learnFirst" class="card"><h2>Understand the concept</h2><ul class="concepts" id="concepts"></ul><h3>On the job</h3><p id="onJob"></p><h3>Common mistake</h3><p class="mistake" id="mistake"></p></section><section id="conceptVisual" class="card concept-visual" aria-label="Concept map" hidden></section><div id="visualToggleRow" hidden><button class="chip-btn" id="visualToggle" aria-expanded="false">Show optional visual walkthrough</button></div><div id="visualArea"><section class="stage-card" aria-label="Animated diagram">
    <div class="stage-head">
     <div><h2>Watch it work</h2><p id="stageCaption">Play the conceptual exchange, or step through it at your own pace.</p></div>
     <div class="view-toggle" role="tablist" aria-label="Diagram view">
@@ -117,7 +117,7 @@
    <button class="chip-btn" id="prevLessonBtn">← Previous lesson</button>
    <button class="play-btn" id="nextLessonBtn">Next lesson →</button>
   </nav>
-  <footer>Original lessons written for Sysadmin Academy. Labs run safely in your browser — nothing touches your real machine. Progress is saved only on this device.</footer>
+  <footer>Original lessons written for Sysadmin Academy. Labs run safely in your browser — nothing touches your real machine. Progress is saved only on this device. <a href="https://albinpraveen.com/" target="_blank" rel="noopener noreferrer">Made by Albin</a></footer>
  </main>
 </div>
 <nav class="mobile-nav" aria-label="Mobile">
@@ -128,5 +128,5 @@
 </nav>
 <dialog id="roadmapDialog"><div class="dialog-head"><h2>Scratch → Advanced roadmap</h2><button class="icon-btn" id="roadmapClose" aria-label="Close roadmap">✕</button></div><div id="roadmapBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="lessons.js?v=7"></script><script src="curriculum.js?v=7"></script><script src="app.js?v=7"></script><script src="experience.js?v=7"></script>
+<script src="lessons.js?v=8"></script><script src="curriculum.js?v=8"></script><script src="app.js?v=8"></script><script src="concepts.js?v=8"></script><script src="experience.js?v=8"></script>
 </body></html>

@@ -324,3 +324,20 @@ body.home-mode .mobile-nav{display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation-duration:0.01ms!important}}
 
 #learnFirst h2{margin:0 0 12px;font-size:23px}#learnFirst h3{font-size:16px;margin-bottom:4px}#learnFirst p{margin:4px 0 12px}#visualArea{display:grid;gap:16px;min-width:0}.lab-wide{grid-template-columns:minmax(0,1fr)!important}.lab-wide .card{min-width:0}#visualToggleRow{display:flex}#visualToggle{border-color:var(--accent2)}.speed-wrap select{max-width:175px;min-width:96px}.playbar{margin:0}.node-icon{font-family:system-ui}.stage-card .stage{max-height:620px}.playbar .speed-wrap select{width:auto}.main>footer{margin-top:12px}@media(max-width:680px){.speed-wrap select{max-width:90px;min-width:56px}.playbar .speed-wrap select{width:74px}#learnFirst{scroll-margin-top:120px}}
+/* Semantic architecture and relationship diagrams */
+.concept-visual{padding:22px;scroll-margin-top:118px}
+.concept-heading h2{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.035em;line-height:1.15;margin:5px 0 10px}
+.concept-heading p:not(.eyebrow){color:var(--muted);font-size:15px;max-width:82ch}
+.concept-map{display:grid;gap:0;padding:24px 12px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent2) 8%,transparent),transparent 56%),var(--bg);border:1px solid var(--line);border-radius:16px}
+.concept-row{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));width:min(100%,calc(var(--columns)*238px));margin:0 auto;gap:10px}
+.concept-node{min-width:0;padding:16px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:6px;background:var(--panel2);border-radius:12px;border:1px solid color-mix(in srgb,var(--accent2) 30%,var(--line));box-shadow:0 4px 10px #0000000c;position:relative;overflow-wrap:anywhere;min-height:76px}
+.concept-node::before{content:"";width:18px;height:3px;border-radius:3px;background:var(--accent2);opacity:.85}
+.concept-node strong{font-size:15px;line-height:1.3;color:var(--text)}
+.concept-node span{font-size:12.5px;line-height:1.45;color:var(--muted)}
+.concept-node:hover,.concept-node[aria-pressed="true"]{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 10%,var(--panel2))}
+.concept-link{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:2px;min-height:48px;color:var(--muted);text-align:center;font-size:12px;line-height:1.3;padding:4px 6px}
+.concept-link span:first-child{font-weight:700;font-size:22px;line-height:1;color:var(--accent2)}
+.concept-insight{border-left:3px solid var(--accent2);padding:12px 15px;background:var(--panel2);margin-top:14px;border-radius:0 9px 9px 0;min-height:75px}
+.concept-insight p{margin:4px 0 0;color:var(--muted);font-size:14px}
+footer a{color:var(--accent2);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){.concept-visual{padding:15px}.concept-map{padding:16px 9px}.concept-row{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.concept-node{padding:12px 9px;min-height:85px}.concept-node strong{font-size:13px}.concept-node span{font-size:12px}.concept-row[style="--columns:1"]{max-width:240px}}
