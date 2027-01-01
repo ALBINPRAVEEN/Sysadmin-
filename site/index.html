@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=1"></head>
+<body>
+<header class="topbar">
+ <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open lesson menu">☰</button>
+ <a class="brand" href="#" id="brandHome"><span class="brand-mark">&gt;_</span><span>Sysadmin <b>Academy</b><small>by Alby · free forever</small></span></a>
+ <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search lessons…  ( / )" aria-label="Search lessons"></label>
+ <div class="top-actions">
+  <button class="chip-btn" id="roadmapBtn">Roadmap</button>
+  <button class="chip-btn" id="themeBtn" aria-label="Toggle light or dark theme">☀ Light</button>
+  <button class="chip-btn accent" id="installBtn" hidden>Install app</button>
+ </div>
+</header>
+<div class="shell">
+ <aside class="sidebar" id="sidebar" aria-label="Lessons">
+  <div class="progress-card">
+   <div class="progress-head"><span>Your progress</span><b id="progressPct">0%</b></div>
+   <div class="bar"><i id="progressBar"></i></div>
+   <p id="progressText">0 of 0 lessons complete</p>
+   <div class="xp-row"><span>⭐ <b id="xpText">0 XP</b></span><span id="levelText">Level 1 · Beginner</span></div>
+   <button class="text-btn" id="resetBtn">Reset progress</button>
+  </div>
+  <nav class="track-tabs" id="trackTabs" aria-label="Tracks"></nav>
+  <div class="level-filter" id="levelFilter" aria-label="Filter by level"></div>
+  <div class="lesson-list" id="lessonList"></div>
+ </aside>
+ <div class="scrim" id="scrim" hidden></div>
+ <main class="main" id="main">
+  <section class="hero" id="hero">
+   <p class="eyebrow" id="heroEyebrow">NETWORKING · BEGINNER</p>
+   <h1 id="lessonTitle">Loading…</h1>
+   <p class="lede" id="lessonSummary"></p>
+   <div class="hero-meta"><span id="lessonMins"></span><span id="lessonLevel"></span><button class="chip-btn" id="bookmarkBtn">☆ Bookmark</button><button class="chip-btn" id="completeBtn">Mark complete</button></div>
+  </section>
+
+  <section class="stage-card" aria-label="Animated diagram">
+   <div class="stage-head">
+    <div><h2>Watch it work</h2><p id="stageCaption">Press play and follow the packet.</p></div>
+    <div class="stage-tools">
+     <label>Speed <select id="speedSel" aria-label="Animation speed"><option value="1600">0.5×</option><option value="1000" selected>1×</option><option value="550">2×</option></select></label>
+     <button class="chip-btn" id="restartBtn">↺ Restart</button>
+    </div>
+   </div>
+   <div class="stage" id="stage">
+    <svg id="stageSvg" viewBox="0 0 900 340" role="img" aria-label="Animated flow diagram"></svg>
+    <div class="packet" id="packet" aria-hidden="true"></div>
+   </div>
+   <div class="controls">
+    <button class="play-btn" id="playBtn">▶ Play</button>
+    <button class="chip-btn" id="prevStepBtn">← Step</button>
+    <span class="step-count" id="stepCount">Step 0 / 0</span>
+    <button class="chip-btn" id="nextStepBtn">Step →</button>
+    <div class="step-dots" id="stepDots"></div>
+   </div>
+   <article class="step-detail" id="stepDetail"><h3>Ready when you are</h3><p>Each step explains what moves, where it goes, and why it matters on a real network.</p></article>
+   <ol class="step-list" id="stepList"></ol>
+  </section>
+
+  <section class="grid-2">
+   <article class="card"><h2>Key ideas</h2><ul class="concepts" id="concepts"></ul>
+    <h3>On the job</h3><p id="onJob"></p>
+    <h3>Common mistake</h3><p class="mistake" id="mistake"></p>
+   </article>
+   <article class="card"><h2>🧪 Hands-on lab</h2><p id="labPrompt"></p>
+    <div class="terminal"><div class="term-head"><span></span><span></span><span></span><b id="termTitle">terminal</b></div>
+    <pre id="termOut" aria-live="polite"></pre>
+    <form id="termForm"><span class="prompt" id="termPrompt">$</span><input id="termInput" autocomplete="off" spellcheck="false" placeholder="Type a command, try: help" aria-label="Lab terminal command"></form></div>
+    <div class="lab-actions"><button class="chip-btn" id="hintBtn">Hint</button><button class="chip-btn" id="labResetBtn">Reset lab</button><span id="labStatus"></span></div>
+   </article>
+  </section>
+
+  <section class="card quiz-card"><h2>✅ Quick check</h2><p id="quizQ"></p><div class="quiz-opts" id="quizOpts"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></section>
+
+  <nav class="lesson-nav">
+   <button class="chip-btn" id="prevLessonBtn">← Previous lesson</button>
+   <button class="play-btn" id="nextLessonBtn">Next lesson →</button>
+  </nav>
+  <footer>Original lessons written for Sysadmin Academy. Labs run safely in your browser — nothing touches your real machine. Progress is saved only on this device.</footer>
+ </main>
+</div>
+<nav class="mobile-nav" aria-label="Mobile">
+ <button data-nav="lessons">☰<span>Lessons</span></button>
+ <button data-nav="watch">▶<span>Watch</span></button>
+ <button data-nav="lab">🧪<span>Lab</span></button>
+ <button data-nav="quiz">✅<span>Quiz</span></button>
+</nav>
+<dialog id="roadmapDialog"><div class="dialog-head"><h2>Scratch → Advanced roadmap</h2><button class="icon-btn" id="roadmapClose" aria-label="Close roadmap">✕</button></div><div id="roadmapBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js?v=1"></script>
+</body></html>
