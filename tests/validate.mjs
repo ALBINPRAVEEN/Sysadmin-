@@ -1,10 +1,12 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const ctx=vm.createContext({});
-const lessons=fs.readFileSync('lessons.js','utf8'),curriculum=fs.readFileSync('curriculum.js','utf8'),app=fs.readFileSync('app.js','utf8'),experience=fs.readFileSync('experience.js','utf8');
-const expansion=['accuracy.js','expansion.js','pack-foundations.js','pack-windows.js','pack-network.js','pack-security.js','pack-platforms.js','expansion-integrate.js','practice.js','practice-integrate.js','college.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+const lessons=fs.readFileSync('courses/core/lessons.js','utf8'),curriculum=fs.readFileSync('courses/core/curriculum.js','utf8'),app=fs.readFileSync('app/app.js','utf8'),experience=fs.readFileSync('app/experience.js','utf8');
+const expansion=['courses/core/accuracy.js','courses/specialist/expansion.js','courses/specialist/pack-foundations.js','courses/specialist/pack-windows.js','courses/specialist/pack-network.js','courses/specialist/pack-security.js','courses/specialist/pack-platforms.js','courses/specialist/expansion-integrate.js','courses/practice/practice.js','courses/practice/practice-integrate.js','courses/college.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 const term=app.slice(app.indexOf('const TERM_OUTPUT='),app.indexOf('function renderCmdGuide'));
 const commandSetup=experience.slice(experience.indexOf('const commands='),experience.indexOf('const originalOpen='));
-vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS,PRACTICE_SERIES,PRACTICE_GROUPS,COURSES,COURSE_BY_ID};',ctx);
+vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('diagrams/concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS,PRACTICE_SERIES,PRACTICE_GROUPS,COURSES,COURSE_BY_ID};',ctx);
 const {LESSONS:L,TRACKS:T,LEARNING_ORDER:O,PREREQ:P,TERM_OUTPUT:C,CONCEPT_MODELS:M}=ctx.result;
 assert.equal(L.length,O.length);assert.equal(new Set(O).size,L.length);assert.equal(new Set(L.map(l=>l.id)).size,L.length);
 const unknown=[];for(const l of L){assert.ok(T.some(t=>t.id===l.track));assert.ok(l.quiz.opts[l.quiz.a]);assert.ok(l.concepts.length>=3);const n=l.nodes||T.find(t=>t.id===l.track).nodes;for(const s of l.steps){assert.ok(s.from>=0&&s.from<n.length&&s.to>=0&&s.to<n.length,l.title)}for(const c of l.lab.goal){if(!Object.hasOwn(C,c.toLowerCase()))unknown.push([l.id,c]);}}
@@ -18,7 +20,7 @@ console.log('PASS: 400 focused lessons across 20 source-linked modules, unique t
 console.log('PASS:',Object.keys(M).length,'concept diagrams;');
 console.log('PASS:',L.length,'lessons, all command goals mapped, valid diagram actors, quiz indices and prerequisite order.');
 
-vm.runInContext(fs.readFileSync('scenarios.js','utf8')+'\n globalThis.scenarios=CASES;',ctx);
+vm.runInContext(fs.readFileSync('labs/scenarios.js','utf8')+'\n globalThis.scenarios=CASES;',ctx);
 const scenarios=ctx.scenarios;assert.equal(new Set(scenarios.map(c=>c.title)).size,scenarios.length);
 for(const c of scenarios){assert.ok(L.some(l=>l.id===c.lesson));assert.ok(c.checks.length>=3&&c.options.length>=3);assert.ok(c.options[c.answer]);assert.ok(c.explanation&&c.next&&c.evidence.length>=2);assert.ok(c.evidence.every(i=>c.checks[i]&&c.checks[i][1]));}
 console.log('PASS:',scenarios.length,'evidence-based diagnostic scenarios and lesson links.');
@@ -27,7 +29,7 @@ assert.equal(S.length,50);assert.equal(L.filter(l=>l.practiceOnly).length,1000);
 for(const s of S){assert.equal(s.cases.length,20);assert.equal(new Set(s.cases.map(c=>JSON.stringify(c.args))).size,20,s.key);}
 assert.equal(ById.size,L.length);assert.ok(L.every(l=>typeof l.source==='string'&&l.source.startsWith('https://')));const ordered=Courses.flatMap(c=>c.ids);for(const [id,ps] of Object.entries(P))for(const p of ps)assert.ok(ordered.indexOf(p)<ordered.indexOf(+id),'Course sequence prerequisite: '+p+' before '+id);assert.equal(Courses.length,22);
 for(const c of Courses){assert.ok(c.ids.length&&c.outcomes.length&&c.project);assert.ok(c.prereqs.every(p=>Courses.some(x=>x.code===p&&Courses.indexOf(x)<Courses.indexOf(c))),c.code);}
-vm.runInContext(fs.readFileSync('diagram-devices.js','utf8')+'\n'+fs.readFileSync('certifications.js','utf8')+'\n globalThis.diagram={diagramEdges,diagramRoute,diagramLayout,deviceKind,deviceSvg,CERT_PATHS,LAB_GUIDES};',ctx);
+vm.runInContext(fs.readFileSync('diagrams/diagram-devices.js','utf8')+'\n'+fs.readFileSync('courses/certifications.js','utf8')+'\n globalThis.diagram={diagramEdges,diagramRoute,diagramLayout,deviceKind,deviceSvg,CERT_PATHS,LAB_GUIDES};',ctx);
 const D=ctx.diagram;
 for(const l of L.filter(l=>!l.conceptOnly&&!l.staticDiagram)){
  const nodes=l.nodes||T.find(t=>t.id===l.track).nodes;
@@ -43,8 +45,19 @@ for(const g of D.LAB_GUIDES)assert.ok(g[1].startsWith('https://')&&g[2].length>=
 console.log('PASS: 1,000 applied exercises, 22 mapped courses, '+D.CERT_PATHS.length+' certification paths, '+D.LAB_GUIDES.length+' lab guides and all animated diagram routes.');
 assert.ok(L.filter(l=>l.staticDiagram).every(l=>M[l.id]));console.log('PASS: Every lesson has reference reading; all prerequisites precede dependent lessons in the actual college course order.');
 
-vm.runInContext(fs.readFileSync('hands-on.js','utf8')+'\n globalThis.realLabs={HANDS_ON,MEDIA_GUIDES};',ctx);
+vm.runInContext(fs.readFileSync('labs/hands-on.js','utf8')+'\n globalThis.realLabs={HANDS_ON,MEDIA_GUIDES};',ctx);
 for(const c of Courses)assert.ok(ctx.realLabs.HANDS_ON.some(l=>l[0]===c.code),c.code);
 for(const l of ctx.realLabs.HANDS_ON){assert.ok(l[3].startsWith('https://')&&l[4].length>=2&&l[5].length>=3&&l[6]);}
 for(const g of ctx.realLabs.MEDIA_GUIDES){assert.ok(g[0].split(' ').every(code=>Courses.some(c=>c.code===code)));assert.ok(g[3].startsWith('https://'));}
 console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realLabs.MEDIA_GUIDES.length,'curated video/walkthrough resources.');
+
+// Ensure the repository can be served directly, including its offline cache.
+const html=fs.readFileSync('index.html','utf8');
+const worker=fs.readFileSync('sw.js','utf8');
+const cached=vm.runInNewContext(worker.slice(0,worker.indexOf('self.addEventListener'))+'\nASSETS');
+const localRefs=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.includes('://'));
+for(const url of localRefs){assert.ok(cached.includes(url),'Missing offline asset: '+url);}
+for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing static asset: '+url);}
+const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+for(const icon of manifest.icons){assert.ok(fs.existsSync(icon.src));assert.ok(cached.includes(icon.src));}
+console.log('PASS: all HTML and manifest references exist and are included in the offline cache.');

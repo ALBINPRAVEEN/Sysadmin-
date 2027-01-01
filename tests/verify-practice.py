@@ -1,8 +1,8 @@
 """Independent reference arithmetic for all 1,000 applied cases."""
 import subprocess, json, ipaddress as ip, math, stat, sqlite3
 from pathlib import Path
-code = "const fs=require('fs'),vm=require('vm');let c=vm.createContext({});vm.runInContext(fs.readFileSync('practice.js','utf8')+'\\n globalThis.out=PRACTICE_SERIES',c);console.log(JSON.stringify(c.out));"
-series=json.loads(subprocess.check_output(['node','-e',code],text=True,cwd=Path(__file__).parent))
+code = "const fs=require('fs'),vm=require('vm');let c=vm.createContext({});vm.runInContext(fs.readFileSync('courses/practice/practice.js','utf8')+'\\n globalThis.out=PRACTICE_SERIES',c);console.log(JSON.stringify(c.out));"
+series=json.loads(subprocess.check_output(['node','-e',code],text=True,cwd=Path(__file__).resolve().parent.parent))
 def fmt(n): return f'{n:.4f}'.rstrip('0').rstrip('.') if '.' in f'{n:.4f}' else str(n)
 def unit(n,u): return fmt(n)+' '+u
 def expected(k,d):

@@ -9,6 +9,27 @@ python3 -m http.server 8000
 ```
 Open http://localhost:8000. Progress and bookmarks are device-local. The 400 focused lessons and 1,000 applied exercises use an explicitly labeled academy-only inspect command to display fictional practice evidence, rather than pretending to run a live shell. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
 
+## Repository layout
+
+```text
+index.html                  HTML entry point
+sw.js                       Offline cache and application updates
+manifest.webmanifest        Installable web app metadata
+app/                        Navigation, rendering, and learner interactions
+assets/                     Stylesheet and app icon
+courses/
+  core/                     Core lessons, concepts, and accuracy corrections
+  specialist/               Topic packs and their integration
+  practice/                 Applied exercises and their integration
+  college.js                Course order, prerequisites and learning outcomes
+  certifications.js         Credential paths and vendor setup guides
+diagrams/                   Device art, network topology and concept models
+labs/                       Hands-on guides, videos and troubleshooting cases
+tests/                      Curriculum validation and independent answer checks
+```
+
+The application uses classic scripts without a build step. Preserve their dependency order in `index.html`; mirror the static paths in `sw.js` for offline use. Lesson IDs and progress keys are stable across structural changes.
+
 ## Curriculum
 1,483 lessons (83 core, 400 focused evidence cases, and 1,000 independently calculated exercises across 50 skill series), 22 self-study courses over seven academic-style levels, 18 certification study paths, six external lab setup guides, seven tracks, 20 specialist modules, prerequisite links, a recommended journey, 1,451 interactive illustrated concept/evidence maps and device-aware animated topologies, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
 
@@ -33,7 +54,7 @@ The original 41 lesson IDs are preserved to maintain existing learner progress.
 - [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
 
 ## Validation
-Run `node validate.mjs` and `python3 verify-practice.py`. The second test independently calculates all 1,000 answers using Python and SQLite. These are simulated exercises, not a guarantee of exam readiness or a replacement for real equipment.
+Run `node tests/validate.mjs` and `python3 tests/verify-practice.py`. The second test independently calculates all 1,000 answers using Python and SQLite. These are simulated exercises, not a guarantee of exam readiness or a replacement for real equipment.
 
 This independent curriculum is not an accredited degree or an official certification program. Certification and lab guides link to vendor resources and indicate retired credentials.
 
