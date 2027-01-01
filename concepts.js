@@ -381,3 +381,17 @@ for(const l of LESSONS.filter(l=>l.practiceOnly)){
  relation('Calculate or decide independently'),
  row(box('Your task',l.quiz.q,'Submit your answer in the quick check to see the worked solution.')));
 }
+// Topics with no packet exchange are presented as diagrams of their actual relationships.
+CONCEPT_MODELS[7]=model('Split one /24 into four /26 subnets','Subnetting changes which bits identify a network. This is an address-space diagram, not a packet workflow.',
+ row(box('192.168.1.0/24','256 total · 254 conventional usable')),
+ relation('Borrow two host bits → four equally sized /26 blocks'),
+ row(box('192.168.1.0/26','.0–.63 · hosts .1–.62'),box('192.168.1.64/26','.64–.127 · hosts .65–.126')),
+ row(box('192.168.1.128/26','.128–.191 · hosts .129–.190'),box('192.168.1.192/26','.192–.255 · hosts .193–.254')),
+ relation('Each block has 64 total addresses; first and last are reserved on conventional /26 LANs'),
+ row(box('Subnet calculator','Try any aligned prefix and verify the range')));
+CONCEPT_MODELS[19]=model('Packet-capture evidence','Captures are observations from a location, not a proof of what every device saw.',
+ row(box('Client laptop','Capture point A'),box('Network path','Routing, firewalls and links'),box('Server','Capture point B')),
+ relation('Compare timestamps, endpoints and TCP sequence numbers'),
+ row(box('Client capture','Was a packet observed leaving?'),box('Server capture','Was it observed arriving?')),
+ relation('Validate capture quality; account for loss, offloads and clock differences'),
+ row(box('Conclusion','Evidence-backed hypothesis'),box('Verification','Repeat original test after change')));

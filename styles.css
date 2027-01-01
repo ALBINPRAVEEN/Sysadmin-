@@ -388,3 +388,5 @@ footer a{color:var(--accent2);font-weight:650;text-decoration:underline;text-und
  #stageSvg .device-label{font-size:24px}#stageSvg .node .sub{font-size:17px}.seq-actor text{font-size:13px}.concept-device{width:75px;height:57px}
  .catalog-controls>*{min-width:0;max-width:100%}
 }
+
+.lab-actors{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:10px 0}.lab-actors>div{flex:1 1 100px;min-width:0;text-align:center;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.lab-actors svg{display:block;margin:auto;width:90px;height:66px}.lab-actors span{font-size:13px}.media-resource{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0;flex-wrap:wrap}.media-resource p{margin:5px 0;color:var(--muted)}.media-resource small{color:var(--muted)}#handsOnFilter{max-width:100%}#returnCourse{margin:8px 0}

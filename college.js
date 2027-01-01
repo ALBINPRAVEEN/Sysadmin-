@@ -90,6 +90,9 @@ course('SA603',6,'Enterprise messaging and collaboration','Operate tenant servic
 course('SA701',7,'Integrated enterprise capstone','Apply the program to a realistic but isolated infrastructure project.',
  ['Combine network, identity, server, cloud, security and recovery design.','Defend operational tradeoffs with evidence.','Produce a professional handover and verification checklist.'],['SA501','SA502','SA503','SA601','SA602','SA603','SA303'],[59],[],[],
  'Build or document a small isolated enterprise lab. Complete the six capstone deliverables and all relevant scenarios. A real lab is encouraged but not required; never expose real secrets.');
+// Identity/security fundamentals precede directory administration within level 2.
+const securityCourse=COURSES.find(c=>c.code==='SA203'),directoryCourse=COURSES.find(c=>c.code==='SA202');
+COURSES.splice(COURSES.indexOf(securityCourse),1);COURSES.splice(COURSES.indexOf(directoryCourse),0,securityCourse);directoryCourse.prereqs.push('SA203');
 const COURSE_BY_ID=new Map();
 for(const c of COURSES)for(const id of c.ids){if(COURSE_BY_ID.has(id))throw Error('Lesson assigned twice: '+id);COURSE_BY_ID.set(id,c.code);lessonById(id).course=c.code;}
 const CAPSTONE_TASKS=[

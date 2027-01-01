@@ -25,7 +25,7 @@ Read file metadata with stat|stat reports metadata including size, ownership and
 Relative and absolute paths|Absolute paths begin at filesystem root; relative paths use current directory.|Current directory /srv and path logs/app.log|The relative path resolves to /srv/logs/app.log.|It always resolves to /logs/app.log.
 Hidden files|Names beginning with a dot are normally omitted by plain ls.|ls -a shows .config while ls does not|The file is hidden by naming convention.|The file must be encrypted.
 Symbolic links|A symlink stores a pathname and may point to a missing target.|ls -l shows current -> releases/v2; v2 missing|The link is dangling.|The link stores a second complete copy.
-Hard links|Hard links name the same inode within a filesystem.|Two names have identical inode and link count 2|They reference the same underlying file.|They are separate independent copies.
+Hard links|Hard links name the same inode within a filesystem.|Two names on the same mounted filesystem have the same inode number and link count 2|They reference the same underlying file.|They are separate independent copies.
 Find files by name|find traverses paths and evaluates predicates; quote wildcards to avoid shell expansion.|find /var/log -name '*.log' lists matching paths|It finds matching filenames below /var/log.|It searches inside every file for log text.
 Search file text with grep|grep selects lines matching a pattern.|grep -n ERROR app.log returns 42:ERROR timeout|Line 42 matches the pattern.|There are exactly 42 error lines.
 Head and tail|head reads first lines; tail reads final lines and can follow additions.|tail -n 20 app.log|Inspect the latest 20 lines currently in the file.|Read the first 20 bytes.
@@ -38,12 +38,12 @@ File modes octal|Read=4, write=2 and execute=1 per permission triplet.|A regular
 Directory traversal permissions|Directory execute permits traversal; read lists names; write plus execute can modify entries.|User can list directory names but cannot stat child files|Missing traversal permission may explain it.|Directory read alone guarantees opening children.
 Ownership and groups|Unix access decisions use effective identity, group membership and mode/ACL rules.|A report is owned root:finance with mode 640|Finance group members can normally read it.|All users can edit it.
 umask defaults|umask removes permission bits from requested creation modes.|Regular file requested 666 with umask 027|Resulting mode is typically 640.|Resulting mode is always 777.
-Archive versus compression|tar can collect files; gzip compresses a byte stream.|archive.tar.gz extracted using tar with gzip support|It is a compressed archive.|gzip alone creates a multi-file directory archive.
+Archive versus compression|tar can collect files into an archive; gzip compresses a byte stream.|archive.tar.gz extracted using tar with gzip support|It is a compressed archive.|gzip alone creates a multi-file directory archive.
 Checksum verification|A cryptographic hash detects changes when compared with a trusted expected digest.|Downloaded ISO SHA-256 differs from trusted value|Do not use it until integrity is resolved.|A matching filename proves integrity.
 Text encoding and line endings|UTF-8 represents Unicode; CRLF and LF differ in line terminators.|Shell script fails with bad interpreter containing CR|Check Windows-style line endings.|Replace the network switch.
 `);
 modulePack('Linux process and service operations','linux','Intermediate',28,'https://www.freedesktop.org/software/systemd/man/latest/',`
-Process IDs and parent IDs|PID identifies a running process; PPID identifies its parent.|ps shows PID 2400 PPID 1|PID 1 is the current parent.|The process has one CPU core.
+Process IDs and parent IDs|PID identifies a running process; PPID identifies its parent.|ps shows PID 2400 PPID 1|PID 1 is the reported parent in this PID namespace.|The process has one CPU core.
 Foreground and background jobs|Shell job control distinguishes foreground processes and background jobs.|jobs shows [1]+ Running backup &|The job runs in background of this shell.|It is guaranteed to survive logout.
 Signals SIGTERM and SIGKILL|SIGTERM requests termination; SIGKILL cannot be caught or handled.|Service supports graceful shutdown|Try documented graceful stop first.|Always kill forcibly before stopping normally.
 Zombie processes|An exited child remains a zombie until its parent reaps its status.|ps state Z for a child|Inspect the parent process and reaping behavior.|Killing the zombie frees its running CPU.

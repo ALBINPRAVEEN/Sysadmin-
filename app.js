@@ -45,7 +45,7 @@ function renderStage(l){
   $('#stageSvg').innerHTML=svg;
  }else{
   const physical=!!l.topology||(!l.nodes&&l.track==='networking');
-  let svg=diagramEdges(l,nodes.length).map(([a,b])=>{const [x1,y1]=nodePos(a),[x2,y2]=nodePos(b);return `<line class="edge ${physical?'physical':'logical'}" data-pair="${pairKey(a,b)}" x1="${x1}" y1="${y1-32}" x2="${x2}" y2="${y2-32}"/>`}).join('');
+  let svg=diagramEdges(l,nodes.length).map(([a,b])=>{const [x1,y1]=nodePos(a),[x2,y2]=nodePos(b);return `<line class="edge ${l.wirelessTopology?.some(([x,y])=>pairKey(x,y)===pairKey(a,b))?'logical':physical?'physical':'logical'}" data-pair="${pairKey(a,b)}" x1="${x1}" y1="${y1-32}" x2="${x2}" y2="${y2-32}"/>`}).join('');
   svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);return `<g class="node" data-node="${i}">${deviceSvg(deviceKind(n[0]),x,y-32,1.12)}<circle class="node-num" cx="${x-67}" cy="${y-79}" r="14"/><text class="node-num-text" x="${x-67}" y="${y-74}" text-anchor="middle">${i+1}</text>${diagramText(n[0],x,y+43,22,'device-label')}${diagramText(addr[i]||n[1],x,y+87,28,'sub')}</g>`}).join('');
   $('#stageSvg').innerHTML=svg;
  }
@@ -61,18 +61,18 @@ function renderStage(l){
 }
 /* Protocol overview metadata — original wording, standard facts */
 const OVERVIEW=[
- [/HTTPS click/i,'HTTPS','Hypertext Transfer Protocol Secure','Application (Layer 7)','443','TCP (QUIC/UDP for HTTP/3)','Encrypted HTTP inside TLS records','RFC 9110, RFC 9112; TLS 1.3 RFC 8446'],
+ [/HTTPS click/i,'HTTPS','Hypertext Transfer Protocol Secure','Application (Layer 7)','443','TCP + TLS; QUIC/UDP for HTTP/3','Encrypted HTTP inside TLS records','RFC 9110, RFC 9112; TLS 1.3 RFC 8446'],
  [/DNS/i,'DNS','Domain Name System','Application (Layer 7)','53','UDP, TCP for large answers','Binary query/response with records + TTL','RFC 1034, RFC 1035'],
- [/DHCP/i,'DHCP','Dynamic Host Configuration Protocol','Application (Layer 7)','67 server / 68 client','UDP broadcast, then unicast','BOOTP-based messages + options','RFC 2131, RFC 2132'],
+ [/DHCP/i,'DHCP','Dynamic Host Configuration Protocol','Application (Layer 7)','67 server / 68 client','UDP; broadcast or unicast depending on state','BOOTP-based messages + options','RFC 2131, RFC 2132'],
  [/TCP flags/i,'TCP','Transmission Control Protocol','Transport (Layer 4)','— (ports identify apps)','—','Segments: 20 B min header, seq/ACK/flags','RFC 9293'],
  [/TCP vs UDP/i,'TCP / UDP','Transmission Control / User Datagram Protocol','Transport (Layer 4)','22 SSH · 53 DNS · 443 HTTPS','—','TCP segments / UDP datagrams (8 B header)','RFC 9293; RFC 768'],
  [/IPv6/i,'IPv6','Internet Protocol version 6','Network (Layer 3)','—','ICMPv6 for NDP','40 B fixed header, 128-bit addresses','RFC 8200; NDP RFC 4861'],
  [/subnet|VLSM|IP addresses/i,'IPv4','Internet Protocol version 4','Network (Layer 3)','—','—','20 B min header, 32-bit addresses, CIDR prefixes','RFC 791; CIDR RFC 4632'],
  [/ARP|Ethernet/i,'Ethernet / ARP','IEEE 802.3 framing + Address Resolution Protocol','Data Link (Layer 2)','EtherType 0x0806 (ARP)','—','Frames: dst/src MAC, EtherType, payload, FCS','IEEE 802.3; RFC 826'],
- [/OSI|encapsulation/i,'OSI / TCP-IP','Layered model + encapsulation','Layers 1–7','—','—','Data → segment → packet → frame → bits','ISO/IEC 7498-1; RFC 1122'],
+ [/OSI/i,'OSI / TCP-IP','Layered model + encapsulation','Layers 1–7','—','—','Data → segment → packet → frame → bits','ISO/IEC 7498-1; RFC 1122'],
  [/VLAN tagging/i,'802.1Q / STP','VLAN tagging + Spanning Tree Protocol','Data Link (Layer 2)','TPID 0x8100','—','4 B tag: priority + 12-bit VLAN ID','IEEE 802.1Q; IEEE 802.1D/w'],
  [/VLANs, switching/i,'VLAN / Wi-Fi','Virtual LANs + IEEE 802.11 wireless','Data Link (Layer 2)','—','—','Tagged trunks, untagged access, shared airtime','IEEE 802.1Q; IEEE 802.11'],
- [/Wi-Fi/i,'802.11','IEEE wireless LAN','Data Link / Physical (L2/L1)','Channels 1/6/11 (2.4 GHz)','—','Half-duplex frames, CSMA/CA, WPA3 encryption','IEEE 802.11'],
+ [/Wi-Fi/i,'802.11','IEEE wireless LAN','Data Link / Physical (L2/L1)','Common 20 MHz plan: 1/6/11 (North America)','—','Half-duplex frames, CSMA/CA, WPA3 encryption','IEEE 802.11'],
  [/VPN|IPsec|WireGuard/i,'IPsec / WireGuard','Encrypted IP tunnels','Network (Layer 3)','UDP 500/4500 · WG 51820 default','UDP encapsulation','Inner packet encrypted inside outer packet','RFC 4301; WireGuard protocol paper'],
  [/NAT/i,'NAT / PAT','Network / Port Address Translation','Network (Layer 3)','Rewritten source ports','—','Private socket ↔ public socket table','RFC 3022'],
  [/Routing tables|OSPF|BGP/i,'OSPF / BGP','Interior + exterior routing protocols','Network (Layer 3)','OSPF proto 89 · BGP TCP 179','IP / TCP','Link-state database / path-vector updates','RFC 2328; RFC 4271'],
@@ -307,12 +307,12 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#quizQ').textContent=l.quiz.q;$('#quizFeedback').textContent=state.quizDone.has(id)?'Already answered correctly ✓':'';
  $('#quizOpts').innerHTML=l.quiz.opts.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
  $$('#quizOpts button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i,b));
- const isNet=l.track==='networking'&&!l.conceptOnly;
+ const isNet=l.track==='networking'&&!l.conceptOnly&&!l.staticDiagram;
  $('#stageCaption').textContent=isNet?'Press play and follow the packet — slowly, pausing at every hop.':'Press play and follow each step — slowly, pausing to read.';
  $('#flowTitle').textContent=isNet?'Packet flow':'Step flow';
  $('#overviewEyebrow').textContent=isNet?'PROTOCOL OVERVIEW':'LESSON OVERVIEW';
  $('#packet').classList.toggle('concept',!isNet);
- state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);if(!l.conceptOnly){renderStage(l);renderPacketInspector(l,-1);setStep(-1)}else{state.step=-1}resetLab();renderList();renderProgress();
+ state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);if(!l.conceptOnly&&!l.staticDiagram){renderStage(l);renderPacketInspector(l,-1);setStep(-1)}else{state.step=-1}resetLab();renderList();renderProgress();
  $('#prevLessonBtn').disabled=id===0;$('#nextLessonBtn').textContent=id===LESSONS.length-1?'🎓 Finish course':'Next lesson →';
  document.title=l.title+' · Sysadmin Academy';
 }
@@ -327,19 +327,19 @@ function renderRoadmap(){$('#roadmapBody').innerHTML=TRACKS.map(t=>`<div class="
 
 /* Packet inspector: accurate header sizes for networking lessons */
 const PACKET_STACKS=[
- {match:/OSI|encapsulation|internet actually/i,proto:'Ethernet / IP / TCP / HTTP',rows:[['Ethernet II','14 B','Dst MAC = gateway · Src MAC = your NIC · EtherType 0x0800'],['IPv4','20 B min','Src 192.168.1.42 · Dst server · TTL 64 · Protocol 6'],['TCP','20 B min','Src 51514 · Dst 443 · Seq · ACK · Flags · Window'],['HTTP data','variable','Request line + headers (encrypted inside TLS for HTTPS)'],['FCS trailer','4 B','CRC checksum over the whole frame']],note:'Standard Ethernet MTU 1500 B = max IP packet. TCP MSS usually 1460 B (1500 − 20 IP − 20 TCP).'},
+ {match:/OSI|internet actually/i,proto:'Ethernet / IP / TCP / HTTP',rows:[['Ethernet II','14 B','Dst MAC = gateway · Src MAC = your NIC · EtherType 0x0800'],['IPv4','20 B min','Src 192.168.1.42 · Dst server · TTL 64 · Protocol 6'],['TCP','20 B min','Src 51514 · Dst 443 · Seq · ACK · Flags · Window'],['HTTP data','variable','Request line + headers (encrypted inside TLS for HTTPS)'],['FCS trailer','4 B','CRC checksum over the whole frame']],note:'Standard Ethernet MTU 1500 B = max IP packet. TCP MSS usually 1460 B (1500 − 20 IP − 20 TCP).'},
  {match:/ARP|Ethernet|MAC/i,proto:'ARP over Ethernet',rows:[['Ethernet II','14 B','Dst ff:ff:ff:ff:ff:ff broadcast · EtherType 0x0806'],['ARP request','28 B','Opcode 1 · Sender IP/MAC · Target IP · Target MAC 00:00…'],['ARP reply','28 B','Opcode 2 · unicast back with the real MAC']],note:'ARP only works inside one subnet/VLAN. Routers never forward ARP broadcasts.'},
  {match:/subnet|VLSM|IP addresses/i,proto:'IPv4 addressing',rows:[['Network bits','/24 = 24 bits','255.255.255.0 — identifies the subnet'],['Host bits','8 bits','254 usable hosts (.1–.254), .0 network, .255 broadcast'],['/26','62 usable','255.255.255.192 — 4 subnets per /24'],['/30','2 usable','255.255.255.252 — point-to-point router links']],note:'Try the subnet calculator below with your own IP and prefix.'},
- {match:/IPv6/i,proto:'IPv6 / ICMPv6 NDP',rows:[['IPv6 header','40 B fixed','Src/Dst 128-bit · Hop Limit · Next Header'],['ICMPv6 NDP','variable','NS type 135 · NA type 136 · RA type 134'],['Link-local','fe80::/10','Every interface, never routed'],['Multicast','ff02::/10','Replaces broadcast; solicited-node ff02::1:ff00:0/104']],note:'No NAT, no broadcast, no header checksum in IPv6. Do not block ICMPv6.'},
+ {match:/IPv6/i,proto:'IPv6 / ICMPv6 NDP',rows:[['IPv6 header','40 B fixed','Src/Dst 128-bit · Hop Limit · Next Header'],['ICMPv6 NDP','variable','NS type 135 · NA type 136 · RA type 134'],['Link-local','fe80::/10','IPv6-enabled interfaces normally have one; link-local is not routed'],['Multicast','ff02::/16','Replaces broadcast; solicited-node ff02::1:ff00:0/104']],note:'IPv6 does not require NAT for ordinary addressing and has no broadcast or base-header checksum. Do not block ICMPv6.'},
  {match:/DHCP/i,proto:'DHCP / UDP 67-68',rows:[['Ethernet','14 B','Dst broadcast ff:ff:ff:ff:ff:ff'],['IPv4','20 B','Src 0.0.0.0 · Dst 255.255.255.255'],['UDP','8 B','Src port 68 · Dst port 67'],['BOOTP/DHCP','236 B + options','xid · chaddr (client MAC) · options: mask, gateway, DNS, lease']],note:'DORA: Discover → Offer → Request → ACK. Relay adds giaddr so the server picks the right scope.'},
  {match:/DNS/i,proto:'DNS / UDP+TCP 53',rows:[['UDP header','8 B','Ephemeral src → dst 53 (TCP 53 for large/zone transfer)'],['DNS header','12 B','Transaction ID · flags (RD/RA) · question/answer counts'],['Question','variable','QNAME labels · QTYPE A/AAAA/MX · QCLASS IN'],['Answer','variable','Name · type · TTL · RDATA (the IP)']],note:'TTL is cache lifetime in seconds. Lower it before a planned change, not after.'},
  {match:/TCP flags|TCP vs UDP/i,proto:'TCP segment',rows:[['Src/Dst ports','4 B','51514 → 443'],['Sequence number','4 B','Byte number of first data byte; SYN/FIN consume one'],['ACK number','4 B','Next byte expected from peer'],['Flags + window','4 B','SYN ACK FIN RST PSH · receive window'],['Options','variable','MSS 1460 · window scale · SACK · timestamps']],note:'Minimum TCP header 20 B. UDP header is only 8 B: ports, length, checksum.'},
- {match:/HTTPS click|TLS/i,proto:'TLS 1.3 over TCP 443',rows:[['TCP','20 B','Handshake first: SYN, SYN-ACK, ACK'],['TLS record','5 B header','Content type · version · length'],['ClientHello','variable','Key share · SNI hostname · ALPN h2'],['Certificate','variable','Chain to trusted root CA · name · expiry'],['App data','encrypted','HTTP inside AEAD encryption (AES-GCM/ChaCha20)']],note:'TLS 1.3 = 1 round trip. Order: DNS → TCP → TLS → HTTP.'},
- {match:/NAT|Routing, NAT/i,proto:'NAT/PAT translation',rows:[['Inside local','192.168.1.42:51514','Private socket on your PC'],['Inside global','203.0.113.7:62001','Public socket after PAT rewrite'],['Outside','server:443','Unchanged destination'],['Table entry','protocol + tuples','Timeout clears idle mappings']],note:'Unsolicited inbound traffic has no table entry and is dropped unless port-forwarded.'},
- {match:/Routing tables|OSPF|BGP/i,proto:'IP forwarding',rows:[['Dst IP lookup','longest prefix','/24 beats /16 beats default 0.0.0.0/0'],['TTL / Hop Limit','−1 per hop','0 → ICMP Time Exceeded'],['New Ethernet header','14 B','Src = router egress MAC · Dst = next-hop MAC'],['IP header','mostly unchanged','Src/dst IP stay end-to-end (except NAT)']],note:'MAC addresses change every hop. IP addresses stay the same end to end.'},
+ {match:/HTTPS click|TLS/i,proto:'TLS 1.3 over TCP 443',rows:[['TCP','20 B','Handshake first: SYN, SYN-ACK, ACK'],['TLS record','5 B header','Content type · version · length'],['ClientHello','variable','Key share · SNI hostname · ALPN h2'],['Certificate','variable','Chain to trusted root CA · name · expiry'],['App data','encrypted','HTTP inside AEAD encryption (AES-GCM/ChaCha20)']],note:'Fresh TCP example: DNS → TCP → TLS → HTTP. TLS 1.3 usually adds one round trip; HTTP/3 and reused connections differ.'},
+ {match:/NAT|Routing, NAT/i,proto:'NAT/PAT translation',rows:[['Inside local','192.168.1.42:51514','Private socket on your PC'],['Inside global','203.0.113.7:62001','Public socket after PAT rewrite'],['Outside','server:443','Unchanged destination'],['Table entry','protocol + tuples','Timeout clears idle mappings']],note:'This PAT example needs a matching translation or inbound mapping; firewall filtering is separate.'},
+ {match:/Routing tables|OSPF|BGP/i,proto:'IP forwarding',rows:[['Dst IP lookup','longest prefix','/24 beats /16 beats default 0.0.0.0/0'],['TTL / Hop Limit','−1 per hop','0 → ICMP Time Exceeded'],['New Ethernet header','14 B','Src = router egress MAC · Dst = next-hop MAC'],['IP header','mostly unchanged','Src/dst IP stay end-to-end (except NAT)']],note:'MAC addresses change every hop. IP addresses generally remain unchanged except when translated or encapsulated.'},
  {match:/VLAN|802.1Q/i,proto:'802.1Q tagged frame',rows:[['Dst/Src MAC','12 B','Standard Ethernet addresses'],['802.1Q tag','4 B','TPID 0x8100 · priority 3 bits · VLAN ID 12 bits'],['EtherType','2 B','0x0800 IPv4 / 0x86DD IPv6'],['Payload + FCS','variable + 4 B','FCS recalculated after tag insertion']],note:'Access ports untagged, trunks tagged. Native VLAN must match both ends.'},
- {match:/Wi-Fi|802.11/i,proto:'802.11 Wi-Fi frame',rows:[['802.11 header','24–30 B','Receiver, transmitter, BSSID addresses'],['QoS/HT control','variable','WMM priority for voice/video'],['Encrypted payload','variable','WPA2 CCMP / WPA3 GCMP'],['FCS','4 B','Frame check sequence']],note:'Half-duplex shared airtime: one talker per channel. 2.4 GHz use 1/6/11.'},
- {match:/VPN|IPsec|WireGuard/i,proto:'VPN encapsulation',rows:[['Outer IP','20–40 B','Public endpoint → public endpoint'],['UDP (WG/NAT-T)','8 B','WireGuard / IPsec NAT-T port 4500'],['Crypto header','variable','ESP SPI + sequence, or WireGuard type + key index'],['Inner packet','encrypted','Original private IP packet, hidden inside']],note:'Overhead ~60–80 B. Lower MTU / clamp MSS to avoid fragmentation black holes.'},
+ {match:/Wi-Fi|802.11/i,proto:'802.11 Wi-Fi frame',rows:[['802.11 header','24–30 B','Receiver, transmitter, BSSID addresses'],['QoS/HT control','variable','WMM priority for voice/video'],['Encrypted payload','variable','WPA2 CCMP / WPA3 GCMP'],['FCS','4 B','Frame check sequence']],note:'Shared airtime uses contention and scheduling. 1/6/11 is a common 20 MHz plan in North America.'},
+ {match:/VPN|IPsec|WireGuard/i,proto:'VPN encapsulation',rows:[['Outer IP','20–40 B','Public endpoint → public endpoint'],['UDP (WG/NAT-T)','8 B','WireGuard uses a configurable UDP port; IPsec NAT-T uses UDP 4500'],['Crypto header','variable','ESP SPI + sequence, or WireGuard type + key index'],['Inner packet','encrypted','Original private IP packet, hidden inside']],note:'Overhead depends on protocol and outer address family. Calculate effective MTU; MSS adjustment applies to TCP.'},
  {match:/Wireshark/i,proto:'Capture analysis',rows:[['Frame','on-wire bytes','What the NIC actually saw, with timestamp'],['IP','src/dst/TTL','Who talked to whom, which path length'],['TCP','flags/seq/ACK','SYN, RST, retransmission, zero window'],['Application','DNS/TLS/HTTP','The actual request and response']],note:'Filters: tcp.flags.reset==1 · tcp.analysis.retransmission · dns · ip.addr==x'}
 ];
 function packetStackFor(l){return PACKET_STACKS.find(p=>p.match.test(l.title))||null}
@@ -371,7 +371,7 @@ const ROOMS=[
  {id:'net-detective',icon:'🕵️',name:'Network Detective',level:'Beginner',mins:10,flag:'ACADEMY{packet_path_master}',
   intro:'A user says "the internet is down". Walk the exact path and prove where it breaks.',
   tasks:[
-   {q:'Type the full path a packet takes, in order, separated by > (example: A > B > C).',a:['client>switch>router>firewall>internet>server'],hint:'Six stops. The firewall is never skipped.',why:'Client > Switch > Router > Firewall > Internet > Server.'},
+   {q:'Type the full path a packet takes, in order, separated by > (example: A > B > C).',a:['client>switch>router>firewall>internet>server'],hint:'Six stops. Use the six devices in this illustrative topology; real network paths vary.',why:'Client > Switch > Router > Firewall > Internet > Server.'},
    {q:'Which device forwards packets between different networks?',a:['router','the router','default gateway','gateway'],hint:'It is also called the default gateway.',why:'Routers forward between networks; switches stay inside one LAN.'},
    {q:'DNS is broken but ping 8.8.8.8 works. Which port does DNS normally use?',a:['53','port 53','udp 53'],hint:'Two digits, UDP and TCP.',why:'DNS uses port 53 (UDP, TCP for large answers).'}]},
  {id:'linux-basics',icon:'🐧',name:'Linux Basics Room',level:'Beginner',mins:10,flag:'ACADEMY{shell_explorer}',
@@ -385,13 +385,13 @@ const ROOMS=[
   tasks:[
    {q:'Which cmdlet lists Windows services?',a:['get-service','get service'],hint:'Verb-Noun: Get + the thing you want.',why:'Get-Service returns service objects.'},
    {q:'PowerShell pipelines pass what — text or objects?',a:['objects','object'],hint:'That is its superpower over old shells.',why:'Objects with properties you can filter and sort.'},
-   {q:'Which switch previews a destructive command without running it? (include the dash)',a:['-whatif','whatif'],hint:'It asks: what if I ran this?',why:'-WhatIf previews changes safely.'}]},
+   {q:'Which switch previews changes in a PowerShell cmdlet that supports ShouldProcess? (include the dash)',a:['-whatif','whatif'],hint:'It asks: what if I ran this?',why:'-WhatIf previews changes safely.'}]},
  {id:'incident-room',icon:'🚨',name:'Incident Response Room',level:'Intermediate',mins:12,flag:'ACADEMY{calm_under_fire}',
   intro:'EDR just flagged malware on a finance PC. First hour, done properly.',
   tasks:[
    {q:'First move: reimage instantly, or isolate and preserve evidence?',a:['isolate','isolate and preserve evidence','contain','isolate and preserve'],hint:'Contain first — evidence tells you how they got in.',why:'Isolate the host, disable accounts, preserve evidence.'},
    {q:'What does MFA stand for?',a:['multi-factor authentication','multifactor authentication','multi factor authentication'],hint:'Something you know + something you have.',why:'Multi-factor authentication.'},
-   {q:'The backup rule with 3 copies, 2 media, 1 offline is called…?',a:['3-2-1','321','3 2 1'],hint:'Three numbers, in that order.',why:'3-2-1 backups survive ransomware.'}]}
+   {q:'The backup rule with 3 copies, 2 media, 1 offline is called…?',a:['3-2-1','321','3 2 1'],hint:'Three numbers, in that order.',why:'3-2-1 is a recovery design guideline, not a guarantee against ransomware.'}]}
 ];
 let activeRoom=store.get('room','net-detective');
 function roomProgress(r){return r.tasks.filter((_,i)=>state.roomDone.has(r.id+':'+i)).length}
@@ -453,9 +453,9 @@ $$('.mobile-nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.nav;
  if(n==='quiz')$('.quiz-card').scrollIntoView({behavior:'smooth'})});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button,a,[tabindex]')||$('#roadmapDialog').open||document.body.classList.contains('home-mode'))return;
  if(e.key==='/'){e.preventDefault();$('#searchInput').focus()}
- if(e.key===' '&&!LESSONS[state.lesson].conceptOnly){e.preventDefault();play()}
- if(e.key==='ArrowRight'&&!LESSONS[state.lesson].conceptOnly){stopPlay();setStep(state.step+1)}
- if(e.key==='ArrowLeft'&&!LESSONS[state.lesson].conceptOnly){stopPlay();setStep(state.step-1)}
+ if(e.key===' '&&!LESSONS[state.lesson].conceptOnly&&!LESSONS[state.lesson].staticDiagram){e.preventDefault();play()}
+ if(e.key==='ArrowRight'&&!LESSONS[state.lesson].conceptOnly&&!LESSONS[state.lesson].staticDiagram){stopPlay();setStep(state.step+1)}
+ if(e.key==='ArrowLeft'&&!LESSONS[state.lesson].conceptOnly&&!LESSONS[state.lesson].staticDiagram){stopPlay();setStep(state.step-1)}
  if(e.key.toLowerCase()==='t')$('#themeBtn').click()});
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#installBtn').hidden=false});
@@ -465,6 +465,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 let lastPhoneStage=isPhoneStage(),resizeTimer=null;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
  const now=isPhoneStage();
- if(now!==lastPhoneStage){lastPhoneStage=now;if(LESSONS[state.lesson].conceptOnly)return;state.packetNode=null;state.packetPos=null;renderStage(LESSONS[state.lesson]);setStep(state.step)}
+ if(now!==lastPhoneStage){lastPhoneStage=now;if(LESSONS[state.lesson].conceptOnly||LESSONS[state.lesson].staticDiagram)return;state.packetNode=null;state.packetPos=null;renderStage(LESSONS[state.lesson]);setStep(state.step)}
  else if(state.packetPos)drawPacket(state.packetPos);renderProgress()},160)});
 renderTabs();openLesson(state.lesson);renderRooms();

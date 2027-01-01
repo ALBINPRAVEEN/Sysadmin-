@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 const ctx=vm.createContext({});
 const lessons=fs.readFileSync('lessons.js','utf8'),curriculum=fs.readFileSync('curriculum.js','utf8'),app=fs.readFileSync('app.js','utf8'),experience=fs.readFileSync('experience.js','utf8');
-const expansion=['expansion.js','pack-foundations.js','pack-windows.js','pack-network.js','pack-security.js','pack-platforms.js','expansion-integrate.js','practice.js','practice-integrate.js','college.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+const expansion=['accuracy.js','expansion.js','pack-foundations.js','pack-windows.js','pack-network.js','pack-security.js','pack-platforms.js','expansion-integrate.js','practice.js','practice-integrate.js','college.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 const term=app.slice(app.indexOf('const TERM_OUTPUT='),app.indexOf('function renderCmdGuide'));
 const commandSetup=experience.slice(experience.indexOf('const commands='),experience.indexOf('const originalOpen='));
 vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS,PRACTICE_SERIES,PRACTICE_GROUPS,COURSES,COURSE_BY_ID};',ctx);
@@ -25,11 +25,11 @@ console.log('PASS:',scenarios.length,'evidence-based diagnostic scenarios and le
 const {PRACTICE_SERIES:S,COURSES:Courses,COURSE_BY_ID:ById}=ctx.result;
 assert.equal(S.length,50);assert.equal(L.filter(l=>l.practiceOnly).length,1000);
 for(const s of S){assert.equal(s.cases.length,20);assert.equal(new Set(s.cases.map(c=>JSON.stringify(c.args))).size,20,s.key);}
-assert.equal(ById.size,L.length);assert.equal(Courses.length,22);
+assert.equal(ById.size,L.length);assert.ok(L.every(l=>typeof l.source==='string'&&l.source.startsWith('https://')));const ordered=Courses.flatMap(c=>c.ids);for(const [id,ps] of Object.entries(P))for(const p of ps)assert.ok(ordered.indexOf(p)<ordered.indexOf(+id),'Course sequence prerequisite: '+p+' before '+id);assert.equal(Courses.length,22);
 for(const c of Courses){assert.ok(c.ids.length&&c.outcomes.length&&c.project);assert.ok(c.prereqs.every(p=>Courses.some(x=>x.code===p&&Courses.indexOf(x)<Courses.indexOf(c))),c.code);}
 vm.runInContext(fs.readFileSync('diagram-devices.js','utf8')+'\n'+fs.readFileSync('certifications.js','utf8')+'\n globalThis.diagram={diagramEdges,diagramRoute,diagramLayout,deviceKind,deviceSvg,CERT_PATHS,LAB_GUIDES};',ctx);
 const D=ctx.diagram;
-for(const l of L.filter(l=>!l.conceptOnly)){
+for(const l of L.filter(l=>!l.conceptOnly&&!l.staticDiagram)){
  const nodes=l.nodes||T.find(t=>t.id===l.track).nodes;
  for(const [a,b] of D.diagramEdges(l,nodes.length)){assert.ok(a>=0&&a<nodes.length&&b>=0&&b<nodes.length);}
  for(const s of l.steps){const route=D.diagramRoute(l,s.from,s.to,nodes.length);assert.ok(route.length>=2,l.title);assert.equal(route[0],s.from);assert.equal(route.at(-1),s.to);}
@@ -41,4 +41,10 @@ assert.equal(JSON.stringify(D.diagramRoute(L[9],0,1,4)),'[0,3,1]');
 for(const c of D.CERT_PATHS)assert.ok(c[2].split(' ').every(code=>Courses.some(x=>x.code===code)));
 for(const g of D.LAB_GUIDES)assert.ok(g[1].startsWith('https://')&&g[2].length>=3);
 console.log('PASS: 1,000 applied exercises, 22 mapped courses, '+D.CERT_PATHS.length+' certification paths, '+D.LAB_GUIDES.length+' lab guides and all animated diagram routes.');
-console.log('Cross-course prerequisite review:',Object.entries(P).flatMap(([id,ps])=>ps.filter(p=>Courses.find(c=>c.code===ById.get(p)).term>Courses.find(c=>c.code===ById.get(+id)).term).map(p=>[id,p])).slice(0,35));
+assert.ok(L.filter(l=>l.staticDiagram).every(l=>M[l.id]));console.log('PASS: Every lesson has reference reading; all prerequisites precede dependent lessons in the actual college course order.');
+
+vm.runInContext(fs.readFileSync('hands-on.js','utf8')+'\n globalThis.realLabs={HANDS_ON,MEDIA_GUIDES};',ctx);
+for(const c of Courses)assert.ok(ctx.realLabs.HANDS_ON.some(l=>l[0]===c.code),c.code);
+for(const l of ctx.realLabs.HANDS_ON){assert.ok(l[3].startsWith('https://')&&l[4].length>=2&&l[5].length>=3&&l[6]);}
+for(const g of ctx.realLabs.MEDIA_GUIDES){assert.ok(g[0].split(' ').every(code=>Courses.some(c=>c.code===code)));assert.ok(g[3].startsWith('https://'));}
+console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realLabs.MEDIA_GUIDES.length,'curated video/walkthrough resources.');

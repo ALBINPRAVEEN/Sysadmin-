@@ -65,3 +65,40 @@ LESSONS[9].topology=[[0,3],[3,1],[1,2]];
 LESSONS[9].diagramNote='The client and switch share a VLAN. The relay forwards DHCP to a server on another network; intermediate routing devices are omitted.';
 LESSONS[43].topology=[[0,1],[1,2],[2,3]];
 LESSONS[43].diagramNote='Simplified route: the gateway-to-server connection represents a routed WAN path; intermediate routers are omitted.';
+// Explicit models for lessons that previously reused the generic Internet path.
+LESSONS[5].nodes=[['Laptop','VLAN 10'],['Access switch','access VLAN 10'],['Distribution switch','802.1Q trunk'],['Layer 3 router','gateway interfaces'],['Access switch','VLAN 20'],['Destination laptop','VLAN 20']];
+LESSONS[5].topology=[[0,1],[1,2],[2,3],[3,4],[4,5]];
+LESSONS[5].steps[4]={from:1,to:1,label:'Verify VLAN isolation',detail:'An ordinary Layer 2 broadcast from VLAN 10 stays in that VLAN; traffic between VLANs requires routing.'};
+LESSONS[5].diagramNote='Example routed campus topology. Trunks carry allowed VLANs; router links may be routed or VLAN-tagged depending on design.';
+LESSONS[7].staticDiagram=true;
+LESSONS[11].nodes=[['Laptop','wireless client'],['Access point A','SSID / radio'],['LAN switch','wired uplinks'],['Access point B','same network'],['Local server','wired LAN']];
+LESSONS[11].topology=[[0,1],[1,2],[2,3],[0,3],[2,4]];
+LESSONS[11].wirelessTopology=[[0,1],[0,3]];
+LESSONS[11].steps[4].from=0;LESSONS[11].steps[4].to=3;
+LESSONS[11].steps[5].from=0;LESSONS[11].steps[5].to=0;
+LESSONS[11].diagramNote='Dotted laptop-to-AP links represent wireless association candidates, not two simultaneous active connections. Solid links are wired uplinks.';
+LESSONS[12].nodes=[['Laptop','private address'],['LAN switch','Layer 2'],['NAT router','translation gateway'],['ISP router','routed network'],['Internet','intermediate hops'],['Web server','public endpoint']];
+LESSONS[12].topology=[[0,1],[1,2],[2,3],[3,4],[4,5]];
+LESSONS[12].diagramNote='Simplified IPv4 NAT example. NAT and firewall policy are separate functions; the VPN alternative represents another configuration.';
+LESSONS[15].nodes=LESSONS[12].nodes.map(n=>[...n]);LESSONS[15].topology=LESSONS[12].topology.map(n=>[...n]);LESSONS[15].diagramNote='Example IPv4 PAT path; translation occurs at the NAT router. Internet routers are abstracted.';
+LESSONS[16].nodes=[['Laptop','destination 10.20.5.9'],['OSPF router A','area 0'],['OSPF router B','area 0'],['Edge router','enterprise AS'],['Internet router','remote AS'],['Remote router','destination route']];
+LESSONS[16].topology=[[0,1],[1,2],[2,3],[3,4],[4,5]];
+LESSONS[16].steps[4].from=3;LESSONS[16].steps[4].to=4;
+LESSONS[16].diagramNote='Simplified routed example. OSPF exchanges information within an area; BGP exchanges reachability between autonomous systems. The return path can differ.';
+LESSONS[17].nodes=[['Laptop','VLAN 20'],['Switch A','access + trunk'],['Switch B','trunk + access'],['Router','inter-VLAN gateway'],['Destination laptop','VLAN 30']];
+LESSONS[17].topology=[[0,1],[1,2],[2,3],[3,4]];
+LESSONS[17].steps[4].from=2;LESSONS[17].steps[4].to=4;
+LESSONS[17].steps[5].from=1;LESSONS[17].steps[5].to=2;
+LESSONS[17].diagramNote='The switch-to-switch line represents a logical trunk. Redundant physical links and aggregation members are abstracted; STP and LACP operate differently.';
+LESSONS[18].nodes=[['Client laptop','site A'],['LAN switch A','local Ethernet'],['VPN gateway A','encrypts'],['Internet','outer packet'],['VPN gateway B','authenticates / decrypts'],['File server','site B']];
+LESSONS[18].topology=[[0,1],[1,2],[2,3],[3,4],[4,5]];
+LESSONS[18].steps=[
+ S(0,2,'Inner packet created','The client addresses the private file server; local Ethernet carries the packet toward its VPN gateway.'),
+ S(2,3,'Encapsulate and encrypt','Gateway A encapsulates the inner IP packet. Outer IP addresses identify the VPN endpoints.'),
+ S(3,4,'Encrypted tunnel','Intermediate routers forward the outer packet. Traffic metadata remains observable.'),
+ S(4,5,'Authenticate, decrypt and deliver','Gateway B verifies the tunnel packet and forwards the inner packet toward the destination LAN.'),
+ S(5,0,'Return through the tunnel','The file server replies; both gateways handle the reverse direction using the configured tunnel and routes.'),
+ S(0,0,'Split versus full tunnel','Split tunneling protects selected destinations; full-tunnel policy normally sends broader traffic through the VPN. Actual routing is configuration dependent.')
+];
+LESSONS[18].diagramNote='Two separate private LANs connected through encrypted tunnel endpoints. The destination-site LAN switch and intermediate Internet routers are omitted.';
+LESSONS[19].staticDiagram=true;
