@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sysadmin Academy — Learn IT by watching it work</title><meta name="description" content="Free interactive sysadmin learning: networking, security, Linux, Windows and real IT workflows, from scratch to advanced, with animations, labs and quizzes."><meta name="theme-color" content="#12131a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=2"></head>
 <body>
 <header class="topbar">
  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open lesson menu">☰</button>
@@ -55,6 +55,19 @@
    <ol class="step-list" id="stepList"></ol>
   </section>
 
+  <section class="card packet-card" id="packetCard" aria-label="Packet inspector">
+   <div class="packet-head"><div><h2>🔍 Packet inspector</h2><p>Accurate headers, byte sizes and fields for this lesson. The highlighted layer follows the animation step.</p></div><span class="proto-chip" id="packetProto"></span></div>
+   <div class="packet-stack" id="packetStack"></div>
+   <p class="packet-note" id="packetNote"></p>
+   <div class="subnet-box">
+    <h3>🧮 Subnet calculator</h3>
+    <label>IP <input id="subnetIp" value="192.168.1.42" inputmode="decimal" aria-label="IPv4 address"></label>
+    <label>Prefix / <input id="subnetPrefix" value="26" type="number" min="0" max="32" aria-label="Prefix length"></label>
+    <button class="chip-btn accent" id="subnetBtn">Calculate</button>
+    <p id="subnetOut" aria-live="polite">192.168.1.42/26 → network 192.168.1.0, broadcast 192.168.1.63, 62 usable hosts.</p>
+   </div>
+  </section>
+
   <section class="grid-2">
    <article class="card"><h2>Key ideas</h2><ul class="concepts" id="concepts"></ul>
     <h3>On the job</h3><p id="onJob"></p>
@@ -85,5 +98,5 @@
 </nav>
 <dialog id="roadmapDialog"><div class="dialog-head"><h2>Scratch → Advanced roadmap</h2><button class="icon-btn" id="roadmapClose" aria-label="Close roadmap">✕</button></div><div id="roadmapBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body></html>

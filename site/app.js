@@ -82,6 +82,189 @@ L('networking','Advanced','Routing, NAT & VPN',12,'Routing picks paths, NAT shar
  {title:'bash',prompt:'Read the routing table.',goal:['ip route','traceroute','ping gateway'],hint:'Start with: ip route'},
  {q:'Why do two sites need different subnets for a VPN?',opts:['Speed','Routing ambiguity','Licensing','Wi-Fi channels'],a:1,why:'Identical networks make destinations ambiguous; traffic never leaves.'}),
 
+
+L('networking','Beginner','OSI model & encapsulation byte-by-byte',12,'Data gains a header at every layer on the way down and loses one at every layer on the way up. That wrapping is encapsulation.',
+ ['L7 data → L4 segment/datagram → L3 packet → L2 frame → L1 bits','Ethernet header 14 bytes, IPv4 header 20 bytes minimum, TCP header 20 bytes minimum, UDP header 8 bytes','MTU 1500 bytes on standard Ethernet limits the IP packet inside one frame'],
+ [S(0,1,'L7: HTTP request created','Browser builds an HTTP request. At this point it is just application data, no addresses yet.'),
+  S(0,1,'L4: TCP header added','Source port (ephemeral, e.g. 51514), destination port 443, sequence number, flags. Now it is a TCP segment.'),
+  S(0,2,'L3: IP header added','Source IP 192.168.1.42, destination IP of the server, TTL 64, protocol 6 (TCP). Now it is an IP packet.'),
+  S(1,2,'L2: Ethernet frame','Destination MAC is the gateway (not the server), source MAC is your NIC, EtherType 0x0800 = IPv4, plus 4-byte FCS trailer.'),
+  S(2,3,'L1: bits on the wire','The frame becomes electrical/optical/radio signals. Switches read L2, routers strip L2 and re-frame at every hop.'),
+  S(4,0,'Decapsulation at server','Server strips Ethernet, then IP, then TCP, and hands clean HTTP data to the web service on port 443.')],
+ 'Wireshark colouring by layer instantly tells you whether a fault is cabling, switching, routing or the app.',
+ 'Thinking the destination MAC is the remote server. On your LAN it is always the next hop: usually the gateway.',
+ {title:'bash',prompt:'See encapsulation in real commands.',goal:['ip addr','arp','ss'],hint:'Start with: ip addr'},
+ {q:'A standard Ethernet frame carrying IPv4: which header is outermost?',opts:['TCP','IP','Ethernet','HTTP'],a:2,why:'L2 Ethernet wraps L3 IP, which wraps L4 TCP, which wraps L7 data.'}),
+
+L('networking','Beginner','Ethernet, MAC addresses, ARP & switch learning',12,'Switches forward by MAC address. ARP maps an IP to a MAC inside one subnet — broadcast to ask, unicast to answer.',
+ ['MAC = 48 bits, written aa:bb:cc:dd:ee:ff; broadcast MAC is ff:ff:ff:ff:ff:ff','Switch learns source MAC → port in its CAM table; unknown destinations flood','ARP request is broadcast; ARP reply is unicast; entries cache for minutes'],
+ [S(0,1,'Need gateway MAC','PC knows gateway IP 192.168.1.1 but not its MAC, so it cannot build the Ethernet frame yet.'),
+  S(0,1,'ARP request broadcast','“Who has 192.168.1.1? Tell 192.168.1.42” sent to ff:ff:ff:ff:ff:ff. Switch floods it to all ports in the VLAN.'),
+  S(2,1,'ARP reply unicast','Gateway replies directly: “192.168.1.1 is at aa:bb:cc:dd:ee:ff”. Switch learns both MAC→port mappings.'),
+  S(0,1,'Frame sent to gateway MAC','Now the real packet leaves inside a frame addressed to the gateway MAC, IP destination still the remote server.'),
+  S(1,2,'Switch forwards by CAM table','Known destination MAC = forward to one port only. No flooding, no other device sees it.'),
+  S(2,0,'Cache expires later','ARP entries age out. Next packet after expiry triggers a fresh ARP exchange.')],
+ 'Duplicate IP and ARP-spoofing faults show up as MAC addresses flapping in switch tables and arp -a output.',
+ 'Broadcast storms from a switching loop — that is why STP exists.',
+ {title:'bash',prompt:'Inspect ARP and neighbours.',goal:['arp','ip addr','ping gateway'],hint:'Start with: arp'},
+ {q:'ARP request destination MAC is…',opts:['Gateway MAC','ff:ff:ff:ff:ff:ff broadcast','Server MAC','00:00:00:00:00:00'],a:1,why:'The sender does not know the MAC yet, so it broadcasts to everyone in the subnet.'}),
+
+L('networking','Intermediate','IPv4 subnetting & VLSM, calculated properly',14,'Subnetting is binary arithmetic: borrow host bits to make networks. Use the calculator below this lesson on real addresses.',
+ ['/24 = 255.255.255.0, 254 usable; /26 = 62 usable; /30 = 2 usable for point-to-point links','Network address = IP AND mask; broadcast = network with host bits all 1','VLSM: carve biggest subnet first so blocks never overlap'],
+ [S(0,1,'Start 192.168.1.0/24','256 addresses, 254 usable. One broadcast domain for everything is wasteful and noisy.'),
+  S(0,1,'Borrow 2 bits → /26','Four subnets of 64: .0, .64, .128, .192. Each has 62 usable hosts, network and broadcast reserved.'),
+  S(1,2,'Assign by size (VLSM)','60 users → /26. 25 users → /27 (30 usable). 10 users → /28 (14 usable). Router link → /30 (2 usable).'),
+  S(2,3,'Gateway = first usable','Convention: .1 in each subnet is the gateway interface on the router/firewall.'),
+  S(3,4,'Routes summarise','Four /26s inside 192.168.1.0/24 still advertise upstream as one /24 route.'),
+  S(4,0,'Verify with calculator','Network, broadcast, first/last usable and host count must match your plan before you configure anything.')],
+ 'Designing office VLAN subnets and spotting an overlapping range before a VPN build.',
+ 'Using /24 everywhere, then running out of private ranges across sites.',
+ {title:'powershell',prompt:'Check your own subnet maths.',goal:['ipconfig','ipconfig /all','ping gateway'],hint:'Start with: ipconfig'},
+ {q:'How many usable hosts in a /26?',opts:['64','62','30','254'],a:1,why:'2^6=64 addresses minus network and broadcast = 62 usable.'}),
+
+L('networking','Intermediate','IPv6, SLAAC & Neighbour Discovery',12,'IPv6 is 128 bits, no NAT needed, no broadcast. Devices auto-configure with SLAAC and find neighbours with ICMPv6 NDP.',
+ ['Link-local fe80::/10 on every interface; global addresses from prefix + interface ID','NDP replaces ARP: Neighbour Solicitation multicast, Neighbour Advertisement unicast','Router Advertisements tell hosts the prefix, gateway and DNS (RDNSS)'],
+ [S(0,1,'Link-local first','Interface creates fe80:: address and runs Duplicate Address Detection with a multicast solicitation.'),
+  S(1,2,'Router Advertisement','Router multicasts prefix 2001:db8:1::/64, its own link-local as gateway, and DNS servers.'),
+  S(2,0,'SLAAC builds global address','Host combines /64 prefix + interface identifier, checks uniqueness, address is live — no DHCP server needed.'),
+  S(0,2,'NDP finds gateway MAC','Neighbour Solicitation to solicited-node multicast ff02::1:ffxx:xxxx replaces the old ARP broadcast.'),
+  S(0,4,'Packet to server','40-byte fixed IPv6 header, hop limit instead of TTL, no header checksum, extension headers only when needed.'),
+  S(4,0,'Reply returns','Globally routable end to end; firewall policy, not NAT, provides the protection.')],
+ 'Dual-stack offices and ISPs handing out /56 prefixes to homes.',
+ 'Blocking all ICMPv6 — it breaks NDP, SLAAC and Path MTU Discovery.',
+ {title:'bash',prompt:'Inspect IPv6 state.',goal:['ip addr','ip route','ping gateway'],hint:'Start with: ip addr'},
+ {q:'What replaces ARP in IPv6?',opts:['DHCP','NDP (ICMPv6)','Broadcast','NAT'],a:1,why:'Neighbour Discovery Protocol uses ICMPv6 multicast instead of broadcast ARP.'}),
+
+L('networking','Intermediate','DHCP DORA deep dive: ports, broadcast, relay',11,'DORA over UDP 67/68. The client has no IP, so everything starts as broadcast — and relays carry it across subnets.',
+ ['Client UDP 68 → server UDP 67; Discover and Request are broadcast 255.255.255.255','Offer includes IP, mask, gateway, DNS, lease time; server may unicast or broadcast it','DHCP relay (ip helper-address) forwards broadcasts to a central server as unicast'],
+ [S(0,1,'Discover broadcast','Source 0.0.0.0:68 → 255.255.255.255:67, transaction ID (xid) chosen by client, chaddr = client MAC.'),
+  S(1,2,'Relay if needed','Router on another subnet relays to the DHCP server, stamping giaddr with the client subnet so the right scope is chosen.'),
+  S(2,0,'Offer','Server offers 192.168.1.42/24, gateway .1, DNS, lease 8 days. Client may receive several offers.'),
+  S(0,1,'Request broadcast','Client broadcasts acceptance of one offer, implicitly declining the rest so other servers release their offers.'),
+  S(2,0,'ACK + lease recorded','Server confirms. Client ARPs for the address to check nobody else uses it, then configures the interface.'),
+  S(0,2,'Renew at 50% lease','Renewal is unicast to the leasing server; at 87.5% it rebinding-broadcasts to any server.')],
+ 'One central DHCP server serving every VLAN through relays, with failover scopes.',
+ 'Rogue DHCP server on a desk port handing out wrong gateways — enable DHCP snooping.',
+ {title:'powershell',prompt:'Watch a lease happen.',goal:['ipconfig /all','ipconfig','ping gateway'],hint:'Start with: ipconfig /all'},
+ {q:'DHCP Discover source IP is…',opts:['192.168.1.42','0.0.0.0','255.255.255.255','Gateway IP'],a:1,why:'The client has no address yet, so source is 0.0.0.0 and destination is broadcast.'}),
+
+L('networking','Intermediate','DNS resolution deep dive: recursion, TTL, records',12,'Your resolver does the walking: root → TLD → authoritative. UDP 53 for queries, TCP 53 for large answers and zone transfers.',
+ ['A/AAAA address, CNAME alias, MX mail, TXT verification/SPF, PTR reverse','TTL controls caching; negative answers cache too (NXDOMAIN)','DNSSEC signs records so resolvers can validate authenticity'],
+ [S(0,1,'Stub resolver asks','OS sends recursive query to configured resolver, UDP source ephemeral → port 53, RD bit set.'),
+  S(1,2,'Cache miss: ask root','Resolver queries a root server: “who handles .com?” Root replies with TLD server names, not the final IP.'),
+  S(2,3,'Ask TLD, then authoritative','TLD points to the domain authoritative servers; they return the A record plus TTL, e.g. 300 seconds.'),
+  S(3,0,'Answer cached + returned','Resolver caches for the TTL and replies to you. Next query within 300s is answered instantly from cache.'),
+  S(0,4,'Connect to IP:443','Browser opens TCP/TLS to the resolved IP. SNI in TLS still carries the hostname for virtual hosting.'),
+  S(4,0,'TTL expiry refreshes','After TTL, the next lookup re-walks the chain — why DNS changes take time to propagate.')],
+ 'Split-horizon DNS: internal names resolve inside, public names outside, never leaking AD records.',
+ 'Lowering TTL after the change instead of before it.',
+ {title:'bash',prompt:'Trace resolution yourself.',goal:['nslookup example.com','ping example.com','ping 1.1.1.1'],hint:'Start with: nslookup example.com'},
+ {q:'Who does the root→TLD→authoritative walking?',opts:['Browser','Recursive resolver','Web server','Switch'],a:1,why:'Your stub asks once; the recursive resolver iterates on your behalf.'}),
+
+L('networking','Advanced','TCP flags, sequence numbers & retransmission',14,'TCP reliability is arithmetic: every byte has a sequence number, ACKs name the next byte expected, timers trigger resends.',
+ ['Flags: SYN, ACK, FIN, RST, PSH, URG; header minimum 20 bytes','Window = how many unacked bytes the receiver can buffer (flow control)','MSS negotiates segment size, typically 1460 bytes on 1500 MTU Ethernet'],
+ [S(0,4,'SYN seq=1000','Client SYN, ISN 1000, MSS 1460, window 64240. SYN consumes one sequence number.'),
+  S(4,0,'SYN-ACK seq=5000 ack=1001','Server agrees, ACK = client ISN+1, sends its own ISN 5000 and MSS.'),
+  S(0,4,'ACK ack=5001 + data','Handshake complete. Client sends 1460 bytes: seq 1001–2460.'),
+  S(4,0,'ACK ack=2461','Server ACKs next expected byte. Cumulative ACK also covers everything before it.'),
+  S(0,4,'Loss → duplicate ACKs','A lost segment causes duplicate ACKs; 3 dup-ACKs trigger fast retransmit without waiting for timeout.'),
+  S(0,4,'FIN / ACK close','FIN consumes a sequence number; both sides FIN+ACK for a clean close. RST aborts instantly.')],
+ 'Reading a Wireshark TCP stream: retransmissions, zero window and RSTs each point at a different culprit.',
+ 'Blaming “the network” for zero-window stalls caused by a slow application not reading its socket.',
+ {title:'powershell',prompt:'Inspect live TCP state.',goal:['netstat','test-netconnection','ping gateway'],hint:'Start with: netstat'},
+ {q:'ACK number 2461 means…',opts:['2461 bytes lost','Next expected byte is 2461, all before received','Window is 2461','Connection closed'],a:1,why:'Cumulative ACK names the next byte expected.'}),
+
+L('networking','Advanced','One HTTPS click, packet by packet',13,'DNS, TCP, TLS, HTTP — four protocols stack before the first byte of page. Each stage can fail independently.',
+ ['TLS 1.3 handshake = 1 round trip; certificate + key share in ServerHello flight','SNI sends hostname in ClientHello; ALPN negotiates h2 vs http/1.1','HTTP/2 multiplexes streams over one TCP connection'],
+ [S(0,1,'DNS first','Name → IP via resolver, cached by TTL. No IP, no connection.'),
+  S(0,4,'TCP SYN → SYN-ACK → ACK','Three-way handshake to port 443, MSS and window negotiated.'),
+  S(0,4,'TLS ClientHello','Versions, ciphers, key share, SNI hostname, ALPN h2. Sent inside TCP segments.'),
+  S(4,0,'ServerHello + certificate','Server picks TLS 1.3, sends certificate chain and Finished. Client validates chain, name, expiry.'),
+  S(0,4,'Encrypted HTTP request','GET / with headers, encrypted with session keys. Middleboxes see IPs, port, SNI — not content.'),
+  S(4,0,'Response streams back','HTML, then CSS/JS/images over multiplexed HTTP/2 streams on the same connection.')],
+ 'Troubleshooting “site slow”: time DNS, TCP, TLS and TTFB separately with curl -w.',
+ 'Treating every web failure as one thing instead of four stacked stages.',
+ {title:'bash',prompt:'Time each stage.',goal:['curl','openssl','nslookup example.com'],hint:'Start with: curl'},
+ {q:'Correct order for an HTTPS page load?',opts:['TLS → DNS → TCP','DNS → TCP → TLS → HTTP','HTTP → TCP → DNS','TCP → DNS → HTTP'],a:1,why:'Resolve, connect, encrypt, then request.'}),
+
+L('networking','Advanced','NAT/PAT & port forwarding, table by table',12,'PAT multiplexes thousands of internal sessions onto one public IP using unique source ports. The table is the truth.',
+ ['Inside local 192.168.1.42:51514 ↔ inside global 203.0.113.7:62001','Replies match the translated port; unsolicited inbound has no entry and is dropped','Port forwarding is a static inbound mapping — expose only with firewall rules and patching'],
+ [S(0,2,'Outbound packet','192.168.1.42:51514 → server:443 arrives at router inside interface.'),
+  S(2,3,'PAT rewrite + table entry','Source becomes 203.0.113.7:62001. Table stores both tuples plus protocol and timeout.'),
+  S(3,4,'Server replies','Reply addressed 203.0.113.7:62001 — server never learns the private address.'),
+  S(4,2,'Reverse translation','Router matches port 62001 in table, rewrites destination back to 192.168.1.42:51514.'),
+  S(2,0,'Delivered on LAN','Frame to PC MAC, TCP segment to browser socket. Session continues until idle timeout clears the entry.'),
+  S(3,2,'Unsolicited inbound dropped','Internet scan to a random port finds no table entry and no forwarding rule: dropped silently.')],
+ 'Double NAT diagnosis and why games/VoIP complain about NAT type.',
+ 'Port-forwarding RDP or SMB to the internet instead of VPN.',
+ {title:'bash',prompt:'Read routes and sessions.',goal:['ip route','ss','traceroute'],hint:'Start with: ip route'},
+ {q:'PAT distinguishes many internal sessions by…',opts:['MAC address','Unique translated source ports','VLAN tags','TTL'],a:1,why:'Each session gets a unique public source port in the NAT table.'}),
+
+L('networking','Advanced','Routing tables, OSPF & BGP essentials',14,'Longest-prefix match decides every packet. OSPF builds a map inside your network; BGP trades routes between networks.',
+ ['Connected, static, OSPF (AD 110), BGP (eBGP AD 20) — lowest administrative distance wins ties','OSPF: hellos, LSAs, Dijkstra SPF, areas with backbone Area 0','BGP: AS numbers, path attributes, policy over pure shortest path'],
+ [S(0,2,'Packet needs a route','Destination 10.20.5.9. Router checks table: /32 host, /24 subnet, /16 summary, default 0.0.0.0/0.'),
+  S(2,3,'Longest prefix wins','10.20.5.0/24 beats 10.20.0.0/16 beats default. Most specific route always forwards the packet.'),
+  S(1,2,'OSPF neighbours sync','Hellos form adjacency, LSAs flood link states, every router runs SPF on the same map.'),
+  S(2,3,'Next hop + TTL-1','Frame re-built to next-hop MAC, IP TTL decremented. TTL 0 = ICMP Time Exceeded, loop protection.'),
+  S(3,4,'BGP between ASes','At the edge, eBGP peers exchange prefixes with AS-path; policy picks exit points, not just distance.'),
+  S(4,0,'Return path may differ','Asymmetric routing is normal on the internet; stateful firewalls must see both directions.')],
+ 'Branch routing design and reading show ip route under pressure.',
+ 'Redistributing everything everywhere and creating routing loops.',
+ {title:'bash',prompt:'Read a routing table.',goal:['ip route','traceroute','ping 8.8.8.8'],hint:'Start with: ip route'},
+ {q:'Routes /16, /24 and default all match. Winner?',opts:['Default','/16','/24 longest prefix','Lowest IP'],a:2,why:'Longest-prefix match is the first routing rule.'}),
+
+L('networking','Advanced','VLAN tagging 802.1Q, STP & EtherChannel',13,'Tags keep VLANs apart on trunks, STP blocks loops, EtherChannel bundles links for bandwidth and resilience.',
+ ['802.1Q tag = 4 bytes inserted after source MAC: TPID 0x8100, priority, VLAN ID 1–4094','STP elects a root bridge; redundant ports block until a failure','LACP EtherChannel hashes flows across member links — one flow, one link'],
+ [S(0,1,'Access port ingress','Untagged frame from PC; switch assigns port VLAN 20 internally.'),
+  S(1,2,'Trunk egress tagged','4-byte 802.1Q tag inserted, VLAN 20, FCS recalculated. Native VLAN frames may go untagged — match both ends.'),
+  S(2,1,'Loop detected by STP','Redundant link would loop broadcasts forever; STP blocks one port, keeps it as standby.'),
+  S(1,2,'EtherChannel bundle','Two 1G links act as one 2G logical link; LACP negotiates, hashing spreads different flows.'),
+  S(2,3,'Inter-VLAN via router','VLAN 20 → VLAN 30 traffic routes through gateway/firewall where ACLs apply.'),
+  S(3,0,'Failure converges','Link dies, STP unblocks standby or EtherChannel member drops — traffic continues, seconds not hours.')],
+ 'Campus switching that survives a pulled cable without a broadcast storm.',
+ 'Native VLAN mismatch and trunk allowed-lists forgotten on one side.',
+ {title:'bash',prompt:'Inspect interfaces and neighbours.',goal:['ip addr','arp','ip route'],hint:'Start with: ip addr'},
+ {q:'802.1Q tag size?',opts:['2 bytes','4 bytes','14 bytes','20 bytes'],a:1,why:'TPID + TCI (priority, DEI, 12-bit VLAN ID) = 4 bytes.'}),
+
+L('networking','Intermediate','Wi-Fi 802.11: channels, roaming & airtime',11,'Wi-Fi is shared, half-duplex airtime. Design is channel reuse, cell size and roaming — not maximum transmit power.',
+ ['2.4 GHz channels 1/6/11 do not overlap; 5/6 GHz offer many more, wider channels','Client decides roaming; 802.11k/v/r help it choose faster','WPA3-SAE resists offline password guessing better than WPA2-PSK'],
+ [S(0,1,'Probe & authenticate','Client scans channels, probes SSIDs, authenticates to the AP with strongest usable signal.'),
+  S(1,0,'Association + 4-way handshake','Keys derived from passphrase/802.1X; each client gets unique session keys.'),
+  S(0,1,'CSMA/CA airtime','Listen before talk, back off randomly on collision risk. One talker per channel at a time.'),
+  S(1,2,'AP bridges to LAN','Frames convert 802.11 → Ethernet onto the wired VLAN for that SSID.'),
+  S(0,1,'Roam to better AP','Signal fades, client roams; 802.11r fast transition avoids full re-authentication drops on calls.'),
+  S(2,0,'Interference reality','Neighbours, microwaves and Bluetooth share spectrum — survey before blaming the AP.')],
+ 'Office WLAN surveys, channel plans and sticky-client fixes.',
+ 'Cranking AP power to max so clients cling to a far AP at low rates.',
+ {title:'bash',prompt:'Check your wireless link.',goal:['ip addr','ping gateway','arp'],hint:'Start with: ping gateway'},
+ {q:'Non-overlapping 2.4 GHz channels?',opts:['1,2,3','1,6,11','2,7,12','All channels'],a:1,why:'20 MHz channels spaced 5 MHz apart: only 1, 6, 11 avoid overlap.'}),
+
+L('networking','Advanced','VPN encapsulation: IPsec & WireGuard',13,'A VPN wraps your packet inside another packet. Overhead shrinks usable MTU; keys and routes decide what enters the tunnel.',
+ ['IPsec IKEv2 negotiates, ESP encrypts; NAT-T wraps in UDP 4500','WireGuard: UDP, Curve25519 keys, AllowedIPs = crypto routing table','Tunnel overhead ~60–80 bytes: clamp MSS or lower MTU to avoid fragmentation black holes'],
+ [S(0,2,'Inner packet created','PC → file server 10.10.5.20, private addresses both ends, as if on one LAN.'),
+  S(2,3,'Encapsulated + encrypted','Gateway wraps inner packet in ESP/WireGuard, encrypts, adds outer IP header between public endpoints.'),
+  S(3,4,'Across the internet','ISP sees UDP packets between two public IPs. Inner addresses and content stay hidden.'),
+  S(4,2,'Decapsulated at far end','Far gateway authenticates, decrypts, checks AllowedIPs/policy, forwards inner packet onto its LAN.'),
+  S(2,0,'Reply re-enters tunnel','Return traffic matching tunnel routes is wrapped the same way back.'),
+  S(0,3,'Split vs full tunnel','Split: only office subnets in tunnel. Full: everything, including internet, exits via HQ.')],
+ 'Site-to-site and remote-access design for hybrid offices.',
+ 'Overlapping subnets and MTU black holes: tunnel up, big packets vanish.',
+ {title:'bash',prompt:'Check tunnel routing.',goal:['ip route','ping gateway','traceroute'],hint:'Start with: ip route'},
+ {q:'WireGuard AllowedIPs controls…',opts:['Wi-Fi channels','Which inner IPs route into the tunnel','DNS only','MTU'],a:1,why:'AllowedIPs is both ACL and routing table for the peer.'}),
+
+L('networking','Advanced','Wireshark troubleshooting workflow',12,'Capture at the right point, filter by conversation, follow the stream, read flags and timing. Evidence beats opinions.',
+ ['Display filters: ip.addr, tcp.port, dns, tcp.flags.reset==1, tcp.analysis.retransmission','Follow TCP Stream reassembles application data in order','Capture on client, server and middle to localise where packets die'],
+ [S(0,1,'Reproduce + capture','Start capture, reproduce once, note exact time and IPs. Stop capture — small files, clear signal.'),
+  S(1,2,'Filter the conversation','ip.addr==server && tcp.port==443 isolates one flow from thousands of packets.'),
+  S(2,3,'Read the handshake','SYN with no SYN-ACK = filtered/down. RST = refused. Handshake OK but TLS alert = certificate/config.'),
+  S(3,4,'Check retransmissions','Repeated segments + dup ACKs = loss/congestion. Zero window = receiver app not reading.'),
+  S(4,0,'Compare both ends','Packet leaves client, never arrives server → middlebox. Arrives, no reply → server/service.'),
+  S(0,2,'Fix, re-capture, prove','Same filter after fix: clean handshake, no retransmissions, normal RTT. Attach evidence to the ticket.')],
+ 'The skill that ends “network vs server” arguments with data.',
+ 'Capturing everything for an hour with no filter, time or reproduction plan.',
+ {title:'bash',prompt:'Pre-capture checks.',goal:['ss','ping gateway','traceroute'],hint:'Start with: ss'},
+ {q:'SYN sent, nothing returns. Likely?',opts:['DNS cache','Firewall drop or host down','TLS expiry','Full disk'],a:1,why:'No SYN-ACK and no RST usually means filtering or unreachable host.'}),
+
 L('security','Beginner','Passwords, MFA & identity',8,'Identity is the new perimeter. Strong unique passwords plus MFA stop most account takeovers cold.',
  ['Password managers beat memory and reuse','MFA: something you know + have + are','Phishing steals sessions too — hardware keys resist it best'],
  [S(0,1,'Sign-in attempt','User enters credentials. The firewall/IdP checks risk signals like location and device.'),
@@ -337,7 +520,7 @@ L('workflow','Advanced','Career roadmap: certs & homelab',8,'Certs open doors, h
 LESSONS.forEach((l,i)=>l.id=i);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('sysadmin-academy-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sysadmin-academy-'+k,JSON.stringify(v))}catch{}}};
-let state={track:'all',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),step:-1,playing:false,timer:null,labIndex:0};
+let state={track:'networking',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),step:-1,playing:false,timer:null,labIndex:0};
 if(!LESSONS[state.lesson])state.lesson=0;
 const trackOf=l=>TRACKS.find(t=>t.id===l.track);
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -370,14 +553,14 @@ function setStep(i){const l=LESSONS[state.lesson];state.step=Math.max(-1,Math.mi
  $$('#stepList li').forEach((li,j)=>li.classList.toggle('on',j===state.step));
  $$('#stepDots button').forEach((b,j)=>b.classList.toggle('on',j===state.step));
  $$('#stageSvg .node').forEach(n=>n.classList.remove('active'));$$('#stageSvg .edge').forEach(e=>e.classList.remove('active'));
- if(state.step<0){$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>Press play, or tap any step below.</p>';$('#packet').style.opacity=0;return}
+ if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>Press play, or tap any step below.</p>';$('#packet').style.opacity=0;return}
  const s=l.steps[state.step];
  $('#stepCount').textContent=`Step ${state.step+1} / ${l.steps.length}`;
  $('#stepDetail').innerHTML=`<h3>${s.label}</h3><p>${s.detail}</p>`;
  $$('#stageSvg .node').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
  const lo=Math.min(s.from,s.to),hi=Math.max(s.from,s.to);
  $$('#stageSvg .edge').forEach(e=>{const i=+e.dataset.edge;if(i>=lo&&i<hi)e.classList.add('active')});
- movePacket(s.from,s.to);
+ $('#packet').textContent=s.label.split(':')[0].split(' ')[0];movePacket(s.from,s.to);renderPacketInspector(l,state.step);
 }
 function stopPlay(){state.playing=false;clearTimeout(state.timer);$('#playBtn').textContent='▶ Play'}
 function play(){const l=LESSONS[state.lesson];if(state.playing){stopPlay();return}
@@ -429,6 +612,9 @@ const TERM_OUTPUT={
  'get-process':'CPU  ProcessName\n 42  Code\n 18  chrome\n  6  System',
  'get-windowsfeature':'[X] AD-Domain-Services\n[X] DNS\n[X] DHCP\n[ ] Fax',
  'hostname':'albin-lab-01',
+ 'arp -a':'192.168.1.1  aa-bb-cc-dd-ee-ff  dynamic',
+ 'ipconfig /release':'IP address released. Adapter now 0.0.0.0',
+ 'ipconfig /renew':'DHCP DORA complete. IPv4 192.168.1.42 leased ✓',
  'git status':'On branch main\nnothing to commit, working tree clean ✓'
 };
 function termPrint(text){const out=$('#termOut');out.textContent+=text+'\n';out.scrollTop=out.scrollHeight}
@@ -457,7 +643,7 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#quizQ').textContent=l.quiz.q;$('#quizFeedback').textContent=state.quizDone.has(id)?'Already answered correctly ✓':'';
  $('#quizOpts').innerHTML=l.quiz.opts.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
  $$('#quizOpts button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i,b));
- renderStage(l);setStep(-1);resetLab();renderList();renderProgress();
+ renderStage(l);renderPacketInspector(l,-1);setStep(-1);resetLab();renderList();renderProgress();
  $('#prevLessonBtn').disabled=id===0;$('#nextLessonBtn').textContent=id===LESSONS.length-1?'🎓 Finish course':'Next lesson →';
  document.title=l.title+' · Sysadmin Academy';
 }
@@ -469,6 +655,46 @@ function completeLesson(){const id=state.lesson;if(state.done.has(id)){state.don
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').hidden=true}
 function renderRoadmap(){$('#roadmapBody').innerHTML=TRACKS.map(t=>`<div class="road-track"><h3>${t.name}</h3><div class="road-items">${LESSONS.filter(l=>l.track===t.id).map(l=>`<button data-id="${l.id}" class="${state.done.has(l.id)?'done':''}">${state.done.has(l.id)?'✓ ':''}${l.level[0]} · ${l.title}</button>`).join('')}</div></div>`).join('');
  $$('#roadmapBody button').forEach(b=>b.onclick=()=>{$('#roadmapDialog').close();openLesson(+b.dataset.id);window.scrollTo({top:0,behavior:'smooth'})})}
+
+/* Packet inspector: accurate header sizes for networking lessons */
+const PACKET_STACKS=[
+ {match:/OSI|encapsulation|internet actually/i,proto:'Ethernet / IP / TCP / HTTP',rows:[['Ethernet II','14 B','Dst MAC = gateway · Src MAC = your NIC · EtherType 0x0800'],['IPv4','20 B min','Src 192.168.1.42 · Dst server · TTL 64 · Protocol 6'],['TCP','20 B min','Src 51514 · Dst 443 · Seq · ACK · Flags · Window'],['HTTP data','variable','Request line + headers (encrypted inside TLS for HTTPS)'],['FCS trailer','4 B','CRC checksum over the whole frame']],note:'Standard Ethernet MTU 1500 B = max IP packet. TCP MSS usually 1460 B (1500 − 20 IP − 20 TCP).'},
+ {match:/ARP|Ethernet|MAC/i,proto:'ARP over Ethernet',rows:[['Ethernet II','14 B','Dst ff:ff:ff:ff:ff:ff broadcast · EtherType 0x0806'],['ARP request','28 B','Opcode 1 · Sender IP/MAC · Target IP · Target MAC 00:00…'],['ARP reply','28 B','Opcode 2 · unicast back with the real MAC']],note:'ARP only works inside one subnet/VLAN. Routers never forward ARP broadcasts.'},
+ {match:/subnet|VLSM|IP addresses/i,proto:'IPv4 addressing',rows:[['Network bits','/24 = 24 bits','255.255.255.0 — identifies the subnet'],['Host bits','8 bits','254 usable hosts (.1–.254), .0 network, .255 broadcast'],['/26','62 usable','255.255.255.192 — 4 subnets per /24'],['/30','2 usable','255.255.255.252 — point-to-point router links']],note:'Try the subnet calculator below with your own IP and prefix.'},
+ {match:/IPv6/i,proto:'IPv6 / ICMPv6 NDP',rows:[['IPv6 header','40 B fixed','Src/Dst 128-bit · Hop Limit · Next Header'],['ICMPv6 NDP','variable','NS type 135 · NA type 136 · RA type 134'],['Link-local','fe80::/10','Every interface, never routed'],['Multicast','ff02::/10','Replaces broadcast; solicited-node ff02::1:ff00:0/104']],note:'No NAT, no broadcast, no header checksum in IPv6. Do not block ICMPv6.'},
+ {match:/DHCP/i,proto:'DHCP / UDP 67-68',rows:[['Ethernet','14 B','Dst broadcast ff:ff:ff:ff:ff:ff'],['IPv4','20 B','Src 0.0.0.0 · Dst 255.255.255.255'],['UDP','8 B','Src port 68 · Dst port 67'],['BOOTP/DHCP','236 B + options','xid · chaddr (client MAC) · options: mask, gateway, DNS, lease']],note:'DORA: Discover → Offer → Request → ACK. Relay adds giaddr so the server picks the right scope.'},
+ {match:/DNS/i,proto:'DNS / UDP+TCP 53',rows:[['UDP header','8 B','Ephemeral src → dst 53 (TCP 53 for large/zone transfer)'],['DNS header','12 B','Transaction ID · flags (RD/RA) · question/answer counts'],['Question','variable','QNAME labels · QTYPE A/AAAA/MX · QCLASS IN'],['Answer','variable','Name · type · TTL · RDATA (the IP)']],note:'TTL is cache lifetime in seconds. Lower it before a planned change, not after.'},
+ {match:/TCP flags|TCP vs UDP/i,proto:'TCP segment',rows:[['Src/Dst ports','4 B','51514 → 443'],['Sequence number','4 B','Byte number of first data byte; SYN/FIN consume one'],['ACK number','4 B','Next byte expected from peer'],['Flags + window','4 B','SYN ACK FIN RST PSH · receive window'],['Options','variable','MSS 1460 · window scale · SACK · timestamps']],note:'Minimum TCP header 20 B. UDP header is only 8 B: ports, length, checksum.'},
+ {match:/HTTPS click|TLS/i,proto:'TLS 1.3 over TCP 443',rows:[['TCP','20 B','Handshake first: SYN, SYN-ACK, ACK'],['TLS record','5 B header','Content type · version · length'],['ClientHello','variable','Key share · SNI hostname · ALPN h2'],['Certificate','variable','Chain to trusted root CA · name · expiry'],['App data','encrypted','HTTP inside AEAD encryption (AES-GCM/ChaCha20)']],note:'TLS 1.3 = 1 round trip. Order: DNS → TCP → TLS → HTTP.'},
+ {match:/NAT|Routing, NAT/i,proto:'NAT/PAT translation',rows:[['Inside local','192.168.1.42:51514','Private socket on your PC'],['Inside global','203.0.113.7:62001','Public socket after PAT rewrite'],['Outside','server:443','Unchanged destination'],['Table entry','protocol + tuples','Timeout clears idle mappings']],note:'Unsolicited inbound traffic has no table entry and is dropped unless port-forwarded.'},
+ {match:/Routing tables|OSPF|BGP/i,proto:'IP forwarding',rows:[['Dst IP lookup','longest prefix','/24 beats /16 beats default 0.0.0.0/0'],['TTL / Hop Limit','−1 per hop','0 → ICMP Time Exceeded'],['New Ethernet header','14 B','Src = router egress MAC · Dst = next-hop MAC'],['IP header','mostly unchanged','Src/dst IP stay end-to-end (except NAT)']],note:'MAC addresses change every hop. IP addresses stay the same end to end.'},
+ {match:/VLAN|802.1Q/i,proto:'802.1Q tagged frame',rows:[['Dst/Src MAC','12 B','Standard Ethernet addresses'],['802.1Q tag','4 B','TPID 0x8100 · priority 3 bits · VLAN ID 12 bits'],['EtherType','2 B','0x0800 IPv4 / 0x86DD IPv6'],['Payload + FCS','variable + 4 B','FCS recalculated after tag insertion']],note:'Access ports untagged, trunks tagged. Native VLAN must match both ends.'},
+ {match:/Wi-Fi|802.11/i,proto:'802.11 Wi-Fi frame',rows:[['802.11 header','24–30 B','Receiver, transmitter, BSSID addresses'],['QoS/HT control','variable','WMM priority for voice/video'],['Encrypted payload','variable','WPA2 CCMP / WPA3 GCMP'],['FCS','4 B','Frame check sequence']],note:'Half-duplex shared airtime: one talker per channel. 2.4 GHz use 1/6/11.'},
+ {match:/VPN|IPsec|WireGuard/i,proto:'VPN encapsulation',rows:[['Outer IP','20–40 B','Public endpoint → public endpoint'],['UDP (WG/NAT-T)','8 B','WireGuard / IPsec NAT-T port 4500'],['Crypto header','variable','ESP SPI + sequence, or WireGuard type + key index'],['Inner packet','encrypted','Original private IP packet, hidden inside']],note:'Overhead ~60–80 B. Lower MTU / clamp MSS to avoid fragmentation black holes.'},
+ {match:/Wireshark/i,proto:'Capture analysis',rows:[['Frame','on-wire bytes','What the NIC actually saw, with timestamp'],['IP','src/dst/TTL','Who talked to whom, which path length'],['TCP','flags/seq/ACK','SYN, RST, retransmission, zero window'],['Application','DNS/TLS/HTTP','The actual request and response']],note:'Filters: tcp.flags.reset==1 · tcp.analysis.retransmission · dns · ip.addr==x'}
+];
+function packetStackFor(l){return PACKET_STACKS.find(p=>p.match.test(l.title))||null}
+function renderPacketInspector(l,step){
+ const card=$('#packetCard');if(!card)return;
+ const p=l.track==='networking'?packetStackFor(l):null;
+ card.hidden=!p;if(!p)return;
+ $('#packetProto').textContent=p.proto;
+ $('#packetStack').innerHTML=p.rows.map((r,i)=>`<div class="pkt-row ${step>=0&&i===step%p.rows.length?'on':''}"><b>${r[0]}</b><span>${r[1]}</span><small>${r[2]}</small></div>`).join('');
+ $('#packetNote').textContent=p.note;
+}
+/* Subnet calculator */
+function calcSubnet(){
+ const ip=$('#subnetIp').value.trim(),prefix=parseInt($('#subnetPrefix').value,10),out=$('#subnetOut');
+ const parts=ip.split('.').map(Number);
+ if(parts.length!==4||parts.some(n=>!Number.isInteger(n)||n<0||n>255)||!(prefix>=0&&prefix<=32)){out.textContent='Enter a valid IPv4 address and prefix 0–32. Example: 192.168.1.42 / 26';return}
+ const ipNum=parts.reduce((a,n)=>a*256+n,0)>>>0;
+ const mask=prefix===0?0:(0xffffffff<<(32-prefix))>>>0;
+ const net=(ipNum&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
+ const fmt=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+ const total=Math.pow(2,32-prefix),usable=prefix>=31?total:total-2;
+ out.innerHTML=`<b>Network:</b> ${fmt(net)}/${prefix} &nbsp; <b>Mask:</b> ${fmt(mask)}<br><b>Broadcast:</b> ${fmt(bcast)} &nbsp; <b>Usable:</b> ${prefix>=31?fmt(net)+' – '+fmt(bcast):fmt(net+1)+' – '+fmt(bcast-1)}<br><b>Addresses:</b> ${total.toLocaleString()} total · ${usable.toLocaleString()} usable`;
+}
+
 /* wiring — every control */
 $('#playBtn').onclick=play;
 $('#restartBtn').onclick=()=>{stopPlay();setStep(-1);play()};
@@ -482,13 +708,14 @@ $('#nextLessonBtn').onclick=()=>{if(state.lesson<LESSONS.length-1){openLesson(st
 $('#searchInput').addEventListener('input',renderList);
 $('#menuBtn').onclick=()=>{$('#sidebar').classList.add('open');$('#scrim').hidden=false};
 $('#scrim').onclick=closeSidebar;
-$('#brandHome').onclick=e=>{e.preventDefault();state.track='all';state.level='All';$('#searchInput').value='';renderTabs();openLesson(0);window.scrollTo({top:0,behavior:'smooth'})};
+$('#brandHome').onclick=e=>{e.preventDefault();state.track='networking';state.level='All';$('#searchInput').value='';renderTabs();openLesson(0);window.scrollTo({top:0,behavior:'smooth'})};
 $('#resetBtn').onclick=()=>{if(confirm('Reset all progress, XP, bookmarks and labs?')){state.done.clear();state.bookmarks.clear();state.quizDone.clear();state.labDone.clear();save();openLesson(state.lesson);toast('Progress reset')}};
 $('#themeBtn').onclick=()=>{const light=document.body.classList.toggle('light');store.set('theme',light?'light':'dark');$('#themeBtn').textContent=light?'🌙 Dark':'☀ Light'};
 $('#roadmapBtn').onclick=()=>{renderRoadmap();$('#roadmapDialog').showModal()};
 $('#roadmapClose').onclick=()=>$('#roadmapDialog').close();
 $('#hintBtn').onclick=()=>{const l=LESSONS[state.lesson];toast(state.labIndex<l.lab.goal.length?'Next command: '+l.lab.goal[state.labIndex]:'Lab already complete ✓');$('#termInput').focus()};
 $('#labResetBtn').onclick=()=>{state.labDone.delete(state.lesson);save();resetLab();renderProgress()};
+$('#subnetBtn').onclick=calcSubnet;$('#subnetIp').addEventListener('keydown',e=>{if(e.key==='Enter')calcSubnet()});$('#subnetPrefix').addEventListener('keydown',e=>{if(e.key==='Enter')calcSubnet()});
 $('#termForm').onsubmit=e=>{e.preventDefault();runCommand($('#termInput').value);$('#termInput').value=''};
 $$('.mobile-nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.nav;
  if(n==='lessons'){$('#sidebar').classList.add('open');$('#scrim').hidden=false}

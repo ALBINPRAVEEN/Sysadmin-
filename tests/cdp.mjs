@@ -2,7 +2,7 @@ import {spawn} from 'node:child_process';import fs from 'node:fs';
 const CHROME=process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell';
 const URL='http://127.0.0.1:8317/';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const chrome=spawn(CHROME,['--headless','--disable-gpu','--no-sandbox','--remote-debugging-port=9333','--user-data-dir=/tmp/sa-chrome','about:blank'],{stdio:'ignore'});
+const chrome=spawn(CHROME,['--headless','--disable-gpu','--no-sandbox','--remote-debugging-port=9333','--user-data-dir=/tmp/sa-chrome-'+Date.now(),'about:blank'],{stdio:'ignore'});
 let ws,msgId=0;const pending=new Map();const errors=[];
 async function connect(){for(let i=0;i<50;i++){try{const r=await fetch('http://127.0.0.1:9333/json/new?'+encodeURIComponent(URL),{method:'PUT'});const t=await r.json();ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise((res,rej)=>{ws.onopen=res;ws.onerror=rej});
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id)}
@@ -18,7 +18,10 @@ let pass=0,fail=0;const check=(name,cond)=>{console.log((cond?'PASS ':'FAIL ')+n
 await connect();await send('Page.enable');await send('Runtime.enable');await send('Log.enable');
 await send('Page.navigate',{url:URL});await sleep(1200);
 check('title lesson',await ev(`document.querySelector('#lessonTitle').textContent.includes('internet')`));
-check('27 lessons listed',await ev(`document.querySelectorAll('.lesson-item').length===27`));
+check('networking first 20 listed',await ev(`document.querySelectorAll('.lesson-item').length===20&&document.querySelector('#trackTabs button.on').dataset.track==='networking'`));
+check('packet inspector visible',await ev(`!document.querySelector('#packetCard').hidden&&document.querySelectorAll('.pkt-row').length>=3`));
+await ev(`document.querySelector('#subnetIp').value='10.0.5.130';document.querySelector('#subnetPrefix').value='26';document.querySelector('#subnetBtn').click()`);
+check('subnet calculator /26',await ev(`document.querySelector('#subnetOut').textContent.includes('10.0.5.128')&&document.querySelector('#subnetOut').textContent.includes('62 usable')`));
 check('5 tracks + all',await ev(`document.querySelectorAll('#trackTabs button').length===6`));
 await ev(`document.querySelector('#playBtn').click()`);await sleep(2300);
 check('animation advances steps',await ev(`document.querySelector('#stepCount').textContent!=='Step 0 / 5'`));
@@ -38,7 +41,7 @@ check('lab reset',await ev(`document.querySelector('#labStatus').textContent==='
 await ev(`document.querySelectorAll('#quizOpts button')[1].click()`);
 check('quiz correct feedback',await ev(`document.querySelector('#quizFeedback').textContent.includes('Correct')`));
 await ev(`document.querySelector('#completeBtn').click()`);
-check('progress updates',await ev(`document.querySelector('#progressText').textContent.startsWith('1 of 27')`));
+check('progress updates',await ev(`document.querySelector('#progressText').textContent.startsWith('1 of 41')`));
 await ev(`document.querySelector('#bookmarkBtn').click()`);
 check('bookmark toggles',await ev(`document.querySelector('#bookmarkBtn').textContent.includes('Bookmarked')`));
 // track filter + search + level
@@ -49,7 +52,7 @@ check('open linux lesson',await ev(`document.querySelector('#lessonTitle').textC
 await ev(`(()=>{const i=document.querySelector('#searchInput');i.value='zzzz';i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
 check('search empty state',await ev(`document.querySelector('#lessonList').textContent.includes('No lessons')`));
 await ev(`document.querySelector('#brandHome').click()`);
-check('brand resets home',await ev(`document.querySelectorAll('.lesson-item').length===27`));
+check('brand resets home',await ev(`document.querySelectorAll('.lesson-item').length===20`));
 await ev(`[...document.querySelectorAll('#levelFilter button')].find(b=>b.dataset.level==='Advanced').click()`);
 check('advanced filter',await ev(`document.querySelectorAll('.lesson-item').length>=5`));
 await ev(`[...document.querySelectorAll('#levelFilter button')].find(b=>b.dataset.level==='All').click()`);
@@ -59,16 +62,18 @@ check('light theme',await ev(`document.body.classList.contains('light')`));
 await shot('desktop-1440-light.png',1440,1000);
 await ev(`document.querySelector('#themeBtn').click()`);
 await ev(`document.querySelector('#roadmapBtn').click()`);await sleep(300);
-check('roadmap opens with tracks',await ev(`document.querySelector('#roadmapDialog').open&&document.querySelectorAll('#roadmapBody button').length===27`));
+check('roadmap opens with tracks',await ev(`document.querySelector('#roadmapDialog').open&&document.querySelectorAll('#roadmapBody button').length===41`));
 await ev(`document.querySelector('#roadmapClose').click()`);
 // next/prev lesson
 await ev(`document.querySelector('#nextLessonBtn').click()`);
 check('next lesson',await ev(`document.querySelector('#lessonTitle').textContent.includes('IP addresses')`));
 await ev(`document.querySelector('#prevLessonBtn').click()`);
 // every lesson opens without error + has steps/quiz/lab
-const allOk=await ev(`(()=>{let ok=0;for(let i=0;i<27;i++){const items=document.querySelectorAll('.lesson-item');items[i].click();if(document.querySelectorAll('#stepList li').length===5&&document.querySelectorAll('#quizOpts button').length===4)ok++}return ok})()`);
-check('all 27 lessons render steps+quiz ('+allOk+')',allOk===27);
-await ev(`document.querySelectorAll('.lesson-item')[0].click();document.querySelector('#playBtn').click()`);await sleep(1200);
+const allOk=await ev(`(()=>{let ok=0;for(let i=0;i<document.querySelectorAll('.lesson-item').length;i++){const items=document.querySelectorAll('.lesson-item');items[i].click();if(document.querySelectorAll('#stepList li').length>=5&&document.querySelectorAll('#quizOpts button').length===4)ok++}return ok})()`);
+check('all networking lessons render steps+quiz ('+allOk+')',allOk===20);
+await ev(`(()=>{const i=document.querySelector('#searchInput');i.value='TCP flags';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.lesson-item').click()})()`);
+check('TCP packet inspector byte-accurate',await ev(`document.querySelector('#packetStack').textContent.includes('Sequence number')&&document.querySelector('#packetNote').textContent.includes('20 B')`));
+await ev(`document.querySelector('#brandHome').click();document.querySelector('#playBtn').click()`);await sleep(1200);
 let ov=0;
 ov+=await shot('desktop-1920-dark.png',1920,1080);
 ov+=await shot('desktop-1440-dark.png',1440,1000);
