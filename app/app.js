@@ -232,7 +232,7 @@ function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){
  if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;const net=isPacketLesson(l);$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>'+(net?'Press play. It moves slowly and pauses at every hop so you can read what happens there.':'Press play. It moves slowly, one step at a time, so you can read each explanation.')+'</p>';state.packetNode=null;state.packetPos=packetXY(l.steps[0].from,0);drawPacket(state.packetPos);$('#packet').style.opacity=.9;$('#packet').textContent=isPacketLesson(l)?'📦 PACKET':'● READY';setTravelLabel('');return}
  const s=l.steps[state.step];
  $('#stepCount').textContent=`Step ${state.step+1} / ${l.steps.length}`;
- $('#stepDetail').innerHTML=`<h3>${state.step+1}. ${s.label}</h3><p>${s.detail}</p><p class="hop-line" id="hopLine" hidden></p>`;
+ const _nodes=lessonNodes(l);const _from=_nodes[s.from]?_nodes[s.from][0]:'',_to=_nodes[s.to]?_nodes[s.to][0]:'';$('#stepDetail').innerHTML=`<h3>${state.step+1}. ${s.label}</h3><p>${s.detail}</p><p class="muted">👀 What to notice: ${_from&&_to&&_from!==_to?`the marker travelled from <strong>${_from}</strong> to <strong>${_to}</strong> — what changed, and what stayed the same?`:`the action happens at <strong>${_from||'this step'}</strong> — what is being checked or decided here?`} Say it in your own words before pressing STEP again.</p><p class="hop-line" id="hopLine" hidden></p>`;
  $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
  $$('#stageSvg .seq-msg').forEach(e=>{if(+e.dataset.seq===state.step)e.classList.add('active')});
  const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');if(box.scrollHeight>box.clientHeight)box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:scrollBehavior()})}
@@ -385,7 +385,7 @@ function runCommand(raw){const l=LESSONS[state.lesson];const cmd=normCmd(raw);if
 function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#heroEyebrow').textContent=`${trackOf(l).name.replace(/^\S+\s/,'').toUpperCase()} · ${l.level.toUpperCase()} · ITEM ${LEARNING_ORDER.indexOf(id)+1}/${LESSONS.length}`;
  $('#lessonTitle').textContent=l.title;$('#lessonSummary').textContent=l.summary;
- $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent='📈 '+l.level;
+ $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent=({Beginner:'🌱 Beginner — no experience needed',Intermediate:'🌿 Intermediate — builds on earlier lessons',Advanced:'🌳 Advanced — professional depth'}[l.level]||'📈 '+l.level);$('#lessonLevel').title='Difficulty: '+l.level+'. Read the difficulty card in “Read this first” below.';
  $('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';$('#bookmarkBtn').setAttribute('aria-pressed',state.bookmarks.has(id));
  const gated=!state.done.has(id)&&!state.quizDone.has(id)&&!state.labDone.has(id);$('#completeBtn').textContent=state.done.has(id)?'✓ Completed':gated?'Mark complete (quiz or lab first)':'Mark complete';$('#completeBtn').setAttribute('aria-pressed',state.done.has(id));
  $('#concepts').innerHTML=l.concepts.map(c=>`<li>${xml(c)}</li>`).join('');

@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v42')&&html.includes('?v=42')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v43')&&html.includes('?v=43')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -234,7 +234,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=42')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v42'),'v42 cache');
+ assert.ok(html2.includes('?v=43')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v43'),'v43 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -268,4 +268,13 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const rpo=L.filter(l=>l.practiceKey==='rpo-gap'||l.practiceKey==='rto-restore');
  assert.equal(rpo.length,40);for(const l of rpo)assert.ok(l.quiz.opts[l.quiz.a].includes('min target'),'unambiguous RPO/RTO answer '+l.id);
  console.log('PASS: v42 routing messages, search-from-lesson, grammar, duplication, sequencing, RPO/RTO options.');
+}
+
+/* v43 beginner-friendly difficulty + elaborate read/animation guide */
+{
+ const deep=fs.readFileSync('app/deep.js','utf8'),app3=fs.readFileSync('app/app.js','utf8');
+ for(const needle of ['Difficulty:','Words to know first','How to understand the animation','What to notice','If you get stuck','Meet the parts in the diagram','No experience needed'])assert.ok(deep.includes(needle),'v43 deep: '+needle);
+ assert.ok(app3.includes('Beginner — no experience needed')&&app3.includes('What to notice'),'v43 difficulty label + step notice');
+ assert.ok(!deep.includes('l.interpretation')&&!deep.includes('quiz.a'),'v43 no answer leak');
+ console.log('PASS: v43 beginner difficulty card, words, analogy, animation guide, step notices.');
 }

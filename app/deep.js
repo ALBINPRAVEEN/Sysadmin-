@@ -1,32 +1,66 @@
 'use strict';
-/* Detailed reading for every lesson, built from that lesson's own
-   summary, diagram actors, steps, concepts, evidence and lab commands.
-   Original wording. Deliberately does NOT show quiz answers. */
+/* Detailed beginner-friendly reading for every lesson, built from that
+   lesson's own summary, diagram actors, steps, concepts, evidence and
+   lab commands. Original wording. Deliberately does NOT show quiz answers.
+   Order for a beginner: difficulty -> words -> plain explanation ->
+   analogy -> animation guide -> step walkthrough -> lab -> self-check. */
 function renderDeep(l){
   const host=document.querySelector('#learnFirst');if(!host||!l)return;
   let box=document.querySelector('#deepDive');
   if(!box){box=document.createElement('div');box.id='deepDive';box.className='deep-dive';
     const src=document.querySelector('#lessonSource');
     if(src)host.insertBefore(box,src);else host.appendChild(box);}
-  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const nodes=(l.nodes||[]).map(n=>n[0]+(n[1]?' ('+n[1]+')':''));
-  const steps=(l.steps||[]).map((s,i)=>'<li><strong>Step '+(i+1)+' — '+esc(s.label)+'.</strong> '+esc(s.detail)+'</li>').join('');
+  const esc=s=>String(s==null?'':s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const nodeList=l.nodes||[];
+  const nodes=nodeList.map(n=>n[0]+(n[1]?' ('+n[1]+')':''));
+  const kind=l.practiceOnly?'practice drill':l.conceptOnly?'evidence card':'animated lesson';
+  const DIFF={
+   Beginner:{icon:'🌱',means:'No experience needed. Every new word is explained, and the animation moves slowly.',who:'Start here even if you have never worked in IT.',tip:'If a word is new, check “Words to know” below, then replay the animation at Learning pace.'},
+   Intermediate:{icon:'🌿',means:'Builds on the beginner lessons before it. You will combine a few ideas you already met.',who:'Best after the earlier lessons in this course — check “Builds on” at the top.',tip:'If it feels fast, open the prerequisite lesson first, then come back. That is normal, not failure.'},
+   Advanced:{icon:'🌳',means:'Professional depth: trade-offs, failure modes and evidence you would use on a real system.',who:'For when the foundations feel easy and you want enterprise-level judgement.',tip:'Read slowly, pause the animation at every step, and write the evidence you would collect before changing anything.'}
+  };
+  const d=DIFF[l.level]||DIFF.Beginner;
+  const WORDS=[['packet','A small chunk of data with source and destination addresses, like one envelope in a long letter.'],['subnet','A smaller network inside a bigger one; devices inside it talk directly.'],['gateway','The router your device sends packets to when the destination is on another network.'],['DNS','Turns names like example.com into IP addresses.'],['DHCP','Automatically gives a device its IP address and settings.'],['MAC address','Hardware address of a network card, used inside one local network.'],['switch','Connects devices in one local network and forwards frames by MAC address.'],['router','Forwards packets between different networks using IP addresses.'],['firewall','Checks traffic against rules and allows or blocks it.'],['VLAN','A virtual separate network inside one physical switch.'],['NAT','Rewrites private addresses to a public one so many devices share one internet address.'],['TLS','Encryption protecting data in transit — the S in HTTPS.'],['MFA','Multi-factor authentication: password plus a second proof, like an app code.'],['Active Directory','Microsoft directory of users, computers and policies in a Windows domain.'],['Entra ID','Microsoft cloud identity service for users and sign-in protection.'],['Intune','Microsoft service to enrol, configure and update devices.'],['Group Policy','Windows settings pushed centrally to users and computers.'],['PowerShell','Windows automation shell that passes objects, not just text.'],['bash','The common Linux command shell.'],['kernel','Core of the operating system; controls hardware and processes.'],['service','A background program, managed by systemd on Linux or Services on Windows.'],['snapshot','Saved point-in-time copy of a virtual machine you can roll back to.'],['backup','A separate copy kept so you can restore after loss; always test restores.'],['ticket','A recorded request or incident with priority, updates and a resolution.'],['escalation','Handing a ticket to a senior team with clear notes and evidence.'],['patch','An update that fixes bugs or security holes.'],['endpoint','Any user device: laptop, phone or tablet.'],['Conditional Access','Entra ID rules that allow, block or require MFA based on risk and device.'],['container','A packaged app with its dependencies, isolated but sharing the host kernel.'],['evidence','What you actually observed — logs, output, test results — not a guess.'],['prerequisite','A lesson to finish first so this one makes sense.']];
+  const hay=(l.title+' '+l.summary+' '+(l.concepts||[]).join(' ')).toLowerCase();
+  const words=WORDS.filter(w=>hay.includes(w[0].toLowerCase())).slice(0,6);
+  const ANALOGY={networking:'Think of posting a parcel: your device writes the address, the switch is your local sorting office, the router sends it to the next town, the firewall is the security gate, and the server is the house that replies. Nothing skips a stop.',
+   security:'Think of a building: identity is your ID badge, MFA is the second check at the door, the firewall is the guard, and logs are the camera recording.',
+   linux:'Think of a workshop: the shell is your hands, the kernel is the workshop manager, services are machines running in the background, and files are labelled drawers.',
+   windows:'Think of an office: identity says who you are, policy is the rule book, servers provide shared services, and event logs are the sign-in book.',
+   workflow:'Think of a repair job: understand the problem, prove the cause, fix safely, test with the user, then write down what you did.',
+   foundations:'Think of learning a new kitchen: first learn what each tool does, then follow one simple recipe slowly before cooking for a crowd.',
+   infrastructure:'Think of a building you run: hosts are floors, virtual machines are rooms, storage is the filing archive, and backups are copies kept in another building.'};
+  const steps=(l.steps||[]).map((s,i)=>{
+    const from=nodeList[s.from]?nodeList[s.from][0]:'',to=nodeList[s.to]?nodeList[s.to][0]:'';
+    const notice=from&&to&&from!==to?('Watch the marker travel from <strong>'+esc(from)+'</strong> to <strong>'+esc(to)+'</strong>. Ask: what changed, and what stayed the same?')
+      :from?('The action happens at <strong>'+esc(from)+'</strong>. Ask: what is being checked or decided here?'):'';
+    return '<li><strong>Step '+(i+1)+' — '+esc(s.label)+'.</strong> '+esc(s.detail)+(notice?'<br><span class="muted">👀 What to notice: '+notice+'</span>':'')+'</li>'}).join('');
   const concepts=(l.concepts||[]).map(c=>'<li>'+esc(c)+'</li>').join('');
   const goals=(l.lab&&l.lab.goal)||[];
   const teach=(l.lab&&l.lab.teach)||[];
   const lab=goals.map((g,i)=>'<li><code>'+esc(g)+'</code>'+(teach[i]?' — '+esc(teach[i]):' — run it in the simulated terminal below and read every line of output before deciding.')+'</li>').join('');
-  const kind=l.practiceOnly?'practice drill':l.conceptOnly?'evidence card':'animated lesson';
+  const readMins=Math.max(2,Math.round(l.mins*0.4)),watchMins=Math.max(2,Math.round(l.mins*0.3)),labMins=Math.max(2,l.mins-readMins-watchMins);
   box.innerHTML=
    '<h3>📖 Read this first — '+esc(l.title)+' in plain words</h3>'+
-   '<p>'+esc(l.summary)+' This is '+(kind==='animated lesson'||kind==='evidence card'?'an ':'a ')+kind+' at '+esc(l.level)+' level, about '+l.mins+' minutes. '+
-   (nodes.length?'The diagram has '+nodes.length+' parts: <strong>'+esc(nodes.join(' → '))+'</strong>. Follow them in that order; nothing is skipped. ':'')+
-   'Read this section slowly, then watch the animation, then do the lab. That order — understand, watch, practise — is how it sticks.</p>'+
-   (l.evidence?'<h4>What you are given (the evidence)</h4><p>'+esc(l.evidence)+'</p>':'')+
+   '<div class="difficulty-card"><p><strong>'+d.icon+' Difficulty: '+esc(l.level)+'</strong> · about '+l.mins+' minutes total (read ~'+readMins+' · watch ~'+watchMins+' · lab + quiz ~'+labMins+')</p>'+
+   '<p>'+esc(d.means)+' '+esc(d.who)+'</p><p class="muted">💡 '+esc(d.tip)+'</p></div>'+
+   '<p><strong>In one sentence:</strong> '+esc(l.summary)+'</p>'+
+   '<p>This is '+(kind==='animated lesson'||kind==='evidence card'?'an ':'a ')+kind+'. '+(ANALOGY[l.track]||ANALOGY.workflow)+'</p>'+
+   (words.length?'<h4>Words to know first</h4><ul>'+words.map(w=>'<li><strong>'+esc(w[0])+'</strong> — '+esc(w[1])+'</li>').join('')+'</ul>':'')+
+   (nodes.length?'<h4>Meet the parts in the diagram</h4><p>The animation has '+nodes.length+' parts, in this order: <strong>'+esc(nodes.join(' → '))+'</strong>. Follow them in that order; nothing is skipped. Before you press play, guess what each part does — then check yourself as the marker pauses there.</p>':'')+
+   '<h4>How to understand the animation</h4><ol>'+
+   '<li><strong>Before play:</strong> read the step list below once, slowly.</li>'+
+   '<li><strong>Press play</strong> at Learning pace. The big marker travels along the line — it never jumps or teleports.</li>'+
+   '<li><strong>At every pause,</strong> read the explanation box. Say out loud: where is it now, and why did it go there?</li>'+
+   '<li><strong>If you miss a step,</strong> press STEP to move one step at a time, or restart. Replaying is learning, not cheating.</li>'+
+   '<li><strong>After it finishes,</strong> explain the whole journey in your own words before doing the lab.</li></ol>'+
+   (l.evidence?'<h4>What you are given (the evidence)</h4><p>'+esc(l.evidence)+'</p><p class="muted">Evidence means what was actually observed. Your job is to decide what it proves — and what it does not prove.</p>':'')+
    (l.principle?'<h4>The rule behind it</h4><p>'+esc(l.principle)+'</p>':'')+
    '<h4>How it works, step by step</h4><ol>'+steps+'</ol>'+
    '<h4>Key ideas explained</h4><ul>'+concepts+'</ul>'+
-   '<h4>On the job</h4><p>'+esc(l.onJob)+'</p>'+
+   '<h4>Why this matters on the job</h4><p>'+esc(l.onJob)+'</p>'+
    '<h4>Common mistake — and the safe check</h4><p>'+esc(l.mistake)+' Safe professional habit: state what you observed, what it proves, what it does <em>not</em> prove, and the safest next check — before changing anything. One change at a time, then verify.</p>'+
-   '<h4>Commands you will practise</h4><ul>'+lab+'</ul>'+
+   '<h4>Commands you will practise</h4><p class="muted">Read what each command does first. Then type it yourself in the simulated terminal — typing it is how it sticks. Nothing runs on your real machine.</p><ul>'+lab+'</ul>'+
+   '<h4>If you get stuck</h4><ol><li>Re-read “Words to know” and the one-sentence summary.</li><li>Replay the animation one STEP at a time.</li><li>Use the 🧒 Explain like a beginner button at the top of the lesson.</li><li>Check the prerequisite lesson in “Builds on”, then return.</li></ol>'+
    '<p class="muted">Self-check before the quiz: can you explain “'+esc(l.title)+'” out loud in 60 seconds, name each diagram part in order, and say which command proves it? If not, replay the animation at Learning pace.</p>';
 }

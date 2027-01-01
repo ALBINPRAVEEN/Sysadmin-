@@ -115,7 +115,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v42**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v43**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -143,7 +143,7 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Subpages (v42, live)
+## Subpages (v43, live)
 
 Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
 
@@ -189,6 +189,11 @@ ask first.
 | Practice drills | 1,000 | 50 series × 20 generated cases in `courses/practice/practice.js`, built by `courses/practice/practice-integrate.js` |
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
+
+v43: every lesson opens with a beginner difficulty card
+(🌱 Beginner / 🌿 Intermediate / 🌳 Advanced, with read/watch/lab time split),
+words-to-know, a real-life analogy, a “how to understand the animation”
+guide, and “what to notice” prompts on every animation step.
 
 v42 fixes: invalid lesson/page links now show a message instead of silently
 keeping the old page; header search works from inside a lesson; mobile
