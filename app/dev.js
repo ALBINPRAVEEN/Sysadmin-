@@ -63,13 +63,111 @@ var TICKETS=[
    {q:'First checks?',opts:['Licence assigned? Mailbox provisioned? Correct UPN/domain?','Delete and recreate everything immediately','Share another user’s mailbox password'],a:0,why:'Joiner issues are usually licence, provisioning delay, or wrong sign-in name. Never share passwords.'},
    {q:'Evidence to gather?',opts:['Admin centre user + licence + mailbox status, sign-in logs','The user’s personal password','Random screenshots'],a:0,why:'Check identity, licence, mailbox and sign-in logs before changing anything.'},
    {q:'Close the ticket when?',opts:['User signs in, sends/receives a test mail, MFA enrolled, documented','As soon as you clicked save','Never document joiners'],a:0,why:'Verify with the user, enrol MFA, document what was missing for the next joiner.'}]}
+ ,{title:'Ticket 5 · Printer prints gibberish',brief:'One printer outputs pages of symbols. Others print fine to it.',
+  steps:[{q:'First check?',opts:['Replace the printer','Print a test page from another PC; check driver type (PCL vs PostScript)','Reinstall Windows'],a:1,why:'Scope + driver mismatch is the classic gibberish cause. Prove whether it follows user, PC or printer.'},
+   {q:'Evidence?',opts:['Printer model, driver name/version, test page result','User password','Random event logs'],a:0,why:'Exact model + driver proves mismatch vs hardware fault.'},
+   {q:'Safe fix?',opts:['Install correct manufacturer driver, clear stuck queue, retest','Disable print spooler forever','Give everyone admin'],a:0,why:'Correct driver, clear queue safely, verify a real document prints cleanly.'}]}
+ ,{title:'Ticket 6 · Wi-Fi slow in one room',brief:'Meetings freeze in one meeting room. Wired desks are fine.',
+  steps:[{q:'First checks?',opts:['Buy faster internet','Signal strength, band (2.4 vs 5 GHz), AP load, interference','Restart all APs at noon'],a:1,why:'One room = coverage/interference/capacity until proven otherwise.'},
+   {q:'Evidence?',opts:['RSSI/SNR, channel use, client count on that AP','ISP invoice','Laptop colour'],a:0,why:'Weak signal or crowded channel explains freezes; measure before moving kit.'},
+   {q:'Fix?',opts:['Reposition/add AP, fix channel plan, retest in room','Tell users to shout louder','Disable 5 GHz'],a:0,why:'Fix coverage/channel, then verify a real meeting in that room.'}]}
+ ,{title:'Ticket 7 · Outlook stuck in Outbox',brief:'One user: mail sits in Outbox, receives fine.',
+  steps:[{q:'First checks?',opts:['Work Offline? Large attachment? Mailbox full?','Delete the mailbox','Change MX records'],a:0,why:'Send-only failure: offline mode, oversized mail, quota or stuck item.'},
+   {q:'Evidence?',opts:['Outbox item size, connection status, quota, send error','DNS of the building','Printer queue'],a:0,why:'Connection status + error text points to the real blocker.'},
+   {q:'Safe fix?',opts:['Remove/resize stuck mail, reconnect, send test both ways','Share another mailbox','Turn off MFA'],a:0,why:'Clear the blocker, prove send + receive, document cause.'}]}
+ ,{title:'Ticket 8 · MFA prompt loop',brief:'User approves MFA, immediately asked again, never gets in.',
+  steps:[{q:'Likely causes?',opts:['Clock skew, stale token/cookie, Conditional Access loop','Monitor brightness','Too many emails'],a:0,why:'Loops are usually token, clock or policy conditions re-triggering.'},
+   {q:'Evidence?',opts:['Sign-in logs: result, policy applied, device compliance','User home address','Wi-Fi name only'],a:0,why:'Sign-in log shows which policy/condition keeps failing.'},
+   {q:'Safe fix?',opts:['Fix device compliance/clock, clear stale session, retest sign-in','Disable MFA for everyone','Approve unknown prompts'],a:0,why:'Never disable MFA broadly; fix the condition and verify one clean sign-in.'}]}
+ ,{title:'Ticket 9 · VPN connects, nothing loads',brief:'VPN shows connected. Internal sites and drives fail.',
+  steps:[{q:'First checks?',opts:['IP, routes, DNS given by VPN; can you ping gateway by IP?','Reinstall the OS','Change office Wi-Fi password'],a:0,why:'Connected ≠ routed. Prove address, route and DNS inside tunnel.'},
+   {q:'Name fails, IP works means?',opts:['DNS inside VPN is wrong/unreachable','Cable fault','Expired password'],a:0,why:'Same rule as office: IP ok + name fail = DNS.'},
+   {q:'Fix + verify?',opts:['Correct split-tunnel/DNS, reconnect, test internal name + drive','Tell user to use personal email for files','Open firewall to all'],a:0,why:'Fix tunnel config, verify real resources, never bypass with personal accounts.'}]}
+ ,{title:'Ticket 10 · Blue screen after update',brief:'PC blue-screens on boot since last night’s update.',
+  steps:[{q:'First evidence?',opts:['Stop code, recent updates/drivers, Safe Mode boot?','Format immediately','Remove RAM randomly'],a:0,why:'Stop code + what changed points to driver/update vs hardware.'},
+   {q:'Safe recovery?',opts:['Safe Mode / recovery: uninstall faulty update or driver, then test','Delete System32','Disable updates forever'],a:0,why:'Roll back the change safely, keep updates managed after.'},
+   {q:'Close when?',opts:['Normal boot, user signs in, update ring paused/fixed, documented','It booted once','Never tell anyone'],a:0,why:'Verify stability and stop the bad update hitting others.'}]}
+ ,{title:'Ticket 11 · Disk full on server',brief:'File server C: drive 0 bytes free. Services failing.',
+  steps:[{q:'First move?',opts:['Delete random folders','Find largest folders/logs; check what is safe to archive','Add users'],a:1,why:'Measure first. Logs, dumps, shadow copies and profiles are usual culprits.'},
+   {q:'Never delete blindly?',opts:['Databases, transaction logs, system files','Old temp files after checking','Recycle bin contents'],a:0,why:'Deleting live data/logs can corrupt services. Archive with owner approval.'},
+   {q:'Prevent repeat?',opts:['Alert at 80/90%, log rotation, expand or move data','Hope','Disable monitoring'],a:0,why:'Free space, alert early, fix growth cause.'}]}
+ ,{title:'Ticket 12 · Teams call no audio',brief:'User hears others, nobody hears them. Headset worked yesterday.',
+  steps:[{q:'First checks?',opts:['Mute, correct mic selected, OS privacy permission, test call','Replace the laptop','Reset the tenant'],a:0,why:'Device selection + mute + permission solve most audio tickets.'},
+   {q:'Evidence?',opts:['Teams device settings + Windows sound input meter','Email headers','Switch logs'],a:0,why:'Prove mic signal reaches OS, then Teams.'},
+   {q:'Verify?',opts:['Real test call both ways with a colleague','Assume fixed','Close without user'],a:0,why:'Audio is only fixed when both sides hear each other.'}]}
+ ,{title:'Ticket 13 · Shared drive Access Denied',brief:'New team member cannot open the team folder. Team can.',
+  steps:[{q:'First checks?',opts:['Group membership, share + NTFS permissions, correct path','Give Domain Admin','Make folder Everyone Full Control'],a:0,why:'Least privilege: check group-based access, both share and NTFS.'},
+   {q:'User added to group, still denied?',opts:['Sign out/in for new token; check nested groups + deny entries','Delete folder','Disable ACLs'],a:0,why:'Tokens refresh at sign-in; explicit deny beats allow.'},
+   {q:'Close when?',opts:['User opens, edits, saves a test file; access documented','You can open it as admin','Manager said so'],a:0,why:'Test as the user, not as admin.'}]}
+ ,{title:'Ticket 14 · PC suddenly very slow',brief:'One PC slow since Monday. Fan loud, disk light solid.',
+  steps:[{q:'First evidence?',opts:['Task Manager: CPU/RAM/disk top process; recent changes','Buy new PC immediately','Delete user profile'],a:0,why:'Measure the bottleneck before guessing.'},
+   {q:'Disk 100%, unknown process?',opts:['Identify process/path, scan with Defender, check updates/indexing','Kill everything','Disable antivirus'],a:0,why:'Unknown heavy process = possible malware or stuck update; identify safely.'},
+   {q:'Fix + verify?',opts:['Fix cause, reboot if needed, user confirms normal apps fast','Close after 1 minute','Add more desktop icons'],a:0,why:'Verify with the user’s real workload.'}]}
+ ,{title:'Ticket 15 · Phishing email clicked',brief:'User clicked a link and entered their password. Now worried.',
+  steps:[{q:'Immediate action?',opts:['Wait and see','Reset password, revoke sessions, check MFA, report to security','Reply to the sender'],a:1,why:'Speed matters: contain account first, then investigate.'},
+   {q:'Evidence?',opts:['Sign-in logs, mailbox rules, forwarding, sent items','Delete all mail','User’s personal photos'],a:0,why:'Attackers add forwarding/rules; check for persistence.'},
+   {q:'Close when?',opts:['Password reset, sessions revoked, rules clean, user coached, incident logged','Password changed only','User feels better'],a:0,why:'Contain, hunt persistence, coach without blame, document.'}]}
+ ,{title:'Ticket 16 · Backup failed overnight',brief:'Backup job failed. Last good backup was 3 days ago.',
+  steps:[{q:'First checks?',opts:['Error code, destination space, credentials, source availability','Delete old backups','Ignore, it may work tomorrow'],a:0,why:'Read the actual error; space/credential/source cover most failures.'},
+   {q:'Biggest risk?',opts:['No restorable copy if disaster hits now','Backup report colour','Job name'],a:0,why:'3 days without good backup = data-loss exposure; escalate urgency.'},
+   {q:'Close when?',opts:['Successful backup + test restore of a sample file','Job started','Green icon only'],a:0,why:'A backup is only real when a restore works.'}]}
+ ,{title:'Ticket 17 · Service down on server',brief:'Line-of-business app service stopped. Users cannot work.',
+  steps:[{q:'First evidence?',opts:['Service status, event log error, dependencies, recent change','Reboot the whole datacentre','Delete the app'],a:0,why:'Error + dependency + change history before restarting blindly.'},
+   {q:'Service starts then stops?',opts:['Check account password expiry, port conflict, config/file permission','Keep clicking start','Disable logging'],a:0,why:'Crash-loop causes are usually identity, port, config or permissions.'},
+   {q:'Verify?',opts:['App works for a real user, monitor, document root cause','Service shows Running only','Close silently'],a:0,why:'Running service ≠ working app; test end to end.'}]}
+ ,{title:'Ticket 18 · DHCP scope full',brief:'New devices get 169.254 addresses. Existing users fine.',
+  steps:[{q:'Likely cause?',opts:['Scope exhausted or many stale leases','DNS record missing','Monitor cable'],a:0,why:'Existing leases work, new ones fail = pool empty until proven otherwise.'},
+   {q:'Evidence?',opts:['Scope utilisation, lease list, rogue/duplicate DHCP check','User passwords','Printer toner'],a:0,why:'Count free addresses and look for stale/rogue leases.'},
+   {q:'Safe fix?',opts:['Reclaim stale leases, shorten lease time if suitable, expand scope with network plan','Give everyone static IPs randomly','Disable DHCP'],a:0,why:'Free/expand properly; random statics cause conflicts.'}]}
+ ,{title:'Ticket 19 · Wrong VLAN after desk move',brief:'Moved PC gets guest network address, no internal access.',
+  steps:[{q:'First checks?',opts:['Switch port VLAN, wall port mapping, 802.1X result','Reinstall Office','Change user password'],a:0,why:'Desk move + wrong subnet = port/VLAN/auth until proven otherwise.'},
+   {q:'Evidence?',opts:['IP/subnet received vs expected, switch port config','Email size','Browser history'],a:0,why:'Address received tells you which VLAN answered.'},
+   {q:'Fix + verify?',opts:['Correct port VLAN/auth, renew IP, test internal resources','Static IP on guest VLAN','Plug into any port'],a:0,why:'Fix the port properly and prove internal access.'}]}
+ ,{title:'Ticket 20 · Certificate expired warning',brief:'Internal website shows certificate expired. Business stops trusting it.',
+  steps:[{q:'First checks?',opts:['Expiry date, correct hostname/SAN, chain, server time','Tell users to click through forever','Disable HTTPS'],a:0,why:'Confirm expiry vs name/chain/clock before replacing.'},
+   {q:'Safe fix?',opts:['Renew/replace cert with correct SAN, bind, test from client','Self-sign random cert','Turn off browser warnings'],a:0,why:'Proper cert, correct name, verified chain.'},
+   {q:'Prevent repeat?',opts:['Expiry alerting 30/14/7 days + owner + renewal runbook','Hope','Sticky note only'],a:0,why:'Certificates must be monitored like backups.'}]}
+ ,{title:'Ticket 21 · Linux service will not start',brief:'systemctl shows failed. App team waiting.',
+  steps:[{q:'First commands?',opts:['systemctl status <svc> and journalctl -u <svc>','rm -rf /var','chmod 777 everything'],a:0,why:'Status + journal gives the real error. Never chmod 777 as a fix.'},
+   {q:'Permission denied in journal?',opts:['Check file owner/permissions, SELinux/AppArmor, service user','Run as root forever','Disable security module'],a:0,why:'Fix ownership/policy for the service account, least privilege.'},
+   {q:'Verify?',opts:['Service active, app responds, logs clean, document','Process exists only','Close fast'],a:0,why:'Active + responding + clean logs.'}]}
+ ,{title:'Ticket 22 · Group Policy not applying',brief:'New policy should map a drive. Some PCs get it, some do not.',
+  steps:[{q:'First evidence?',opts:['gpresult /r on a failing PC: applied/denied + reason','Delete all GPOs','Reimage everyone'],a:0,why:'gpresult tells you filtering, link, WMI or replication issues.'},
+   {q:'Common causes?',opts:['Wrong OU/link, security filtering, replication delay, loopback','Too much RAM','Printer driver'],a:0,why:'Scope and replication explain “some PCs” patterns.'},
+   {q:'Verify?',opts:['gpupdate, sign in as user, drive appears, gpresult clean','Policy saved in editor only','Admin PC works'],a:0,why:'Prove on a previously failing PC as the user.'}]}
+ ,{title:'Ticket 23 · Device non-compliant in Intune',brief:'User blocked from email: device not compliant. BitLocker on, they say.',
+  steps:[{q:'First checks?',opts:['Compliance policy results per setting, last sync time, OS version','Wipe the device immediately','Disable compliance'],a:0,why:'See exactly which setting fails and whether device checked in.'},
+   {q:'Evidence?',opts:['Intune device compliance detail + Company Portal status','User opinion only','Wi-Fi password'],a:0,why:'Per-setting result beats guessing.'},
+   {q:'Fix + verify?',opts:['Remediate failing setting, sync, compliance green, email flows','Exclude user forever','Share another device'],a:0,why:'Fix the setting, prove compliant + access restored.'}]}
+ ,{title:'Ticket 24 · Internal DNS name fails',brief:'intranet.corp fails in office. Public websites fine.',
+  steps:[{q:'First checks?',opts:['Which DNS server is the client using? nslookup intranet.corp','Replace switch','Change public DNS for company'],a:0,why:'Internal names need internal DNS; public resolver will not know them.'},
+   {q:'Client using 8.8.8.8?',opts:['That explains it — fix DHCP DNS to internal servers','Normal for corp names','Delete intranet'],a:0,why:'Public DNS cannot resolve private corp zone.'},
+   {q:'Verify?',opts:['Flush cache, nslookup internal + public, open intranet','Ping only','Close without test'],a:0,why:'Prove both internal and public resolution.'}]}
+ ,{title:'Ticket 25 · Password reset request',brief:'Caller asks to reset the CEO password urgently by phone.',
+  steps:[{q:'First step?',opts:['Reset immediately, CEO is busy','Verify identity by approved process + manager/HR callback','Ask for current password'],a:1,why:'Social engineering targets urgency + authority. Verify identity first, never ask current password.'},
+   {q:'Red flags?',opts:['Urgency, secrecy, bypass process, unusual number','Polite caller','Ticket number given'],a:0,why:'Pressure to skip process is the attack.'},
+   {q:'Safe completion?',opts:['Verified reset, temporary password, MFA check, audit logged','Text password to personal phone','Share with assistant'],a:0,why:'Approved verification, secure delivery, audit trail.'}]}
+ ,{title:'Ticket 26 · USB drive blocked',brief:'User needs files from USB. Policy blocks removable storage.',
+  steps:[{q:'First checks?',opts:['Policy intent, approved encrypted drive process, malware scan','Disable endpoint security','Plug into server instead'],a:0,why:'Do not bypass security policy; use approved transfer route.'},
+   {q:'Safe options?',opts:['Approved encrypted USB, managed file transfer, scan before use','Personal cloud upload','Email to personal account'],a:0,why:'Keep data inside managed, scanned channels.'},
+   {q:'Close when?',opts:['Files transferred via approved route, scanned, documented exception if any','USB worked once','Policy deleted'],a:0,why:'Business need met without weakening policy silently.'}]}
+ ,{title:'Ticket 27 · Update reboot loop',brief:'PC reboots, tries update, rolls back, repeats.',
+  steps:[{q:'First evidence?',opts:['Update error code, disk space, driver/firmware, Safe Mode','Keep forcing restart','Delete Windows folder'],a:0,why:'Error code + space + driver state guide recovery.'},
+   {q:'Safe recovery?',opts:['Recovery environment: uninstall latest update, repair, then controlled retry','Format without backup','Disable security updates forever'],a:0,why:'Recover first, protect data, then patch in a controlled ring.'},
+   {q:'Verify?',opts:['Stable boot, user data intact, updates managed, documented','Booted once','Close silently'],a:0,why:'Stability + data + future patch plan.'}]}
+ ,{title:'Ticket 28 · Deleted file restore',brief:'User deleted a shared file yesterday. Needs it back for audit.',
+  steps:[{q:'First checks?',opts:['Recycle bin/version history/shadow copy/backup, exact path + time','Restore whole server over live data','Tell user it is gone'],a:0,why:'Smallest restore first: versions/shadow copy before full backup.'},
+   {q:'Before restoring?',opts:['Confirm owner, version/time, restore to safe location, scan','Overwrite current folder blindly','Restore to personal drive'],a:0,why:'Avoid overwriting newer work; restore aside and compare.'},
+   {q:'Close when?',opts:['User verifies correct file/version, audit note documented','File exists somewhere','Admin opened it'],a:0,why:'User verification + audit trail.'}]}
+
 ];
 var sim={ticket:0,step:0,score:0,done:false};
 function renderSim(){
  var host=$('#dev-sim');if(!host)return;var t=TICKETS[sim.ticket];
- if(sim.done){host.innerHTML='<p><b>✔ Ticket solved.</b> Score '+sim.score+'/'+t.steps.length+'. '+(sim.score===t.steps.length?'Perfect evidence-first work.':'Review the explanations, then try again.')+'</p><button data-sim="next">Next ticket →</button> <button data-sim="retry">Retry this ticket</button>';}
+ var picker='<p><label>Choose a ticket ('+TICKETS.length+' scenarios) <select id="dev-sim-pick">'+TICKETS.map(function(x,i){return '<option value="'+i+'"'+(i===sim.ticket?' selected':'')+'>'+esc(x.title)+'</option>'}).join('')+'</select></label> <button data-sim="random">🎲 Random ticket</button></p>';
+ if(sim.done){host.innerHTML=picker+'<p><b>✔ Ticket solved.</b> Score '+sim.score+'/'+t.steps.length+'. '+(sim.score===t.steps.length?'Perfect evidence-first work.':'Review the explanations, then try again.')+'</p><button data-sim="next">Next ticket →</button> <button data-sim="retry">Retry this ticket</button>';}
  else{var s=t.steps[sim.step];
-  host.innerHTML='<p><b>'+esc(t.title)+'</b></p><p>'+esc(t.brief)+'</p><p><b>Step '+(sim.step+1)+' of '+t.steps.length+': '+esc(s.q)+'</b></p>'+
+  host.innerHTML=picker+'<p><b>'+esc(t.title)+'</b></p><p>'+esc(t.brief)+'</p><p><b>Step '+(sim.step+1)+' of '+t.steps.length+': '+esc(s.q)+'</b></p>'+
    s.opts.map(function(o,i){return '<button class="dev-opt" data-opt="'+i+'">'+esc(o)+'</button>'}).join('')+'<p class="dev-feedback" aria-live="polite"></p>';}
  $$('[data-opt]',host).forEach(function(b){b.onclick=function(){
   var s=TICKETS[sim.ticket].steps[sim.step],ok=+b.dataset.opt===s.a;
@@ -78,6 +176,8 @@ function renderSim(){
   $$('[data-opt]',host).forEach(function(x){x.disabled=true});
   $('[data-sim="cont"]',host).onclick=function(){sim.step++;if(sim.step>=TICKETS[sim.ticket].steps.length)sim.done=true;renderSim()};
  }});
+ var pick=$('#dev-sim-pick',host);if(pick)pick.onchange=function(){sim={ticket:+pick.value,step:0,score:0,done:false};renderSim()};
+ $$('[data-sim="random"]',host).forEach(function(b){b.onclick=function(){sim={ticket:Math.floor(Math.random()*TICKETS.length),step:0,score:0,done:false};renderSim()}});
  $$('[data-sim="next"]',host).forEach(function(b){b.onclick=function(){sim={ticket:(sim.ticket+1)%TICKETS.length,step:0,score:0,done:false};renderSim()}});
  $$('[data-sim="retry"]',host).forEach(function(b){b.onclick=function(){sim.step=0;sim.score=0;sim.done=false;renderSim()}});
 }
@@ -206,7 +306,7 @@ function renderWeak(){
 
 function render(){
  var host=$('#dev-tools');if(!host)return;
- host.innerHTML='<h2>🧭 Practice tools — learn by doing</h2><p class="dev-note">Dev preview on the <b>dev</b> branch. Original, free, simulated safely in your browser. Nothing touches your real machine.</p><div class="dev-grid">'+
+ host.innerHTML='<h2>🧭 Practice tools — learn by doing</h2><p class="dev-note">Original, free, simulated safely in your browser. Nothing touches your real machine.</p><div class="dev-grid">'+
  '<section class="dev-card"><h3>🧒 Explain like a beginner</h3><p>Every lesson now has an <b>Explain like a beginner</b> button beside Bookmark — simple words, real-life analogy, steps in order, beginner trap.</p><button id="dev-explain-jump">Try it on the current lesson</button></section>'+
  '<section class="dev-card"><h3>🎫 Troubleshooting simulator</h3><div id="dev-sim"></div></section>'+
  '<section class="dev-card dev-wide"><h3>⌨️ Command playground</h3><p>Type a command. Safe simulation with instant feedback — try <code>help</code>.</p><pre id="dev-term-out" aria-live="polite">Sysadmin Academy playground — type help</pre><form id="dev-term-form"><label>Command <input id="dev-term-in" autocomplete="off" placeholder="ping 192.168.1.1"></label><button>Run</button></form></section>'+

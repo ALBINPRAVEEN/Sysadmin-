@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v28-dev')&&html.includes('?v=28')&&html.includes('app/dev.js'),'v28 dev cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v29')&&html.includes('?v=29')&&html.includes('app/dev.js'),'v29 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -172,4 +172,6 @@ console.log('PASS: v23 unique options, no filler cue, balanced animated answers,
 const devSrc=fs.readFileSync('app/dev.js','utf8');
 for(const needle of ['Explain like a beginner','Troubleshooting simulator','Command playground','Network builder','Subnet visual calculator','Interview mock mode','Weak-topic detector','169.254','Client → Switch → Router → Firewall → Internet → Server'])assert.ok(devSrc.includes(needle),'dev tool: '+needle);
 for(const weak of ['Daily challenge','Completion certificate','Job tracker','Resume bullets'])assert.ok(!devSrc.includes(weak),'weak dev tool removed: '+weak);
-console.log('PASS: v28 approved practice tools on dev, weak tools removed.');
+assert.ok((devSrc.match(/title:'Ticket/g)||[]).length>=28,'at least 28 ticket scenarios');
+assert.ok(devSrc.includes('Random ticket')&&devSrc.includes('dev-sim-pick'),'ticket picker + random');
+console.log('PASS: v29 practice tools, 28 ticket scenarios, weak tools removed.');
