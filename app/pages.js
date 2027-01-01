@@ -106,7 +106,7 @@ function showPage(p,push){
 function routeFromHash(){
  var m=location.hash.match(/^#page\/(\w+)$/);
  if(m&&PAGES[m[1]]){if(m[1]!=='lessons')clearSearchLeak();current=m[1];applyVisibility();window.scrollTo({top:0,behavior:'instant'});return true}
- if(location.hash.indexOf('#page/')===0){clearSearchLeak();current='home';history.replaceState(null,'','#page/home');applyVisibility();window.scrollTo({top:0,behavior:'instant'});return true}
+ if(location.hash.indexOf('#page/')===0){clearSearchLeak();current='home';history.replaceState(null,'','#page/home');applyVisibility();window.scrollTo({top:0,behavior:'instant'});var t=$('#toast');if(t){t.textContent='That page link does not exist — showing home instead.';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}return true}
  var id=location.hash.replace('#','');
  if(SECTION_PAGE[id]){current=SECTION_PAGE[id];applyVisibility();
   var t=document.getElementById(id);if(t)setTimeout(function(){t.scrollIntoView({block:'start'})},60);return true}
@@ -164,7 +164,7 @@ function init(){
  if(si&&!si.dataset.pages){si.dataset.pages='1';
   si.addEventListener('input',function(){
    var q=si.value.trim();
-   if(q&&current!=='lessons')showPage('lessons',true);
+   if(q&&(current!=='lessons'||($('#home')&&$('#home').hidden)))showPage('lessons',true);
    setTimeout(function(){var st=$('#searchStatus');if(!st)return;
     if(!q){st.textContent='';return}
     var cc=($('#catalogCount')||{}).textContent||'';var mm=cc.match(/of\s+([\d,]+)\s+items/);var n=mm?parseInt(mm[1].replace(/,/g,''),10):document.querySelectorAll('#catalog [data-go]').length;
@@ -173,7 +173,7 @@ function init(){
   });
   si.addEventListener('keydown',function(e){
    if(e.key==='Enter'&&si.value.trim()){e.preventDefault();e.stopPropagation();
-    if(current!=='lessons')showPage('lessons',true);
+    if(current!=='lessons'||($('#home')&&$('#home').hidden))showPage('lessons',true);
     var c=$('#catalogSection');if(c)setTimeout(function(){c.scrollIntoView({block:'start'})},60);}
   },true);}
  if(!routeFromHash())applyVisibility();

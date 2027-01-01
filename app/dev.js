@@ -438,7 +438,7 @@ function render(){
  renderSim();renderBuilder();renderMock();renderWeak();calcSubnet();
  $('#dev-term-form').onsubmit=function(e){e.preventDefault();runPlayground($('#dev-term-in').value);$('#dev-term-in').value='';$('#dev-term-in').focus()};
  $('#dev-subnet').onclick=calcSubnet;
- $('#dev-weak-refresh').onclick=renderWeak;
+ $('#dev-weak-refresh').onclick=renderWeak;window.addEventListener('hashchange',renderWeak);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-page-link="practice"]'))setTimeout(renderWeak,80)});
  $('#dev-explain-jump').onclick=function(){installExplain();var b=$('#dev-explain-btn');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});if($('#dev-explain').hidden)b.click()}};
 }
 function init(){

@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v41')&&html.includes('?v=41')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v42')&&html.includes('?v=42')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -234,7 +234,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=41')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v41'),'v40 cache');
+ assert.ok(html2.includes('?v=42')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v42'),'v42 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -249,4 +249,23 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  assert.ok(fs.readFileSync('diagrams/concepts.js','utf8').includes('Teach me step by step'),'unique concept teacher walkthrough');
  assert.ok(!fs.readFileSync('diagrams/concepts.js','utf8').includes('l.evidence,l.interpretation'),'concept diagram no answer leak');
  console.log('PASS: v41 detailed content on every lesson (1527) and course (22), no answer leaks.');
+}
+
+/* v42 live content/routing/diagram/grammar/duplication/sequencing fixes */
+{
+ const pages=fs.readFileSync('app/pages.js','utf8'),exp=fs.readFileSync('app/experience.js','utf8'),pro=fs.readFileSync('app/pro.js','utf8'),deep=fs.readFileSync('app/deep.js','utf8');
+ assert.ok(exp.includes('That lesson link does not exist')&&pages.includes('That page link does not exist'),'invalid route message');
+ assert.ok(pages.includes("$('#home').hidden)))showPage('lessons'"),'search from lesson navigates');
+ assert.ok(!pro.includes('pro-log-sample')&&!pro.includes('pro-cfg-sample'),'no duplicate load-sample buttons');
+ assert.ok(deep.includes("kind==='animated lesson'"),'a/an grammar');
+ const sa102=Courses.find(c=>c.code==='SA102').ids;
+ assert.ok(sa102.indexOf(1)<sa102.indexOf(7)&&sa102.indexOf(3)<sa102.indexOf(7),'IP/DHCP and Ethernet before VLSM');
+ for(const l of L){
+  assert.ok(!l.steps.some(s=>/check check|evidence evidence/i.test(s.label+s.detail)),'no double word '+l.id);
+  assert.ok(l.summary!==l.concepts[0],'summary not duplicated as concept '+l.id);
+  assert.ok(!l.quiz.opts.some(o=>o.includes('Ignore the evidence')),'no filler option '+l.id);
+ }
+ const rpo=L.filter(l=>l.practiceKey==='rpo-gap'||l.practiceKey==='rto-restore');
+ assert.equal(rpo.length,40);for(const l of rpo)assert.ok(l.quiz.opts[l.quiz.a].includes('min target'),'unambiguous RPO/RTO answer '+l.id);
+ console.log('PASS: v42 routing messages, search-from-lesson, grammar, duplication, sequencing, RPO/RTO options.');
 }

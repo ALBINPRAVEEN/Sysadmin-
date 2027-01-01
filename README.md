@@ -115,7 +115,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v41**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v42**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -143,7 +143,7 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Subpages (v41, live)
+## Subpages (v42, live)
 
 Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
 
@@ -179,6 +179,24 @@ ask first.
 <div align="center">
 
 ![Sysadmin Academy on phone](docs/screenshots/phone.svg)
+
+## Where the 1,527 items live in the code
+
+| Items | Count | Source files |
+|---|---|---|
+| Animated lessons | 127 | `courses/core/lessons.js` (41) + `courses/core/curriculum.js` (42) + `courses/college.js` job lessons (7) + `app/v20-data.js` advanced labs/job/script/capstones (37) |
+| Evidence cards | 400 | 20 modules × 20 topics in `courses/specialist/pack-*.js`, built by `courses/specialist/expansion.js` + `expansion-integrate.js` |
+| Practice drills | 1,000 | 50 series × 20 generated cases in `courses/practice/practice.js`, built by `courses/practice/practice-integrate.js` |
+| Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
+| Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
+
+v42 fixes: invalid lesson/page links now show a message instead of silently
+keeping the old page; header search works from inside a lesson; mobile
+Watch/Lab/Quiz work from home; IP/DHCP and Ethernet are taught before
+subnetting/VLSM; RPO/RTO quiz options are unambiguous; templated grammar
+("check check", "a animated lesson", "1 bits") and summary duplication
+removed; lab teach text always matches the lab command; duplicate
+"Load sample" buttons removed.
 
 **[Start learning from zero →](https://sysadmin.albinpraveen.com/)**
 

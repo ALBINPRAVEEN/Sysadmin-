@@ -543,6 +543,7 @@ $('#labResetBtn').onclick=()=>{if(state.labDone.has(state.lesson)&&!confirm('Pra
 $('#subnetBtn').onclick=calcSubnet;$('#subnetIp').addEventListener('keydown',e=>{if(e.key==='Enter')calcSubnet()});$('#subnetPrefix').addEventListener('keydown',e=>{if(e.key==='Enter')calcSubnet()});
 $('#termForm').onsubmit=e=>{e.preventDefault();runCommand($('#termInput').value);$('#termInput').value=''};
 $$('.mobile-nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.nav;
+ if(n!=='home'&&document.body.classList.contains('home-mode')){location.hash='#lesson/'+state.lesson}
  if(n==='lessons')openSidebar()
  if(n==='watch')($('.stage-card')).scrollIntoView({behavior:scrollBehavior()});
  if(n==='lab'){$('.terminal').scrollIntoView({behavior:scrollBehavior()});setTimeout(()=>$('#termInput').focus(),REDUCED?0:450)}

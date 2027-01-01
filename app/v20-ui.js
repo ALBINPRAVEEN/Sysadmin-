@@ -118,7 +118,7 @@ if(typeof TERM_OUTPUT!=='undefined'){
   const dot=document.createElement('div');dot.className='concept-dot';dot.setAttribute('aria-hidden','true');
   region.appendChild(dot);
   const centre=el=>{const r=el.getBoundingClientRect(),c=region.getBoundingClientRect();
-   return[r.left-c.left+r.width/2,r.top-c.top+26]};
+   return[r.left-c.left+r.width/2,Math.max(24,r.top-c.top-6)]};
   let i=0;const dirs=['▶','↘','▼','↙','◀','↖','▲','↗'];
   function leg(){
    if(my!==token||!dot.isConnected)return;

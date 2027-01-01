@@ -38,8 +38,10 @@ def expected(k,d):
  if k=='k8-unavailable':return a['replicas']-math.floor(a['replicas']*a['percent']/100)
  if k=='terraform-subnet':return list(ip.ip_network(f"{a['parent']}/{p}").subnets(prefixlen_diff=a['bits']))[a['index']]
  if k=='backup-duration':return unit(a['size']*1024/a['rate'],'s')
- if k=='rpo-gap':return 'Meets RPO' if a['incident']-a['last']<=a['target'] else 'Exceeds RPO'
- if k=='rto-restore':return 'Meets RTO' if a['detect']+a['restore']+a['verify']<=a['target'] else 'Exceeds RTO'
+ if k=='rpo-gap':
+  gap=a['incident']-a['last'];return ('Meets RPO' if gap<=a['target'] else 'Exceeds RPO')+f" — gap {gap} min vs {a['target']} min target"
+ if k=='rto-restore':
+  total=a['detect']+a['restore']+a['verify'];return ('Meets RTO' if total<=a['target'] else 'Exceeds RTO')+f" — total {total} min vs {a['target']} min target"
  if k=='backup-retention':return unit(a['full']+a['inc']*a['count'],'GiB')
  if k=='availability':return unit(100*(a['window']-a['down'])/a['window'],'%')
  if k=='error-budget':return a['requests']*(1000-a['success'])//1000

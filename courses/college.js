@@ -14,9 +14,9 @@ for(let id=403;id<=422;id++)PREREQ[id]=[47];
 for(let id=443;id<=447;id++)PREREQ[id]=[32];
 for(let id=448;id<=449;id++)PREREQ[id]=[64];
 PREREQ[461]=[58];
-for(let id=883;id<=902;id++)PREREQ[id]=[30];
-for(let id=1443;id<=1462;id++)PREREQ[id]=[79];
-Object.assign(PREREQ,{4:[1,7],6:[0],7:[0],8:[1],12:[3],13:[2,12,22],14:[5],15:[5,14],16:[4],17:[5],18:[5,22],22:[20,21],47:[26,45],48:[22,47],51:[0,2],77:[47],79:[39,58],80:[36,1483]});
+for(let id=883;id<=902;id++)PREREQ[id]=[27];
+for(let id=1443;id<=1462;id++)PREREQ[id]=[58];
+Object.assign(PREREQ,{3:[43],4:[1,7],6:[0],7:[1,3],8:[1],12:[3],13:[2,12,22],14:[5],15:[5,14],16:[4],17:[5],18:[5,22],22:[20,21],47:[26,45],48:[22,47],51:[0,2],77:[47],79:[39,58],80:[36,1483]});
 for(let id=323;id<=342;id++)PREREQ[id]=[20];
 for(let id=723;id<=742;id++)PREREQ[id]=[3];
 sorted.length=0;visiting.clear();for(const id of LEARNING_ORDER)visit(id);LEARNING_ORDER.splice(0,LEARNING_ORDER.length,...sorted);
@@ -169,7 +169,7 @@ course('SA101',1,'Computer systems and desktop support','Hardware, Windows clien
  ['Explain CPU, RAM, storage, boot and device roles.','Use a systematic diagnosis and document meaningful evidence.','Recognize safe recovery and hardware replacement decisions.'],[],[41,50,42,44,65,36],['Computer hardware and desktop diagnostics','Windows desktop and support'],[],
  'Inventory a disposable workstation: document OS, CPU, storage, drivers and three read-only health checks; write a one-page support ticket with symptoms, evidence and verification.');
 course('SA102',1,'Network foundations and addressing','From local Ethernet frames to routable IPv4 networks.',
- ['Explain Ethernet, IP, transport and application layers.','Calculate subnet ranges, host capacity and prefix sizes.','Interpret reachability and transfer measurements without overclaiming.'],[],[43,0,7,1,2,6,3,8,51,52],[],['ipv4-hosts','ipv4-network','ipv4-broadcast','ipv4-host-range','prefix-fit','equal-subnets','wire-speed','packet-loss'],
+ ['Explain Ethernet, IP, transport and application layers.','Calculate subnet ranges, host capacity and prefix sizes.','Interpret reachability and transfer measurements without overclaiming.'],[],[43,0,1,3,6,2,51,52,7,8],[],['ipv4-hosts','ipv4-network','ipv4-broadcast','ipv4-host-range','prefix-fit','equal-subnets','wire-speed','packet-loss'],
  'Design a two-subnet fictional office. Record network, host range, gateway, DNS and allowed services; test representative reachability in the browser lab.');
 course('SA103',1,'Linux shell and file access','Learn shell navigation and foundational Unix authorization.',
  ['Navigate files and inspect metadata without changing data.','Interpret ordinary file permissions and creation masks.','Explain safe privilege use and archive integrity.'],['SA101'],[26,27],['Linux files and shell tools'],['mode-decode','umask-file','umask-dir'],
@@ -237,7 +237,7 @@ COURSES.sort((a,b)=>COURSE_ORDER.indexOf(a.code)-COURSE_ORDER.indexOf(b.code));
 const COURSE_BY_ID=new Map();
 for(const c of COURSES)for(const id of c.ids){if(COURSE_BY_ID.has(id))throw Error('Lesson assigned twice: '+id);COURSE_BY_ID.set(id,c.code);lessonById(id).course=c.code;}
 // One beginner journey: course order, each card/drill after the lesson that teaches it.
-const CORE_ORDER=[41,50,42,44,65,36,43,0,7,1,2,6,3,8,51,52,26,27,20,55,21,22,23,72,70,1483,1484,37,80,38,31,1485,33,68,1486,1488,1489,34,66,67,32,64,58,4,5,17,9,10,11,16,1487,53,12,13,14,18,54,19,74,75,24,25,71,35,69,60,28,29,61,62,63,30,39,79,57,82,45,46,73,49,15,78,81,56,76,47,48,77,40,59];
+const CORE_ORDER=[41,50,42,44,65,36,43,0,1,3,6,2,51,52,7,8,26,27,20,55,21,22,23,72,70,1483,1484,37,80,38,31,1485,33,68,1486,1488,1489,34,66,67,32,64,58,4,5,17,9,10,11,16,1487,53,12,13,14,18,54,19,74,75,24,25,71,35,69,60,28,29,61,62,63,30,39,79,57,82,45,46,73,49,15,78,81,56,76,47,48,77,40,59];
 const corePos=new Map(CORE_ORDER.map((id,i)=>[id,i]));
 const anchorOf=id=>corePos.has(id)?id:(PREREQ[id]||[]).find(p=>corePos.has(p))??id;
 const kindRank=id=>lessonById(id).practiceOnly?2:lessonById(id).module?1:0;

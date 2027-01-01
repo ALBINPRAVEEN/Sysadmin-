@@ -67,7 +67,7 @@ series('prefix-fit',MOD_NET,'networking','Intermediate',7,CIDR,'Select a subnet 
 });
 series('equal-subnets',MOD_NET,'networking','Intermediate',7,CIDR,'Count equal-sized subnets','Splitting a parent /p into /q, where q is greater, creates 2^(q−p) subnets.',i=>{
  const p=12+i%9,q=p+1+Math.floor(i/2),a=2**(q-p);
- return R('/'+p+' into /'+q,'One aligned /'+p+' IPv4 block split into /'+q+' networks.','How many equal subnets fit?',a,[a-1,a*2,a/2],'Borrow '+(q-p)+' bits; 2^'+(q-p)+' = '+a+'.',{p,q});
+ return R('/'+p+' into /'+q,'One aligned /'+p+' IPv4 block split into /'+q+' networks.','How many equal subnets fit?',a,[a-1,a*2,a/2],'Borrow '+(q-p)+((q-p)===1?' bit':' bits')+'; 2^'+(q-p)+' = '+a+'.',{p,q});
 });
 series('longest-prefix',MOD_NET,'networking','Advanced',16,CIDR,'Select longest matching route','Among installed matching prefixes, longest prefix wins; route preference is not compared across different prefix lengths.',i=>{
  const oct=30+i,ip='10.'+oct+'.'+(i+10)+'.'+(i+20),routes=['0.0.0.0/0','10.0.0.0/8','10.'+oct+'.0.0/16','10.'+oct+'.'+(i+10)+'.0/24','10.'+(oct+1)+'.0.0/16'];
@@ -76,7 +76,7 @@ series('longest-prefix',MOD_NET,'networking','Advanced',16,CIDR,'Select longest 
 });
 series('route-summary',MOD_NET,'networking','Advanced',16,CIDR,'Summarize contiguous routes','Equal-sized, contiguous, correctly aligned prefixes can be summarized into a larger CIDR block.',i=>{
  const count=2**(1+i%4),start=count*Math.floor((i*9)%256/count),oct=10+i,base='10.'+oct+'.'+start+'.0',p=24-Math.log2(count),a=base+'/'+p;
- return R(count+' /24s at '+base,'Contiguous /24 routes start at '+base+'; count '+count+'; all covered addresses reachable.','What is the exact single aggregate?',a,[base+'/24',base+'/'+(p-1),base+'/'+(p+1)],'Combine '+Math.log2(count)+' adjacent prefix bits: /24 − '+Math.log2(count)+' = /'+p+'.',{base,count});
+ return R(count+' /24s at '+base,'Contiguous /24 routes start at '+base+'; count '+count+'; all covered addresses reachable.','What is the exact single aggregate?',a,[base+'/24',base+'/'+(p-1),base+'/'+(p+1)],'Combine '+Math.log2(count)+' adjacent prefix '+(Math.log2(count)===1?'bit':'bits')+': /24 − '+Math.log2(count)+' = /'+p+'.',{base,count});
 });
 series('ipv6-subnets',MOD_PROTO,'networking','Intermediate',8,IPV6,'Count IPv6 /64 networks','A parent /p IPv6 prefix contains 2^(64−p) aligned /64 subnets when p ≤ 64.',i=>{
  const p=45+i,a=2**(64-p);
@@ -156,7 +156,7 @@ series('thin-headroom',MOD_STORAGE,'infrastructure','Advanced',61,RAID,'Calculat
 });
 series('aws-subnet',MOD_CLOUD,'infrastructure','Intermediate',76,AWS,'Size an AWS IPv4 subnet','Standard AWS VPC IPv4 subnets from /16 to /28 reserve the first four and final address; special BYOIP behavior is excluded.',i=>{
  const p=16+i%13,total=2**(32-p),allocated=Math.min(total-6,i<13?1+i:3+i%8),a=total-5-allocated;
- return R('/'+p+' with '+allocated+' assigned','Standard AWS subnet /'+p+' with '+allocated+' assigned usable addresses; no other reservations.','Remaining assignable IPv4 addresses?',a,[total-allocated,total-2-allocated,total-5],'2^(32−'+p+') − 5 − '+allocated+' = '+a+'.',{p,allocated});
+ return R('/'+p+' with '+allocated+' assigned','Standard AWS subnet /'+p+' with '+allocated+' assigned usable '+(allocated===1?'address':'addresses')+'; no other reservations.','Remaining assignable IPv4 addresses?',a,[total-allocated,total-2-allocated,total-5],'2^(32−'+p+') − 5 − '+allocated+' = '+a+'.',{p,allocated});
 });
 series('azure-subnet',MOD_CLOUD,'infrastructure','Intermediate',76,AZURE,'Size an Azure IPv4 subnet','Azure reserves five addresses in each supported IPv4 subnet; subtract assigned addresses from usable capacity.',i=>{
  const p=19+i%11,total=2**(32-p),allocated=Math.min(total-6,1+i%7),a=total-5-allocated;
@@ -192,11 +192,11 @@ series('backup-duration',MOD_RECOVERY,'infrastructure','Intermediate',46,DR,'Est
 });
 series('rpo-gap',MOD_RECOVERY,'infrastructure','Intermediate',73,DR,'Evaluate recovery point gap','Actual potentially lost time is incident time minus most recent usable recovery point; compare with the RPO target.',i=>{
  const last=60+i*25,gap=3+i*3,incident=last+gap,target=10+i%4*10,a=gap<=target?'Meets RPO':'Exceeds RPO';
- return R(hms(last)+' to '+hms(incident)+', '+target+'m RPO','Last recoverable point '+hms(last)+' UTC; loss at '+hms(incident)+'; target '+target+' min; same day.','Does the observed recovery gap meet the target?',a,[a==='Meets RPO'?'Exceeds RPO':'Meets RPO','RPO cannot be measured from a recovery point'],'Gap '+gap+' minutes; compare with '+target+' minutes: '+a+'.',{last,incident,target});
+ return R(hms(last)+' to '+hms(incident)+', '+target+'m RPO','Last recoverable point '+hms(last)+' UTC; loss at '+hms(incident)+'; target '+target+' min; same day.','Does the observed recovery gap meet the target?',a+' — gap '+gap+' min vs '+target+' min target',[(a==='Meets RPO'?'Exceeds RPO':'Meets RPO')+' — gap '+gap+' min vs '+target+' min target','Meets RPO — the backup job reported success, so the gap does not matter','Exceeds RPO — any data loss at all breaks every RPO'],'Gap '+gap+' minutes; compare with '+target+' minutes: '+a+'.',{last,incident,target});
 });
 series('rto-restore',MOD_RECOVERY,'infrastructure','Intermediate',73,DR,'Evaluate recovery time objective','Compare the measured end-to-end recovery time against the agreed RTO, including verification if required by the defined service objective.',i=>{
  const detect=5+i,restore=20+i*4,verify=5+i%6,target=45+i%5*15,total=detect+restore+verify,a=total<=target?'Meets RTO':'Exceeds RTO';
- return R(total+' minute recovery vs '+target+' minute target #'+(i+1),'Incident to recovery start '+detect+' min; restoration '+restore+' min; required verification '+verify+' min; RTO '+target+' min.','Does elapsed recovery meet the target?',a,[a==='Meets RTO'?'Exceeds RTO':'Only the restore step matters'],'Total '+detect+' + '+restore+' + '+verify+' = '+total+' minutes. '+a+'.',{detect,restore,verify,target});
+ return R(total+' minute recovery vs '+target+' minute target','Incident to recovery start '+detect+' min; restoration '+restore+' min; required verification '+verify+' min; RTO '+target+' min.','Does elapsed recovery meet the target?',a+' — total '+total+' min vs '+target+' min target',[(a==='Meets RTO'?'Exceeds RTO':'Meets RTO')+' — total '+total+' min vs '+target+' min target','Meets RTO — only the restore step counts, detection and verification are free','Exceeds RTO — verification must be added twice to the total'],'Total '+detect+' + '+restore+' + '+verify+' = '+total+' minutes. '+a+'.',{detect,restore,verify,target});
 });
 series('backup-retention',MOD_RECOVERY,'infrastructure','Intermediate',73,DR,'Estimate full-plus-incremental retention','In this simplified weekly chain, storage is one full copy plus all required incrementals, with no deduplication or compression.',i=>{
  const full=100+i*20,inc=5+i*2,count=2+i%5,a=full+inc*count;
@@ -224,7 +224,7 @@ series('capacity-days',MOD_METRICS,'workflow','Intermediate',81,SRE,'Forecast ca
 });
 series('sql-count',MOD_SQL,'infrastructure','Beginner',82,PG,'Distinguish COUNT(*) from COUNT(column)','COUNT(*) counts rows; COUNT(column) counts rows with non-NULL values in the expression.',i=>{
  const rows=20+i*7,missing=1+i%11,a=rows-missing;
- return R(rows+' rows, '+missing+' NULLs','Table inventory has '+rows+' rows; serial_number is NULL in '+missing+' rows.','Result of SELECT COUNT(serial_number) FROM inventory?',a,[rows,missing,rows+missing],rows+' − '+missing+' = '+a+' non-NULL rows.',{rows,missing});
+ return R(rows+' rows, '+missing+(missing===1?' NULL':' NULLs'),'Table inventory has '+rows+' rows; serial_number is NULL in '+missing+(missing===1?' row':' rows')+'.','Result of SELECT COUNT(serial_number) FROM inventory?',a,[rows,missing,rows+missing],rows+' − '+missing+' = '+a+' non-NULL rows.',{rows,missing});
 });
 series('sql-sum',MOD_SQL,'infrastructure','Beginner',82,PG,'Calculate SQL SUM ignoring NULL','SUM sums non-NULL values; in this case the set has at least one non-NULL value.',i=>{
  const values=[i+1,null,i+4,2*i+8,null],a=values.reduce((n,v)=>n+(v??0),0);
@@ -236,7 +236,7 @@ series('sql-average',MOD_SQL,'infrastructure','Intermediate',82,PG,'Calculate SQ
 });
 series('sql-join',MOD_SQL,'infrastructure','Intermediate',82,'https://www.postgresql.org/docs/current/tutorial-join.html','Predict INNER JOIN row count','An inner equality join emits one matching pair for every combination of rows with a matching non-NULL key.',i=>{
  const left=1+i%5,right=2+i,other=1+i%4,a=left*right;
- return R(left+' × '+right+' matching keys, '+other+' unmatched','Left table has '+left+' rows with key 7 and '+other+' rows with key 8. Right table has '+right+' rows with key 7 only. Join on key.','How many INNER JOIN result rows?',a,[left+right,a+other,left*right+right,left+other],left+' matching left rows × '+right+' right rows = '+a+' pairs; key 8 unmatched.',{left,right,other});
+ return R(left+' × '+right+' matching keys, '+other+' unmatched','Left table has '+left+(left===1?' row':' rows')+' with key 7 and '+other+(other===1?' row':' rows')+' with key 8. Right table has '+right+(right===1?' row':' rows')+' with key 7 only. Join on key.','How many INNER JOIN result rows?',a,[left+right,a+other,left*right+right,left+other],left+(left===1?' matching left row':' matching left rows')+' × '+right+(right===1?' right row':' right rows')+' = '+a+' pairs; key 8 unmatched.',{left,right,other});
 });
 series('python-range',MOD_AUTO,'workflow','Beginner',64,PY,'Predict Python range length','range(start, stop, step) excludes stop. For positive step and start below stop, count = ceil((stop−start)/step).',i=>{
  const start=i,step=2+i%5,stop=start+(i+3)*step-1,a=Math.ceil((stop-start)/step);

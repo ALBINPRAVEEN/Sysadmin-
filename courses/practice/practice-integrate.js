@@ -58,7 +58,7 @@ for(const s of PRACTICE_SERIES){
   const options=wrong.slice(0,3);const correct=id%(options.length+1);
   options.splice(correct,0,c.answer);
   const l=L(s.track,s.level,s.title+' — '+c.label,6,s.rule,
-   [s.rule,'Given: '+c.evidence,'Goal: '+c.question],[],
+   ['Series: '+s.title+'.','Given: '+c.evidence,'Goal: '+c.question],[],
    'Show your calculations or decision rule in the ticket, and check the stated assumptions before applying this in production.',
    'Do not apply a simplified model outside its assumptions, or confuse nominal estimates with measured results.',
    {title:lab.shell,prompt:'Read the command guide first. Then type the command yourself, read the output, and calculate the answer before choosing. The worked solution appears after the knowledge check.',goal:[lab.command],teach:[lab.teach],output:lab.output,hint:'Start with the command in the guide above the terminal.'},

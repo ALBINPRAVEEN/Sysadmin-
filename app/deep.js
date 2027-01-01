@@ -18,7 +18,7 @@ function renderDeep(l){
   const kind=l.practiceOnly?'practice drill':l.conceptOnly?'evidence card':'animated lesson';
   box.innerHTML=
    '<h3>📖 Read this first — '+esc(l.title)+' in plain words</h3>'+
-   '<p>'+esc(l.summary)+' This is a '+kind+' at '+esc(l.level)+' level, about '+l.mins+' minutes. '+
+   '<p>'+esc(l.summary)+' This is '+(kind==='animated lesson'||kind==='evidence card'?'an ':'a ')+kind+' at '+esc(l.level)+' level, about '+l.mins+' minutes. '+
    (nodes.length?'The diagram has '+nodes.length+' parts: <strong>'+esc(nodes.join(' → '))+'</strong>. Follow them in that order; nothing is skipped. ':'')+
    'Read this section slowly, then watch the animation, then do the lab. That order — understand, watch, practise — is how it sticks.</p>'+
    (l.evidence?'<h4>What you are given (the evidence)</h4><p>'+esc(l.evidence)+'</p>':'')+

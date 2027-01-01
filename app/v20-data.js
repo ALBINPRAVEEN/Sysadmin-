@@ -9,7 +9,7 @@ const posFor=(id,n=4)=>hash(id,7)%n;
 function setOptions(l,distractors){
  const answer=l.quiz.opts[l.quiz.a];
  const clean=[...new Set(distractors)].filter(d=>d&&d!==answer).slice(0,3);
- while(clean.length<3)clean.push('Ignore the evidence and make a broad change first, then check what happens.');
+ const FILLERS=['The evidence given does not support that conclusion.','That conclusion needs evidence that is not in this case.','That reverses what the evidence actually shows.'];while(clean.length<3)clean.push(FILLERS[clean.length]);
  const opts=clean.slice();const p=posFor(l.id);opts.splice(p,0,answer);
  l.quiz.opts=opts;l.quiz.a=p;
 }
@@ -39,7 +39,7 @@ for(const s of PRACTICE_SERIES){
 for(const l of LESSONS.filter(x=>!x.module&&!x.practiceOnly)){
  const answer=l.quiz.opts[l.quiz.a];
  let ds=l.quiz.opts.filter((_,i)=>i!==l.quiz.a);
- ds=ds.map(d=>d.length<answer.length*0.55?d.replace(/\.?$/,'')+' — as a blanket rule, without checking the evidence first.':d);
+ ds=ds.map(d=>d.length<answer.length*0.55?d.replace(/\.?$/,'')+' — in every case, without checking the evidence first.':d);
  setOptions(l,ds);
 }
 /* ---- 2. Lab commands: fix broken, diversify, topic-match ---- */
@@ -67,6 +67,10 @@ const FIX_CMD={
  'netstat':'ss -tuln'
 };
 const TOPIC_CMD=[
+ [/cpu|core|thread|processor/i,'powershell','Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors'],
+ [/ram|memory module|dimm/i,'powershell','Get-CimInstance Win32_PhysicalMemory | Select-Object Capacity,Speed'],
+ [/tpm|secure boot|uefi|firmware/i,'powershell','Get-Tpm | Select-Object TpmPresent,TpmReady'],
+ [/kubernetes|pod|deployment/i,'bash','kubectl get pods -n lab -o wide'],
  [/ssh|key pair|known_hosts/i,'bash','ssh -v learner@lab01.example.test'],
  [/ipv6|ndp|slaac/i,'bash','ping6 -c 4 fe80::1%eth0'],
  [/mail|mx|spf|dkim|dmarc|smtp/i,'bash','dig example.com MX +short'],
@@ -86,7 +90,6 @@ const TOPIC_CMD=[
  [/backup|restore|snapshot|retention/i,'bash','restic snapshots --latest 5'],
  [/raid|storage|disk|volume/i,'bash','lsblk -f'],
  [/docker|container|image/i,'bash','docker ps -a'],
- [/kubernetes|pod|deployment/i,'bash','kubectl get pods -n lab -o wide'],
  [/terraform/i,'bash','terraform plan'],
  [/ansible/i,'bash','ansible all -m ping'],
  [/git|branch|commit/i,'bash','git status --short --branch'],
@@ -158,7 +161,7 @@ for(const l of LESSONS){
   cmdCount[cmd]=(cmdCount[cmd]||0)+1;
   l.lab.goal=[cmd];
   l.lab.output=outputFor(l,cmd);
-  if(!l.lab.teach||!l.lab.teach.length)l.lab.teach=['Read-only command: it shows information and changes nothing. Read every line before answering.'];
+  const toolKey=cmd.split(' ')[0].toLowerCase();const teachText=(typeof TOOL_TEACH!=='undefined'&&TOOL_TEACH[toolKey])||'This read-only command shows information and changes nothing. Read every line before answering.';l.lab.teach=[teachText];
  }
 }
 /* SSH / IPv6 / email / Entra lab-skill alignment for core lessons */
@@ -449,9 +452,9 @@ for(const l of LESSONS){
   l.nodes=a;
   const ev=String(l.evidence||l.summary||'').slice(0,110);
   l.steps=[
-   {from:0,to:1,label:'Look at '+a[0][0].toLowerCase()+': '+ev.slice(0,64),detail:ev+' — what exactly does this show about '+l.title.toLowerCase()+'?'},
-   {from:1,to:2,label:'How '+a[1][0].toLowerCase()+' leads to '+a[2][0].toLowerCase(),detail:(l.principle||l.summary)},
-   {from:2,to:3,label:l.practiceOnly?'Work it out, then check '+a[3][0].toLowerCase():'Decide what '+a[2][0].toLowerCase()+' proves, then verify',detail:l.practiceOnly?('Use the '+l.title.toLowerCase()+' model on these inputs, then answer the quick check and run the lab command to verify.'):('Choose the interpretation this '+l.title.toLowerCase()+' evidence supports, rule out the common wrong turn, then run the lab command and answer the quick check.')}
+   {from:0,to:1,label:'Look at the evidence: '+ev.slice(0,64),detail:ev+' — what exactly does this show about “'+l.title+'”?'},
+   {from:1,to:2,label:'How it works: '+a[1][0]+' → '+a[2][0],detail:(l.principle||l.summary)},
+   {from:2,to:3,label:l.practiceOnly?'Work it out, then verify your answer':'Decide what the evidence proves, then verify',detail:l.practiceOnly?('Use the “'+l.title+'” model on these inputs, then answer the quick check and run the lab command to verify.'):('Choose the interpretation this evidence supports, rule out the common wrong turn, then run the lab command and answer the quick check.')}
   ];
  }
 }
@@ -461,11 +464,11 @@ function interleave(ids){
  const kind=id=>{const l=lessonById(id);return l.advancedLab?'X':l.practiceOnly?'D':l.module?'C':'A'};
  const series=id=>lessonById(id).practiceKey||lessonById(id).module||'core';
  while(pool.length){
-  let pick=0;
+  let pick=pool.findIndex(id=>(PREREQ[id]||[]).every(q=>!pool.includes(q)||out.includes(q)));if(pick<0)pick=0;
   const tail=out.slice(-3);
-  const runKind=tail.length===3&&tail.every(id=>kind(id)===kind(tail[0]))?kind(tail[0]):null;
+  const runKind=tail.length===3&&kind(tail[0])!=='A'&&tail.every(id=>kind(id)===kind(tail[0]))?kind(tail[0]):null;
   const tail3=out.slice(-2);
-  const runSeries=tail3.length===2&&tail3.every(id=>series(id)===series(tail3[0]))?series(tail3[0]):null;
+  const runSeries=tail3.length===2&&series(tail3[0])!=='core'&&tail3.every(id=>series(id)===series(tail3[0]))?series(tail3[0]):null;
   if(runKind||runSeries){
    const idx=pool.findIndex(id=>{
     if(runKind&&kind(id)===runKind)return false;
@@ -492,6 +495,7 @@ function interleave(ids){
  const rest=out.filter(id=>!adv.includes(id));
  return [...rest,...adv];
 }
+for(const l of LESSONS)if(l.summary===l.concepts[0])l.concepts[0]='Topic: '+l.title+'.';
 for(const c of COURSES)c.ids=interleave(c.ids);
 const JOURNEY2=COURSES.flatMap(c=>c.ids);
 LEARNING_ORDER.splice(0,LEARNING_ORDER.length,...JOURNEY2);
