@@ -35,7 +35,7 @@ The original 41 lesson IDs are preserved to maintain existing learner progress.
 ## Validation
 Run `node validate.mjs` and `python3 verify-practice.py`. The second test independently calculates all 1,000 answers using Python and SQLite. These are simulated exercises, not a guarantee of exam readiness or a replacement for real equipment.
 
-The independent program was broadly informed by public [Computer Systems Technology program domains](https://www.fanshawec.ca/programs/cty2-computer-systems-technology-co-op/current); no affiliation or academic credit is implied. Certification and lab guides link to vendor resources and indicate retired credentials.
+This independent curriculum is not an accredited degree or an official certification program. Certification and lab guides link to vendor resources and indicate retired credentials.
 
 ## Accuracy and course connections
 All 83 core lesson concepts, steps and quiz explanations and 400 focused case principles/evidence/interpretations were reviewed for the January 2027 revision; the 1,000 applied exercise answers were recomputed independently. Stable IDs preserve progress. The actual course order is validated against every prerequisite. Technical references are supplied for every lesson. The site includes 29 optional hands-on lab exercises, six setup guides and 12 video/illustrated resources; external lab actions have not been run on vendor equipment or charged cloud subscriptions.

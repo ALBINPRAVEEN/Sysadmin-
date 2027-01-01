@@ -1,13 +1,11 @@
 'use strict';
-// Original self-directed program. Broad curricular domains informed by public college
-// program descriptions; no official credit, affiliation, or borrowed syllabus wording.
+// Original self-directed program. No institutional affiliation or academic credit.
 // Foundations should not require advanced courses. Replace inherited, unnecessarily
 // specific prerequisite links with the underlying concepts actually needed.
 Object.assign(PREREQ,{49:[46,45],57:[42],58:[42],61:[26,27],64:[26,27],65:[41,42],66:[31,55],69:[31,35],78:[4,39]});
 for(let id=323;id<=342;id++)PREREQ[id]=[20,21];
 for(let id=463;id<=472;id++)PREREQ[id]=[57];
 sorted.length=0;visiting.clear();for(const id of LEARNING_ORDER)visit(id);LEARNING_ORDER.splice(0,LEARNING_ORDER.length,...sorted);
-const PROGRAM_REFERENCE='https://www.fanshawec.ca/programs/cty2-computer-systems-technology-co-op/current';
 const SEMESTERS=[
  {name:'Foundations',summary:'Understand computers, networks, files and relational data before managing services.'},
  {name:'Core systems',summary:'Build LANs, administer identity, practise secure access and write automation.'},
