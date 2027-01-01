@@ -51,7 +51,7 @@ OSPF areas|OSPF areas constrain link-state topology; area 0 is backbone in typic
 OSPF adjacency|Neighbors require compatible parameters to form full adjacency where expected.|Hello/dead timer mismatch observed|Check compatibility.|Change DNS MX record.
 OSPF cost|OSPF selects paths by accumulated cost.|Path A cost 20, B cost 30 to same destination|A is preferred if other selection rules equal.|Higher cost is always preferred.
 OSPF passive interfaces|Passive configuration suppresses neighbor exchanges on interface while routes may still be advertised.|User LAN passive in OSPF|No OSPF neighbor formation on LAN.|LAN route cannot ever be advertised.
-BGP autonomous systems|BGP exchanges reachability and attributes between autonomous systems.|AS 64512 peers with AS 64513|This is an inter-AS relationship.|AS numbers are TCP ports.
+BGP autonomous systems|BGP exchanges reachability and attributes between autonomous systems (eBGP) and within an AS (iBGP).|AS 64512 peers with AS 64513|This is an inter-AS relationship.|AS numbers are TCP ports.
 BGP AS path|AS_PATH contributes to loop prevention and path selection.|Received path already contains local AS|Normally reject due to loop prevention.|Prefer because local AS is present.
 BGP local preference|Local preference influences outbound path selection within an AS.|Eligible route A local-pref 200; B 100|A is preferred at this decision stage.|Lower local preference always wins.
 BGP prefix filtering|Policies restrict accepted/advertised prefixes to intended routes.|Peer sends unexpected default route|Review and enforce agreed route policy.|Accept all routes blindly.
@@ -78,7 +78,7 @@ DHCP options|DHCP options communicate settings such as gateway and DNS servers.|
 NTP stratum|Stratum indicates distance from a reference source, not guaranteed accuracy.|Two peers stratum 2; one has high delay|Evaluate quality metrics beyond stratum.|Both are necessarily equally accurate.
 SNMP polling and traps|Polling queries devices; traps or informs report events asynchronously.|Monitoring misses event between polls|Consider configured notifications plus polling.|All SNMP messages are poll responses.
 Syslog transport|Syslog message format and transport choices affect delivery and confidentiality.|UDP syslog during congestion|Some messages may be lost.|UDP guarantees delivery.
-HTTP redirect codes|3xx responses direct clients to another target or cache behavior.|HTTP 301 with Location header|Client can follow permanent redirect.|It is an HTTP authentication error.
+HTTP redirect codes|Many 3xx responses direct clients to another URI; other codes such as 304 indicate cache revalidation.|HTTP 301 with Location header|Client can follow permanent redirect.|It is an HTTP authentication error.
 HTTP client versus server errors|4xx typically describes client/request issues; 5xx server-side failures.|API returns 503|Service unavailable condition is indicated.|503 means invalid DNS name.
 TCP receive window|Receiver advertises space for additional data; congestion window is distinct.|Advertised receive window zero|Sender must respect receive flow control.|Network has no Ethernet bandwidth.
 TCP reset versus timeout|RST actively rejects/terminates connection; timeout indicates no timely expected response.|SYN receives RST|Peer or intermediary actively rejected/reset attempt.|No packet response was received.

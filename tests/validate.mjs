@@ -56,7 +56,7 @@ console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realL
 const html=fs.readFileSync('index.html','utf8');
 const worker=fs.readFileSync('sw.js','utf8');
 const cached=vm.runInNewContext(worker.slice(0,worker.indexOf('self.addEventListener'))+'\nASSETS');
-assert.ok(html.indexOf('app/deep.js?v=48')<html.indexOf('app/experience.js?v=48'),'Detailed reading must load before initial lesson routing');
+assert.ok(html.indexOf('app/deep.js?v=49')<html.indexOf('app/experience.js?v=49'),'Detailed reading must load before initial lesson routing');
 const localRefs=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.includes('://'));
 for(const url of localRefs){assert.ok(cached.includes(url),'Missing offline asset: '+url);}
 for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing static asset: '+url);}
@@ -146,7 +146,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v48')&&html.includes('?v=48')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v49')&&html.includes('?v=49')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -236,7 +236,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=48')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v48'),'v47 cache');
+ assert.ok(html2.includes('?v=49')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v49'),'v47 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -320,7 +320,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const app6=fs.readFileSync('app/app.js','utf8'),html6=fs.readFileSync('index.html','utf8'),
   pages6=fs.readFileSync('app/pages.js','utf8'),v20ui=fs.readFileSync('app/v20-ui.js','utf8'),
   devCss6=fs.readFileSync('assets/dev.css','utf8'),sw6=fs.readFileSync('sw.js','utf8');
- assert.ok(sw6.includes('sysadmin-academy-v48')&&html6.includes('?v=48'),'v47 cache/assets');
+ assert.ok(sw6.includes('sysadmin-academy-v49')&&html6.includes('?v=49'),'v47 cache/assets');
  assert.ok(app6.includes('syncPlayControls')&&app6.includes('↺ REPLAY')&&app6.includes('▶ RESUME'),'v47 end/resume controls');
  assert.ok(app6.includes('animToastShown')&&app6.includes('function hideToast'),'v47 toast once + cleared on navigation');
  assert.ok(!app6.includes('star-total')&&!html6.includes('active-chip'),'v47 duplicate badges removed');

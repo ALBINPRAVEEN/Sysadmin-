@@ -104,19 +104,19 @@ LESSONS[18].diagramNote='Two separate private LANs connected through encrypted t
 LESSONS[19].staticDiagram=true;
 
 /* Full path rule: Client -> Switch -> Router -> Firewall -> Internet -> Server,
-   and the reply travels back the same way. No hop is ever skipped. */
+   This is one illustrative path; real routes and device placement vary. */
 const FULL_PATH_NODES=[['Client','192.168.1.42'],['Switch','Layer 2 · MAC table'],['Router','gateway 192.168.1.1'],['Firewall','policy check'],['Internet','ISP + backbone hops'],['Server','203.0.113.10 (example)']];
 const FULL_PATH_TOPOLOGY=[[0,1],[1,2],[2,3],[3,4],[4,5]];
 function fullPath(id,steps,note){LESSONS[id].nodes=FULL_PATH_NODES.map(n=>[...n]);LESSONS[id].topology=FULL_PATH_TOPOLOGY.map(n=>[...n]);LESSONS[id].steps=steps;LESSONS[id].diagramNote=note}
 fullPath(0,[
  S(0,1,'1 · Client sends','Your device builds the packet. Destination IP is the server; the Ethernet frame is addressed to the gateway MAC, because the server is on another network.'),
- S(1,2,'2 · Switch forwards','The switch reads the destination MAC and forwards the frame only to the router port. It never changes the IP packet.'),
+ S(1,2,'2 · Switch forwards','A Layer 2 switch forwards a known unicast frame to the learned destination port; an unknown destination may be flooded within the VLAN.'),
  S(2,3,'3 · Router forwards','The router reads the destination IP, picks the best route (longest prefix match), decrements TTL, and builds a new frame toward the firewall.'),
- S(3,4,'4 · Firewall checks','The firewall checks policy: is this traffic allowed out? Stateful firewalls remember the connection so the reply is allowed back.'),
+ S(3,4,'4 · Firewall checks','The firewall checks policy: is this traffic allowed out? A stateful firewall can allow matching return traffic according to policy.'),
  S(4,5,'5 · Internet carries it','ISP and backbone routers forward the packet hop by hop. Each router only needs the next hop, not the whole path.'),
- S(5,4,'6 · Server replies','The server answers. The reply destination is your public address (after NAT, the firewall/router maps it back to your device).'),
+ S(5,4,'6 · Server replies','The server replies to the source address it observed. In an IPv4 PAT setup this is a translated public address; a routed public client needs no NAT.'),
  S(4,3,'7 · Reply crosses the Internet','Back through the backbone toward your network. The return route can differ from the outward route.'),
- S(3,2,'8 · Firewall allows the reply','The firewall recognises the established connection and lets the reply in. Unsolicited inbound traffic would be blocked.'),
+ S(3,2,'8 · Firewall allows the reply','The firewall checks the reply against session state and policy. Unsolicited inbound connections require their own allowed policy.'),
  S(2,1,'9 · Router delivers locally','The router frames the packet for your device MAC and hands it to the switch.'),
  S(1,0,'10 · Switch delivers to client','The switch forwards to your port. TCP reassembles the ordered byte stream; TLS decrypts; the browser renders.')],
  'Every packet follows Client → Switch → Router → Firewall → Internet → Server, and the reply returns in reverse. 203.0.113.10 is a documentation example address, not a real host.');

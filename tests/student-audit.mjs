@@ -33,14 +33,18 @@ try{
   for(const id of samples){await page.goto(base+'/#lesson/'+id);await page.locator('#deepDive h3').waitFor();await scan(theme+':lesson-'+id)}
  }
  await page.setViewportSize({width:390,height:844});
- for(const route of routes){await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);await scan('phone:'+route)}
- for(const id of [first,...samples.slice(1,3)]){await page.goto(base+'/#lesson/'+id);await scan('phone:lesson-'+id)}
+ for(const theme of ['light','dark']){
+ await page.goto(base+'/#page/home');const light=await page.locator('body').evaluate(b=>b.classList.contains('light'));if(light!==(theme==='light'))await page.locator('#themeBtn').click();
+ for(const route of routes){await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);await scan('phone:'+theme+':'+route)}
+ for(const id of [first,...samples.slice(1,3)]){await page.goto(base+'/#lesson/'+id);await scan('phone:'+theme+':lesson-'+id)}
+ }
  // Keyboard-only journey: from home, skip link lands on content, open first lesson,
  // navigate its stepper, and ensure the interactive controls are named and reachable.
  await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/#page/home');
- await page.keyboard.press('Tab');const skip=await page.evaluate(()=>document.activeElement?.id);console.log('KEYBOARD FIRST FOCUS:',skip);
+ await page.locator('#skipLink').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement?.id),'home');console.log('KEYBOARD SKIP: focused visible home main without changing route.');
  await page.locator('#continueBtn').focus();await page.keyboard.press('Enter');
  assert.match(await page.locator('#lessonTitle').textContent(),/Computers, operating systems/);
+ await page.locator('#skipLink').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement?.id),'main');assert.match(page.url(),/#lesson\//);
  const target=page.locator('#termInput');await target.focus();assert.equal(await target.evaluate(e=>document.activeElement===e),true);
  await target.fill('hostname');await target.press('Enter');assert.match(await page.locator('#termOut').textContent(),/Step 1\//);
  console.log('KEYBOARD STUDENT JOURNEY: lesson opens with Enter; simulated terminal accepts input and Enter.');
