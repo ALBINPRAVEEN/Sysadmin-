@@ -117,5 +117,12 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v21')&&html.includes('?v=21'),'v21 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v22')&&html.includes('?v=22'),'v22 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
+
+/* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
+   packet at Client on Offer, no trail/label). Motion on by default, toggle off. */
+assert.ok(appSrc.includes('packetMotionOn')&&!appSrc.includes('if(REDUCED){state.animMs=0;drawPacket'),'no reduced-motion teleport');
+assert.ok(html.includes('id="motionBtn"'),'motion toggle in playbar');
+assert.ok(uiSrc.includes('sysadmin-academy-packetMotion'),'concept marker follows motion toggle');
+console.log('PASS: v22 packet travels along line even with OS reduced-motion; Motion toggle can turn it off.');

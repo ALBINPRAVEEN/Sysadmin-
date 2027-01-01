@@ -109,12 +109,12 @@ if(typeof TERM_OUTPUT!=='undefined'){
 (function(){
  const region=document.querySelector('#conceptVisual');if(!region)return;
  let raf=null,token=0;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=()=>{try{return JSON.parse(localStorage.getItem('sysadmin-academy-packetMotion'))===false}catch{return false}}; // same Motion toggle as packet; OS reduced-motion no longer hides travel
  function travel(){
   const my=++token;cancelAnimationFrame(raf);
   region.querySelectorAll('.concept-dot').forEach(d=>d.remove());
   const nodes=[...region.querySelectorAll('.concept-node')];
-  if(reduced||nodes.length<2||region.hidden)return;
+  if(reduced()||nodes.length<2||region.hidden)return;
   const dot=document.createElement('div');dot.className='concept-dot';dot.setAttribute('aria-hidden','true');
   region.appendChild(dot);
   const centre=el=>{const r=el.getBoundingClientRect(),c=region.getBoundingClientRect();

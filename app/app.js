@@ -10,6 +10,12 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 function save(){store.set('done',[...state.done]);store.set('bookmarks',[...state.bookmarks]);store.set('quiz',[...state.quizDone]);store.set('lab',[...state.labDone]);store.set('rooms',[...state.roomDone]);store.set('lesson',state.lesson)}
 function xp(){return state.quizDone.size*20+state.labDone.size*30+state.roomDone.size*15}
 const REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Packet travel is the lesson itself and only runs when the learner presses
+   PLAY or STEP, so it is ON by default even if the OS asks for reduced
+   motion (that setting used to teleport the packet node-to-node with no
+   trail or label). Learners can turn it off with the Motion button;
+   reduced-motion still disables decorative pulse + smooth scrolling. */
+const packetMotionOn=()=>store.get('packetMotion',true)!==false;
 const scrollBehavior=()=>REDUCED?'auto':'smooth';
 let reviewQueue=store.get('review',{});const REVIEW_DAYS=[1,3,7,14,30];
 function scheduleReview(id,correct){const now=Date.now(),cur=reviewQueue[id];if(correct&&cur&&cur.stage>=REVIEW_DAYS.length-1){delete reviewQueue[id];store.set('review',reviewQueue);toast('Review graduated 🎓 you remembered it at the longest gap');return}const stage=correct?Math.min(REVIEW_DAYS.length-1,(cur?.stage||0)+1):0;reviewQueue[id]={stage,due:now+REVIEW_DAYS[stage]*86400000};store.set('review',reviewQueue)}
@@ -138,19 +144,25 @@ function movePacket(from,to){
     pausing at every intermediate device. Direction arrow + trail show where
     it is going and where it has been. */
  let pts=route.map(n=>packetXY(n));
+ let ptsNodes=[...route]; // node index at each point (null = join point)
  const cur=state.packetPos?[...state.packetPos]:null;
  const selfStep=from===to;
- if(selfStep){const [x,y]=pts[0];pts=[[x,y],[x+52,y-44],[x,y-58],[x-52,y-44],[x,y]]}
+ if(selfStep){const [x,y]=pts[0];pts=[[x,y],[x+52,y-44],[x,y-58],[x-52,y-44],[x,y]];ptsNodes=[from,null,null,null,to]}
  else if(cur&&Math.hypot(cur[0]-pts[0][0],cur[1]-pts[0][1])>2){
    // Join smoothly from current position to this step's start.
    // Sequence view: travel down the lifeline first, then across the arrow.
-   if(state.view==='sequence')pts=[cur,[cur[0],pts[0][1]],...pts];
-   else pts=[cur,...pts];
+   if(state.view==='sequence'){pts=[cur,[cur[0],pts[0][1]],...pts];ptsNodes=[state.packetNode,null,...ptsNodes]}
+   else{pts=[cur,...pts];ptsNodes=[state.packetNode,...ptsNodes]}
  }
  const routeEdges=new Set();for(let i=0;i<route.length-1;i++)routeEdges.add(pairKey(route[i],route[i+1]));
  $$('#stageSvg .edge').forEach(e=>e.classList.toggle('route',routeEdges.has(e.dataset.pair)));
  const pace=PACE[+$('#speedSel').value]||PACE[6500];
- if(REDUCED){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;showHop(to,true);return}
+ const nodeNames0=lessonNodes(l).map(n=>n[0]);
+ if(!packetMotionOn()){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;$('#packet').dataset.dir='✔';
+  const svg0=$('#stageSvg'),NS0='http://www.w3.org/2000/svg';let tr0=svg0.querySelector('#packetTrail');
+  if(!tr0){tr0=document.createElementNS(NS0,'path');tr0.id='packetTrail';tr0.setAttribute('class','packet-trail');svg0.appendChild(tr0)}
+  tr0.setAttribute('d','M '+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L '));
+  showHop(to,true);setTravelLabel('✔ Arrived at '+nodeNames0[to]+' (motion off — dotted trail shows the path)');return}
  // Segments: travel time scales with distance (slow, readable), dwell at hops.
  const segs=[];let duration=0;
  for(let i=0;i<pts.length-1;i++){
@@ -160,8 +172,8 @@ function movePacket(from,to){
    const isLast=i===pts.length-2;
    const dwell=isLast?0:pace.dwell;
    segs.push({a:pts[i],b:pts[i+1],len,travel,dwell,start:duration,
-     nodeAfter:selfStep?null:(route[Math.min(i+1,route.length-1)]??null),
-     edge:(route[i]!=null&&route[i+1]!=null)?pairKey(route[i],route[i+1]):null});
+     nodeFrom:ptsNodes[i]??null,nodeAfter:selfStep?null:(ptsNodes[i+1]??null),
+     edge:(ptsNodes[i]!=null&&ptsNodes[i+1]!=null&&ptsNodes[i]!==ptsNodes[i+1])?pairKey(ptsNodes[i],ptsNodes[i+1]):null});
    duration+=travel+dwell;
  }
  if(!segs.length){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;return}
@@ -199,8 +211,9 @@ function movePacket(from,to){
   $$('#stageSvg .edge').forEach(e=>e.classList.toggle('active',!!seg.edge&&e.dataset.pair===seg.edge&&!inDwell));
   const segIdx=segs.indexOf(seg);
   if(segIdx!==lastSeg){lastSeg=segIdx;
-   const aName=nodeNames[route[segIdx]],bName=nodeNames[route[segIdx+1]];
-   if(aName&&bName)setTravelLabel((netStep?'📦 Packet travelling: ':'● Moving: ')+aName+' → '+bName)}
+   const aName=seg.nodeFrom!=null?nodeNames[seg.nodeFrom]:null,bName=seg.nodeAfter!=null?nodeNames[seg.nodeAfter]:null;
+   if(aName&&bName)setTravelLabel((netStep?'📦 Packet travelling: ':'● Moving: ')+aName+' → '+bName);
+   else if(bName)setTravelLabel((netStep?'📦 Packet travelling → ':'● Moving → ')+bName)}
   if(inDwell&&seg.nodeAfter!=null&&seg.nodeAfter!==lastHop){lastHop=seg.nodeAfter;showHop(seg.nodeAfter);
    setTravelLabel('⏸ Paused at '+nodeNames[seg.nodeAfter]+' — read what happens here')}
   if(elapsed<duration)state.packetRaf=requestAnimationFrame(frame);
@@ -494,6 +507,9 @@ $('#viewSequenceBtn').onclick=()=>{state.view='sequence';renderStage(LESSONS[sta
 $('#restartBtn').onclick=()=>{stopPlay();setStep(-1)};
 $('#prevStepBtn').onclick=()=>{stopPlay();setStep(state.step-1)};
 $('#nextStepBtn').onclick=()=>{stopPlay();setStep(state.step+1)};
+const motionBtn=$('#motionBtn');
+function syncMotionBtn(){if(!motionBtn)return;const on=packetMotionOn();motionBtn.textContent='Motion: '+(on?'On':'Off');motionBtn.setAttribute('aria-pressed',String(on))}
+if(motionBtn){syncMotionBtn();motionBtn.onclick=()=>{store.set('packetMotion',!packetMotionOn());syncMotionBtn();toast(packetMotionOn()?'Packet motion on — it travels along the line':'Packet motion off — dotted trail shows the path');setStep(state.step)}}
 $('#speedSel').onchange=e=>toast('Pace: '+((PACE[+e.target.value]||{}).label||'Learning')+' — pauses at every hop');
 $('#completeBtn').onclick=completeLesson;
 $('#bookmarkBtn').onclick=()=>{const id=state.lesson;state.bookmarks.has(id)?state.bookmarks.delete(id):state.bookmarks.add(id);save();$('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';$('#bookmarkBtn').setAttribute('aria-pressed',state.bookmarks.has(id));renderList();toast(state.bookmarks.has(id)?'Bookmarked ★':'Bookmark removed')};
