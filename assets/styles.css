@@ -499,3 +499,41 @@ button,.chip-btn,.catalog-item,.room-chip{min-height:44px}
 @media(max-width:680px){.concept-dot{min-width:98px;padding:8px 11px;font-size:13px}}
 @media(max-width:680px){.packet{font-size:14px!important;padding:8px 12px!important;min-width:102px}
  .travel-label{font-size:13px;padding:7px 12px;top:8px}}
+
+/* v23 clean, simple, beginner-first UI + one packet style everywhere */
+.academy-home{max-width:1280px}
+.home-section{border-radius:22px;padding:28px}
+.welcome{padding:28px 0 36px}
+.start-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.start-card{display:grid;gap:8px;text-align:left;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--panel2);color:var(--text);min-height:150px}
+.start-card strong{font-size:19px}.start-card span{color:var(--muted);line-height:1.5}.start-card em{color:var(--accent2);font-style:normal;font-weight:800}
+.start-card:hover,.start-card:focus-visible{border-color:var(--accent2);transform:translateY(-2px)}
+.learn-loop{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.learn-loop span{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-weight:700}
+.learn-loop b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff}
+.simple-note{font-size:16px}
+.cheat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.cheat-card{border:1px solid var(--line);border-radius:18px;background:var(--panel2);padding:18px}
+.cheat-card h3{margin:0 0 12px;font-size:19px}
+.cheat-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.cheat-row code{font:700 14px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;color:#ffe066}
+body.light .cheat-row code{color:#7c2d12}
+.cheat-row span{color:var(--muted);font-size:14px}
+.check-row{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;line-height:1.45}
+.check-row input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent2)}
+/* Simple home: hide advanced/dense sections until Show everything */
+body.simple-home #fullTimeSection,body.simple-home #certSection,body.simple-home #cloudSetup,
+body.simple-home #mediaSection{display:none}
+body.simple-home .welcome-actions #fullTimeStart{display:none}
+/* One packet model everywhere: stage, sequence, concept, hands-on actors */
+.packet,.concept-dot{background:linear-gradient(180deg,#ffe066,#ffb703)!important;color:#1a1200!important;border:3px solid #fff!important;border-radius:14px!important;font-weight:900!important;box-shadow:0 0 0 4px rgba(255,183,3,.45),0 10px 28px rgba(0,0,0,.5),0 0 30px rgba(255,183,3,.8)!important}
+.concept-node{border-radius:16px}
+.concept-link span:first-child{color:#ffb703;font-size:24px;font-weight:900}
+.lab-actors>div{border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.seq-msg.active path{stroke:#ffb703;stroke-width:4}
+.seq-msg.active text{fill:#ffe066;font-weight:800}
+body.light .seq-msg.active text{fill:#7c2d12}
+@media(max-width:1000px){.start-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cheat-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.home-section{padding:18px}.start-grid{grid-template-columns:1fr}.start-card{min-height:0}.cheat-row{grid-template-columns:1fr auto}.cheat-row span{grid-column:1/-1;order:3}.learn-loop span{flex:1 1 42%;justify-content:center}}
+
+.official-card p{margin:.35rem 0}.official-card .chip-btn{display:inline-block;margin-top:.4rem;text-decoration:none}

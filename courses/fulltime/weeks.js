@@ -145,7 +145,7 @@ Final defence and review|Demonstrate the environment, show proof of each accepta
 // Each week starts at a named lesson; reading is the journey slice from that
 // lesson to the next week's starting lesson, so cards/drills land in the week
 // that teaches them.
-const WEEK_ANCHORS={SA101:[41,50,42,65,36],SA102:[43,7,1,8,2,3,3],SA103:[26,26,27,27,27],
+const WEEK_ANCHORS={SA101:[41,50,42,65,36],SA102:[43,7,1,2,6,8,3],SA103:[26,26,27,27,27],
  SA203:[20,21,22,23],SA302:[1483,1484,37,80,38],SA202:[31,1485,33,34,66,67],SA204:[32,64,64,58],
  SA201:[4,16,17,9,10,11],SA603:[1487,1487,1487,53,53],SA301:[12,13,5,18,54,19,74,75,75,75],
  SA303:[24,25,71,71,71],SA401:[35,35,35,35,35,69],SA402:[60,28,29,62,63,30],SA403:[39,39,79,79,79],

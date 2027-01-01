@@ -42,7 +42,7 @@ Windows proxy settings|Application and WinHTTP proxy settings can differ.|Browse
 Printer drivers and ports|Queues reference drivers and ports; jobs may be blocked by either.|Queue points to old printer IP|Check approved port configuration.|Reinstall Windows for every printer fault.
 Accessibility and support|Assistive features and user preferences should survive support changes.|User relies on screen reader and large text|Preserve accommodations during troubleshooting.|Reset all settings without consulting the user.
 `);
-modulePack('Active Directory identity administration','windows','Intermediate',31,'https://learn.microsoft.com/windows-server/identity/ad-ds/',`
+modulePack('Active Directory identity administration','windows','Intermediate',31,'https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview',`
 Forest and domain boundaries|A forest shares schema and configuration; domains partition directory objects.|Two domains share one forest|They share forest-wide schema.|Each necessarily has its own forest schema.
 Organizational units|OUs organize directory objects for delegation and Group Policy scope.|Computers moved into Workstations OU|OU-linked policy and delegated scope can change.|Their IP subnet automatically changes.
 AD object attributes|Directory objects carry attributes such as distinguished name and account names.|User DN changes after OU move|The directory object's name/path changed.|The user's SID necessarily changes.

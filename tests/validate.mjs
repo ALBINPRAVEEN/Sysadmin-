@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const ctx=vm.createContext({});
 const lessons=fs.readFileSync('courses/core/lessons.js','utf8'),curriculum=fs.readFileSync('courses/core/curriculum.js','utf8'),app=fs.readFileSync('app/app.js','utf8'),experience=fs.readFileSync('app/experience.js','utf8');
-const expansion=['courses/core/accuracy.js','courses/specialist/expansion.js','courses/specialist/pack-foundations.js','courses/specialist/pack-windows.js','courses/specialist/pack-network.js','courses/specialist/pack-security.js','courses/specialist/pack-platforms.js','courses/specialist/expansion-integrate.js','courses/practice/practice.js','courses/practice/practice-integrate.js','courses/college.js','app/v20-data.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+const expansion=['courses/core/accuracy.js','courses/specialist/expansion.js','courses/specialist/pack-foundations.js','courses/specialist/pack-windows.js','courses/specialist/pack-network.js','courses/specialist/pack-security.js','courses/specialist/pack-platforms.js','courses/specialist/expansion-integrate.js','courses/practice/practice.js','courses/practice/practice-integrate.js','courses/college.js','app/v20-data.js','app/v23.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 const term=app.slice(app.indexOf('const TERM_OUTPUT='),app.indexOf('function renderCmdGuide'));
 const commandSetup=experience.slice(experience.indexOf('const commands='),experience.indexOf('const originalOpen='));
 vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('diagrams/concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS,PRACTICE_SERIES,PRACTICE_GROUPS,COURSES,COURSE_BY_ID,lessonById};',ctx);
@@ -64,14 +64,14 @@ console.log('PASS: all HTML and manifest references exist and are included in th
 vm.runInContext(fs.readFileSync('courses/fulltime/weeks.js','utf8')+'\n'+fs.readFileSync('courses/fulltime/interviews.js','utf8')+'\nglobalThis.fullTime={FULLTIME_WEEKS,INTERVIEW_CASES};',ctx);
 const {FULLTIME_WEEKS:weeks,INTERVIEW_CASES:interviews}=ctx.fullTime;
 assert.equal(weeks.length,140);
-assert.deepEqual([1,2,3,4,5,6,7].map(i=>weeks.filter(w=>w.term===i).length),[21,21,20,20,23,15,20]);
+assert.deepEqual([1,2,3,4,5,6,7].map(i=>weeks.filter(w=>w.term===i).length),[21,21,23,17,23,15,20]);
 assert.equal(new Set(weeks.map(w=>w.title)).size,140);
 assert.equal(new Set(weeks.map(w=>w.lab)).size,140);
 assert.ok(weeks.every((w,i)=>w.week===i+1&&w.lab.length>30&&w.evidence.length>20&&Courses.some(c=>c.code===w.course&&c.term===w.term)));
 assert.deepEqual(Array.from(weeks.flatMap(w=>w.ids)),Array.from(ordered),'Weekly reading must preserve complete prerequisite-safe course order');
-assert.equal(interviews.length,32);
+assert.equal(interviews.length,60);
 assert.ok(interviews.every(i=>i.length===4&&i[0].length>2&&i.slice(1).every(x=>x.length>10)));
-console.log('PASS: 140 unique weekly lab/project briefs at 5-7 guided hours a week, all readings assigned in course order, 32 interview/practical cases.');
+console.log('PASS: 140 unique weekly lab/project briefs at 5-7 guided hours a week, all readings assigned in course order, 60 interview/practical cases.');
 vm.runInContext('const courseOf=code=>COURSES.find(c=>c.code===code);'+fs.readFileSync('courses/fulltime/timing.js','utf8')+'\nglobalThis.timing={LAB_TIME_RANGES,SETUP_TIME_RANGES,MEDIA_STUDY_RANGES,SCENARIO_TIME_RANGES,total:readingMinutes(LESSONS.map(l=>l.id)),planned:COURSES.reduce((n,c)=>n+courseHours(c.code).totalLo,0),plannedHi:COURSES.reduce((n,c)=>n+courseHours(c.code).totalHi,0),kinds:KIND_COUNTS};',ctx);
 const timings=ctx.timing;
 assert.equal(timings.total,L.reduce((n,l)=>n+l.mins,0));
@@ -117,7 +117,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v22')&&html.includes('?v=22'),'v22 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v23')&&html.includes('?v=23'),'v23 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -126,3 +126,17 @@ assert.ok(appSrc.includes('packetMotionOn')&&!appSrc.includes('if(REDUCED){state
 assert.ok(html.includes('id="motionBtn"'),'motion toggle in playbar');
 assert.ok(uiSrc.includes('sysadmin-academy-packetMotion'),'concept marker follows motion toggle');
 console.log('PASS: v22 packet travels along line even with OS reduced-motion; Motion toggle can turn it off.');
+
+/* v23 beginner/simple/question-validity/course-arrangement */
+for(const l of L){assert.equal(new Set(l.quiz.opts.map(o=>o.toLowerCase().trim())).size,4,'unique options: '+l.id);
+ assert.ok(!l.quiz.opts.some(o=>o.includes('blanket rule')),'no filler cue: '+l.id)}
+const animPos=posCount(L.filter(l=>!l.module&&!l.practiceOnly));
+for(const v of Object.values(animPos))assert.ok(v>=25&&v<=40,'balanced animated answers '+JSON.stringify(animPos));
+for(const c of Courses)if(c.term<=2)assert.ok(!c.ids.some(id=>lessonById(id).advancedLab),'no advanced lab in beginner course '+c.code);
+assert.equal(Courses.map(c=>c.code).join(','),['SA101','SA102','SA103','SA203','SA302','SA202','SA603','SA204','SA201','SA301','SA303','SA104','SA401','SA402','SA403','SA404','SA501','SA502','SA503','SA601','SA602','SA701'].join(','));
+const ui23=fs.readFileSync('app/v23.js','utf8');
+assert.ok(ui23.includes('START HERE')&&ui23.includes('CHEAT SHEETS')&&ui23.includes('REAL-WORLD CHECKLISTS')&&ui23.includes('simple-home'));
+assert.ok(cssSrc.includes('.start-card')&&cssSrc.includes('body.simple-home'));
+assert.ok(ui23.includes('officialLabs')&&ui23.includes('developer.cisco.com/sandbox')&&ui23.includes('netacad.com/courses/packet-tracer')&&ui23.includes('learn.microsoft.com/en-us/labs'),'official vendor lab links');
+assert.ok(!JSON.stringify(lessons).includes('windows-server-backup/')&&!JSON.stringify(lessons).includes('identity/ad-ds/\''),'broken Microsoft reference links fixed');
+console.log('PASS: v23 unique options, no filler cue, balanced animated answers, beginner course order, simple UI content.');

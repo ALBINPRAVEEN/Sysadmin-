@@ -169,16 +169,16 @@ course('SA101',1,'Computer systems and desktop support','Hardware, Windows clien
  ['Explain CPU, RAM, storage, boot and device roles.','Use a systematic diagnosis and document meaningful evidence.','Recognize safe recovery and hardware replacement decisions.'],[],[41,50,42,44,65,36],['Computer hardware and desktop diagnostics','Windows desktop and support'],[],
  'Inventory a disposable workstation: document OS, CPU, storage, drivers and three read-only health checks; write a one-page support ticket with symptoms, evidence and verification.');
 course('SA102',1,'Network foundations and addressing','From local Ethernet frames to routable IPv4 networks.',
- ['Explain Ethernet, IP, transport and application layers.','Calculate subnet ranges, host capacity and prefix sizes.','Interpret reachability and transfer measurements without overclaiming.'],[],[43,0,7,1,8,2,51,52,6,3],[],['ipv4-hosts','ipv4-network','ipv4-broadcast','ipv4-host-range','prefix-fit','equal-subnets','wire-speed','packet-loss'],
+ ['Explain Ethernet, IP, transport and application layers.','Calculate subnet ranges, host capacity and prefix sizes.','Interpret reachability and transfer measurements without overclaiming.'],[],[43,0,7,1,2,6,3,8,51,52],[],['ipv4-hosts','ipv4-network','ipv4-broadcast','ipv4-host-range','prefix-fit','equal-subnets','wire-speed','packet-loss'],
  'Design a two-subnet fictional office. Record network, host range, gateway, DNS and allowed services; test representative reachability in the browser lab.');
 course('SA103',1,'Linux shell and file access','Learn shell navigation and foundational Unix authorization.',
  ['Navigate files and inspect metadata without changing data.','Interpret ordinary file permissions and creation masks.','Explain safe privilege use and archive integrity.'],['SA101'],[26,27],['Linux files and shell tools'],['mode-decode','umask-file','umask-dir'],
  'In a disposable Linux VM or mocked filesystem, create a directory plan; document owner/group permissions and show why a restrictive mask is appropriate.');
-course('SA104',4,'Relational data and SQL','Learn how structured data, relationships and read queries work.',
+course('SA104',3,'Relational data and SQL','Learn how structured data, relationships and read queries work.',
  ['Explain tables, keys and transactions.','Read SQL queries and distinguish NULL from zero.','Interpret aggregate and join results.'],['SA103'],[57,82],[],['sql-count','sql-sum','sql-average','sql-join'],
- 'Create or sketch a small inventory and ticket database. Include primary/foreign keys and three read-only queries; verify expected results.');
+ 'Create or sketch a small inventory and ticket database. Include primary/foreign keys and three read-only queries; verify expected results.',DBOPS.slice(0,4));
 course('SA201',2,'Campus networking','Switches, VLANs, routing and wireless design.',
- ['Reason about access, trunk and isolation boundaries.','Explain redundancy, loop prevention and link aggregation.','Interpret IPv6 prefix allocation and WLAN behavior.'],['SA102','SA204'],[4,5,17,9,10,11,16],['Enterprise switching and wireless'],['ipv6-subnets'],
+ ['Reason about access, trunk and isolation boundaries.','Explain redundancy, loop prevention and link aggregation.','Interpret IPv6 prefix allocation and WLAN behavior.'],['SA102'],[4,5,17,9,10,11,16],['Enterprise switching and wireless'],['ipv6-subnets'],
  'Design a small campus LAN with two VLANs, an uplink and redundant paths. Identify root bridge intent, trunk rules and safe verification.');
 course('SA202',2,'Directory and endpoint administration','Windows identity, endpoint policy and network service foundations.',
  ['Distinguish directory identities from device and resource permissions.','Explain domains, OUs, group scopes and policy assignment.','Diagnose directory discovery, DNS and share access.'],['SA101','SA102','SA203'],[31,1485,33,68,1486,1488,1489,34,66,67],['Active Directory identity administration'],['access-intersection'],
@@ -209,7 +209,7 @@ course('SA403',4,'Infrastructure automation','Declarative configuration, control
  'Draft a versioned inventory and declarative deployment configuration for two lab hosts. Review planned changes, secrets handling and rollback.',[],[443,444,445,446,447,448,449,461]);
 course('SA404',5,'Database service administration','Constraint behavior, maintenance, backups and performance.',
  ['Reason about keys, indexes and concurrent access.','Explain maintenance, WAL retention and connection pooling.','Design scoped database access and safe query habits.'],['SA104','SA402'],[],[],[],
- 'Design a database maintenance checklist, explain how to detect blocking or excessive WAL growth, and plan a tested recovery; avoid modifying production.',DBOPS.slice(0,10));
+ 'Design a database maintenance checklist, explain how to detect blocking or excessive WAL growth, and plan a tested recovery; avoid modifying production.',DBOPS.slice(4,10));
 course('SA501',5,'Storage and disaster recovery','Capacity, redundancy, recovery and data consistency.',
  ['Calculate nominal RAID and pool capacity.','Evaluate recovery time and recovery point targets.','Explain why replication and snapshots do not replace independent backups.'],['SA402','SA404'],[45,46,73,49],['Storage and virtualization administration','Backup recovery and high availability'],['raid5-capacity','raid6-capacity','raid10-capacity','vm-fit','thin-headroom','backup-duration','rpo-gap','rto-restore','backup-retention'],
  'Design a protected storage and backup plan for a fictional organization. Calculate capacity, define RPO/RTO, describe restore drill and failover safeguards.');
@@ -232,12 +232,12 @@ course('SA701',7,'Integrated enterprise capstone','Apply the program to a realis
  ['Combine network, identity, server, cloud, security and recovery design.','Defend operational tradeoffs with evidence.','Produce a professional handover and verification checklist.'],['SA501','SA502','SA503','SA601','SA602','SA603','SA303'],[40,59],[],[],
  'Build or document a small isolated enterprise lab. Complete the six capstone deliverables and all relevant scenarios. A real lab is encouraged but not required; never expose real secrets.');
 // Identity/security fundamentals precede directory administration within level 2.
-const COURSE_ORDER=['SA101','SA102','SA103','SA203','SA302','SA202','SA204','SA201','SA603','SA301','SA303','SA401','SA402','SA403','SA104','SA404','SA501','SA502','SA503','SA601','SA602','SA701'];
+const COURSE_ORDER=['SA101','SA102','SA103','SA203','SA302','SA202','SA603','SA204','SA201','SA301','SA303','SA104','SA401','SA402','SA403','SA404','SA501','SA502','SA503','SA601','SA602','SA701'];
 COURSES.sort((a,b)=>COURSE_ORDER.indexOf(a.code)-COURSE_ORDER.indexOf(b.code));
 const COURSE_BY_ID=new Map();
 for(const c of COURSES)for(const id of c.ids){if(COURSE_BY_ID.has(id))throw Error('Lesson assigned twice: '+id);COURSE_BY_ID.set(id,c.code);lessonById(id).course=c.code;}
 // One beginner journey: course order, each card/drill after the lesson that teaches it.
-const CORE_ORDER=[41,50,42,44,65,36,43,0,7,1,8,2,51,52,6,3,26,27,20,55,21,22,23,72,70,1483,1484,37,80,38,31,1485,33,68,1486,1488,1489,34,66,67,32,64,58,4,5,17,9,10,11,16,1487,53,12,13,14,18,54,19,74,75,24,25,71,35,69,60,28,29,61,62,63,30,39,79,57,82,45,46,73,49,15,78,81,56,76,47,48,77,40,59];
+const CORE_ORDER=[41,50,42,44,65,36,43,0,7,1,2,6,3,8,51,52,26,27,20,55,21,22,23,72,70,1483,1484,37,80,38,31,1485,33,68,1486,1488,1489,34,66,67,32,64,58,4,5,17,9,10,11,16,1487,53,12,13,14,18,54,19,74,75,24,25,71,35,69,60,28,29,61,62,63,30,39,79,57,82,45,46,73,49,15,78,81,56,76,47,48,77,40,59];
 const corePos=new Map(CORE_ORDER.map((id,i)=>[id,i]));
 const anchorOf=id=>corePos.has(id)?id:(PREREQ[id]||[]).find(p=>corePos.has(p))??id;
 const kindRank=id=>lessonById(id).practiceOnly?2:lessonById(id).module?1:0;
