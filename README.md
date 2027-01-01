@@ -33,6 +33,9 @@ The application uses classic scripts without a build step. Preserve their depend
 ## Curriculum
 1,483 lessons (83 core, 400 focused evidence cases, and 1,000 independently calculated exercises across 50 skill series), 22 self-study courses over seven academic-style levels, 18 certification study paths, six external lab setup guides, seven tracks, 20 specialist modules, prerequisite links, a recommended journey, 1,451 interactive illustrated concept/evidence maps and device-aware animated topologies, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
 
+## Corrections and contributions
+Use the **Report a correction** button on any lesson or the footer feedback link to open a prefilled public GitHub issue. Learners review and submit on GitHub; no feedback data is stored by the Academy. Include the affected lesson, proposed correction and supporting official reference. Never submit credentials or private information.
+
 ## Deploy
 This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the static application assets listed in sw.js, including the expansion module packs and integration script. Do not publish repository metadata or credentials.
 
