@@ -2,7 +2,7 @@
 /* Sysadmin Academy app logic — data in lessons.js */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('sysadmin-academy-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sysadmin-academy-'+k,JSON.stringify(v))}catch{}}};
-let state={track:'networking',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),roomDone:new Set(store.get('rooms',[])),step:-1,playing:false,timer:null,labIndex:0,view:'network',packetNode:null,packetPos:null,packetRaf:null};
+let state={track:'all',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),roomDone:new Set(store.get('rooms',[])),step:-1,playing:false,timer:null,labIndex:0,view:'network',packetNode:null,packetPos:null,packetRaf:null};
 if(!LESSONS[state.lesson])state.lesson=0;
 const trackOf=l=>TRACKS.find(t=>t.id===l.track);
 const lessonNodes=l=>l.nodes||trackOf(l).nodes;
@@ -19,7 +19,7 @@ function renderTabs(){
  $('#levelFilter').innerHTML=['All','Beginner','Intermediate','Advanced'].map(l=>`<button data-level="${l}" class="${state.level===l?'on':''}">${l}</button>`).join('');
  $$('#levelFilter button').forEach(b=>b.onclick=()=>{state.level=b.dataset.level;renderTabs();renderList()});
 }
-function filtered(){const q=$('#searchInput').value.trim().toLowerCase();return LESSONS.filter(l=>(state.track==='all'||l.track===state.track)&&(state.level==='All'||l.level===state.level)&&(!q||(l.title+' '+l.summary+' '+l.track).toLowerCase().includes(q)))}
+function filtered(){const q=$('#searchInput').value.trim().toLowerCase();return LEARNING_ORDER.map(lessonById).filter(l=>(q||state.track==='all'||l.track===state.track)&&(q||state.level==='All'||l.level===state.level)&&(!q||(l.title+' '+l.summary+' '+l.track+' '+l.concepts.join(' ')+' '+l.steps.map(s=>s.label).join(' ')).toLowerCase().includes(q)))}
 function renderList(){const list=filtered();$('#lessonList').innerHTML=list.length?list.map(l=>`<button class="lesson-item ${l.id===state.lesson?'on':''}" data-id="${l.id}"><small>${trackOf(l).name} · ${l.level} · ${l.mins} min ${state.bookmarks.has(l.id)?'· ★':''}</small><b>${state.done.has(l.id)?'<span class="done">✓</span> ':''}${l.title} <span class="list-stars">${'★'.repeat(lessonStars(l.id))}${'☆'.repeat(3-lessonStars(l.id))}</span></b></button>`).join(''):'<p class="empty">No lessons match. Clear search or filters.</p>';
  $$('.lesson-item').forEach(b=>b.onclick=()=>{openLesson(+b.dataset.id);closeSidebar()})}
 const NODE_POS=[[92,330],[242,212],[392,338],[542,200],[692,330],[812,212]];
@@ -36,7 +36,7 @@ function seqXs(count){const g=stageGeom();const pad=g.phone?52:90;const span=g.w
 const NODE_ADDR={networking:['192.168.1.42','192.168.1.2','192.168.1.1','192.168.1.254','ISP transit','203.0.113.10'],security:['10.0.0.42','10.0.0.1','idp.example','10.0.2.10','siem.local'],linux:['shell','kernel','systemd','/etc · /var','sockets'],windows:['10.0.0.42','dc01.local','policy','srv01.local','event log'],workflow:['requester','triage','change','verify','knowledge base']};
 const NODE_ICON=['💻','🔀','📶','🧱','☁️','🖥️'];
 const TRACK_ICONS={security:['👤','🧱','🔐','🖥️','📜'],linux:['⌨️','⚙️','🧩','🗂️','🔌'],windows:['👤','🪪','📋','🖥️','📜'],workflow:['🎫','🔎','🛠️','✅','📚']};
-const nodeIcon=(l,i)=>l.nodes?['⌨️','⚙️','🔀','🗂️','📤'][i]||'●':(TRACK_ICONS[l.track]||NODE_ICON)[i]||NODE_ICON[i]||'●';
+const nodeIcon=(l,i)=>l.nodes?(/router|gateway/i.test(l.nodes[i][0])?'📶':/switch/i.test(l.nodes[i][0])?'🔀':/server|resolver|proxy|backend|database/i.test(l.nodes[i][0])?'▣':/disk|storage|volume|backup|file/i.test(l.nodes[i][0])?'▤':/client|browser|laptop|user|sender|recipient/i.test(l.nodes[i][0])?'▱':/internet|cloud/i.test(l.nodes[i][0])?'☁':'◇'):(TRACK_ICONS[l.track]||NODE_ICON)[i]||NODE_ICON[i]||'●';
 function isoCube(x,y,w,h,d,cls){const t=`${x},${y-h} ${x+w/2},${y-h-d/2} ${x+w},${y-h} ${x+w/2},${y-h+d/2}`;
  const l=`${x},${y-h} ${x+w/2},${y-h+d/2} ${x+w/2},${y+d/2} ${x},${y}`;
  const r=`${x+w/2},${y-h+d/2} ${x+w},${y-h} ${x+w},${y} ${x+w/2},${y+d/2}`;
@@ -56,7 +56,7 @@ function renderStage(l){
  }else{
   let grid='';
   for(let i=-6;i<16;i++){grid+=`<line class="iso-grid" x1="${i*90}" y1="${g.h-60}" x2="${i*90+260}" y2="60"/><line class="iso-grid" x1="${i*90}" y1="60" x2="${i*90+260}" y2="${g.h-60}"/>`}
-  let svg=grid+nodes.slice(0,-1).map((_,i)=>`<line class="edge" data-edge="${i}" x1="${nodePos(i)[0]}" y1="${nodePos(i)[1]-62}" x2="${nodePos(i+1)[0]}" y2="${nodePos(i+1)[1]-62}"/>`).join('');
+  let svg=grid+(l.nodes?[...new Set(l.steps.filter(s=>s.from!==s.to).map(s=>[Math.min(s.from,s.to),Math.max(s.from,s.to)].join(':')))].map(pair=>{const [a,b]=pair.split(':').map(Number);return `<line class="edge" data-pair="${pair}" x1="${nodePos(a)[0]}" y1="${nodePos(a)[1]-62}" x2="${nodePos(b)[0]}" y2="${nodePos(b)[1]-62}"/>`}).join(''):nodes.slice(0,-1).map((_,i)=>`<line class="edge" data-edge="${i}" x1="${nodePos(i)[0]}" y1="${nodePos(i)[1]-62}" x2="${nodePos(i+1)[0]}" y2="${nodePos(i+1)[1]-62}"/>`).join(''));
   svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);const big=i>=2;const cw=g.phone?132:116;
    return `<g class="node" data-node="${i}"><ellipse class="iso-shadow" cx="${x}" cy="${y+16}" rx="66" ry="15"/>${isoCube(x-cw/2,y,cw,big?84:60,56,'')}
    <text class="node-icon" x="${x}" y="${y-(big?92:68)}" text-anchor="middle">${nodeIcon(l,i)}</text>
@@ -95,7 +95,7 @@ const OVERVIEW=[
  [/internet actually/i,'IP / TCP / HTTP','End-to-end packet delivery','Layers 3–7','443 HTTPS','TCP','Packets hop router to router, reassembled in order','RFC 791; RFC 9293; RFC 9110']
 ];
 function renderOverview(l){
- const m=OVERVIEW.find(o=>o[0].test(l.title));
+ const m=l.track==='networking'?OVERVIEW.find(o=>o[0].test(l.title)):null;
  const name=m?m[1]:trackOf(l).name.replace(/^\S+\s/,''),full=m?m[2]:l.level+' lesson';
  $('#overviewName').textContent=name;$('#overviewFull').textContent=full;$('#overviewDesc').textContent=l.summary;
  const rows=m?[['Layer',m[3]],['Default port',m[4]],['Transport',m[5]],['Data format',m[6]],['Defined in',m[7]]]
@@ -104,11 +104,11 @@ function renderOverview(l){
 }
 const FLOW_KIND=s=>/dns|name/i.test(s.label)?['DNS','#4f8cff']:/(syn|ack|tcp|handshake|retransmit|fin|rst)/i.test(s.label)?['TCP','#2fbf71']:/(repl|response|answer|return|deliver|render|complete)/i.test(s.label)?['Response','#9b7cff']:/(request|ask|send|discover|query|hello)/i.test(s.label)?['Request','#f5b83d']:['Flow','#38bdf8'];
 function renderFlow(l){
- const nodes=lessonNodes(l),addr=l.nodes?[]:(NODE_ADDR[l.track]||[]);let t=0;const kinds=new Map();
+ const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);let t=0;const kinds=new Map();
  $('#flowBody').innerHTML=l.steps.map((st,i)=>{t+=i===0?0:0.011+((i*7)%5)*0.006;const[k,c]=FLOW_KIND(st);kinds.set(k,c);
   const src=`${nodes[st.from][0]}${addr[st.from]?' · '+addr[st.from]:''}`,dst=`${nodes[st.to][0]}${addr[st.to]?' · '+addr[st.to]:''}`;
-  const hops=[];{const d=st.to>st.from?1:-1;if(st.from===st.to)hops.push(nodes[st.from][0]);else for(let n=st.from;;n+=d){hops.push(nodes[n][0]);if(n===st.to)break}}
-  return `<tr data-step="${i}" tabindex="0"><td><span class="flow-no" style="background:${c}">${i+1}</span></td><td class="mono">${t.toFixed(3)}s</td><td class="mono">${src}</td><td class="mono">${dst}</td><td>${st.label}<small class="flow-path">${src} → ${dst}<br>${hops.join(' → ')}</small></td></tr>`}).join('');
+  const hops=[];{const d=st.to>st.from?1:-1;if(st.from===st.to)hops.push(nodes[st.from][0]);else if(l.nodes)hops.push(nodes[st.from][0],nodes[st.to][0]);else for(let n=st.from;;n+=d){hops.push(nodes[n][0]);if(n===st.to)break}}
+  const specific=l.id===13?TCP_EXAMPLE[i]:null;return `<tr data-step="${i}" tabindex="0"><td><span class="flow-no" style="background:${c}">${i+1}</span></td><td class="mono">${t.toFixed(3)}s</td><td class="mono">${src}</td><td class="mono">${dst}</td><td>${st.label}${specific?' · '+specific[0]+' · '+specific[1]+' B*':''}<small class="flow-path">${src} → ${dst}<br>${hops.join(' → ')}</small></td></tr>`}).join('');
  $('#flowLegend').innerHTML=[...kinds].map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('');
  $$('#flowBody tr').forEach(r=>{const go=()=>{stopPlay();setStep(+r.dataset.step)};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
@@ -120,7 +120,7 @@ function drawPacket(pos){const stage=$('#stage'),p=$('#packet');if(!pos)return;c
  p.style.transition='none';p.style.left=pos[0]*stage.clientWidth/g.w+'px';p.style.top=pos[1]*stage.clientHeight/g.h+'px';p.style.opacity=1;
  p.dataset.x=Math.round(pos[0]);p.dataset.y=Math.round(pos[1]);state.packetPos=[...pos]}
 /* Slow learning pace by default. Values = ms of reading pause after a step. */
-const PACE={6500:{travel:1250,dwell:950,read:3200,label:'Learning'},4000:{travel:850,dwell:550,read:1900,label:'Normal'},2000:{travel:480,dwell:220,read:800,label:'Fast'}};
+const PACE={9000:{travel:1900,dwell:1400,read:4700,label:'Very slow'},3000:{travel:640,dwell:370,read:1250,label:'Quick'},6500:{travel:1250,dwell:950,read:3200,label:'Learning'},4000:{travel:850,dwell:550,read:1900,label:'Normal'},2000:{travel:480,dwell:220,read:800,label:'Fast'}};
 const HOP_WHY={networking:['Client: your device creates the packet.','Switch: delivers inside your local network by MAC address.','Router: your gateway — sends packets to other networks.','Firewall: checks policy before anything leaves or enters.','Internet: ISP and backbone routers carry it hop by hop.','Server: the destination answers, then the reply travels back.'],
  security:['User: the person asking for access.','Firewall: filters what may pass.','Identity: proves who you are (password + MFA).','Server: the protected system.','Logs: evidence recorded for detection.'],
  linux:['Shell: where you type commands.','Kernel: core of Linux, enforces rules.','Service: background program managed by systemd.','Files: config and data on disk.','Network: sockets and connections.'],
@@ -130,28 +130,22 @@ function showHop(node,final){const el=$('#hopLine');if(!el)return;const l=LESSON
  const nodes=lessonNodes(l);const name=nodes[node]?nodes[node][0]:'';
  const why=l.nodes?('Now at: '+name+' — '+(nodes[node][1]||'')):((HOP_WHY[l.track]||[])[node]||('Now at: '+name));
  el.textContent=(final?'✔ Arrived — ':'⏸ Paused at this hop — ')+why;el.hidden=false}
+function lHasCustom(){return !!LESSONS[state.lesson].nodes}
 function movePacket(from,to){
  cancelAnimationFrame(state.packetRaf);
  // Continuous route: start where packet actually is, travel node-to-node to target.
- const startNode=state.packetNode==null?from:state.packetNode;
+ const startNode=from;state.packetNode=null;state.packetPos=null;
  let route=[];
- if(state.view==='sequence'||startNode===to)route=[startNode,to];
- else{const dir=to>startNode?1:-1;for(let n=startNode;;n+=dir){route.push(n);if(n===to)break}}
- // If a step begins elsewhere (e.g. request starts at client), route passes through its origin naturally when on the way;
- // otherwise travel current -> origin -> destination so request/return path is always visible, never a jump.
- if(state.packetNode!=null&&from!==startNode&&!route.includes(from)){
-   const leg1=[];const d1=from>startNode?1:-1;for(let n=startNode;;n+=d1){leg1.push(n);if(n===from)break}
-   const leg2=[];const d2=to>from?1:-1;if(from===to)leg2.push(to);else for(let n=from+d2;;n+=d2){leg2.push(n);if(n===to)break}
-   route=[...leg1,...leg2];
- }
+ if(state.view==='sequence'||lHasCustom()||startNode===to)route=[from,to];
+ else{const dir=to>from?1:-1;for(let n=from;;n+=dir){route.push(n);if(n===to)break}}
  const pts=route.map(n=>packetXY(n));
  if(state.packetPos&&state.packetNode!=null)pts[0]=[...state.packetPos];
  // Highlight full route, brighter as packet traverses each segment
  const routeEdges=new Set();for(let i=0;i<route.length-1;i++)routeEdges.add(Math.min(route[i],route[i+1]));
- $$('#stageSvg .edge').forEach(e=>{const j=+e.dataset.edge;e.classList.toggle('route',routeEdges.has(j))});
+ $$('#stageSvg .edge').forEach(e=>{const j=+e.dataset.edge;e.classList.toggle('route',e.dataset.pair?e.dataset.pair===[Math.min(from,to),Math.max(from,to)].join(':'):routeEdges.has(j))});
  const segs=[];let total=0;
  for(let i=0;i<pts.length-1;i++){const len=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(len);total+=len}
- if(total<1){drawPacket(pts[pts.length-1]);state.packetNode=to;return}
+ if(total<1){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;return}
  // Learning pace: travel slowly hop by hop, PAUSE at every hop so the
  // explanation can be read, then continue. Never rush a beginner.
  const pace=PACE[+$('#speedSel').value]||PACE[6500];
@@ -189,10 +183,10 @@ function setStep(i){const l=LESSONS[state.lesson];state.step=Math.max(-1,Math.mi
  $('#stepDetail').innerHTML=`<h3>${state.step+1}. ${s.label}</h3><p>${s.detail}</p><p class="hop-line" id="hopLine" hidden></p>`;
  $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
  $$('#stageSvg .seq-msg').forEach(e=>{if(+e.dataset.seq===state.step)e.classList.add('active')});
- const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:'smooth'})}
+ const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');if(box.scrollHeight>box.clientHeight)box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:'smooth'})}
  $('#packet').textContent=s.label.split(':')[0].split(' ')[0];movePacket(s.from,s.to);renderPacketInspector(l,state.step);
 }
-function stopPlay(){state.playing=false;clearTimeout(state.timer);$('#playBtn').textContent='▶ PLAY'}
+function stopPlay(){state.playing=false;clearTimeout(state.timer);cancelAnimationFrame(state.packetRaf);$('#playBtn').textContent='▶ PLAY'}
 function play(){const l=LESSONS[state.lesson];if(state.playing){stopPlay();return}
  if(state.step>=l.steps.length-1)setStep(-1);
  state.playing=true;$('#playBtn').textContent='⏸ PAUSE';
@@ -340,7 +334,7 @@ function answerQuiz(i,btn){const l=LESSONS[state.lesson];const right=i===l.quiz.
  $$('#quizOpts button').forEach((b,j)=>{b.classList.toggle('right',j===l.quiz.a);b.classList.toggle('wrong',j===i&&!right)});
  $('#quizFeedback').textContent=(right?'✅ Correct! ':'❌ Not quite. ')+l.quiz.why;
  if(right&&!state.quizDone.has(l.id)){state.quizDone.add(l.id);save();renderProgress();renderList();toast('Quiz correct ✅ +20 XP')}}
-function completeLesson(){const id=state.lesson;if(state.done.has(id)){state.done.delete(id)}else{state.done.add(id);toast('Lesson complete 🎉 +50 XP')}save();openLesson(id)}
+function completeLesson(){const id=state.lesson;if(state.done.has(id)){state.done.delete(id)}else{state.done.add(id);toast('Lesson complete 🎉 +50 XP')}save();$('#completeBtn').textContent=state.done.has(id)?'✓ Completed':'Mark complete';renderProgress();renderList()}
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').hidden=true}
 function renderRoadmap(){$('#roadmapBody').innerHTML=TRACKS.map(t=>`<div class="road-track"><h3>${t.name}</h3><div class="road-items">${LESSONS.filter(l=>l.track===t.id).map(l=>`<button data-id="${l.id}" class="${state.done.has(l.id)?'done':''}">${state.done.has(l.id)?'✓ ':''}${l.level[0]} · ${l.title}</button>`).join('')}</div></div>`).join('');
  $$('#roadmapBody button').forEach(b=>b.onclick=()=>{$('#roadmapDialog').close();openLesson(+b.dataset.id);window.scrollTo({top:0,behavior:'smooth'})})}
@@ -365,23 +359,24 @@ const PACKET_STACKS=[
 function packetStackFor(l){return PACKET_STACKS.find(p=>p.match.test(l.title))||null}
 function renderPacketInspector(l,step){
  const card=$('#packetCard');if(!card)return;
+ if(l.id===13&&step>=0){const f=TCP_EXAMPLE[step];card.hidden=false;$('#packetProto').textContent='TCP · illustrative frame';$('#packetStack').innerHTML=`<div class="pkt-row"><b>Ethernet II</b><span>14 B</span><small>Local next-hop MAC, EtherType IPv4</small></div><div class="pkt-row"><b>IPv4</b><span>20 B</span><small>Source and destination IP; protocol 6; no options in this example</small></div><div class="pkt-row"><b>TCP</b><span>20 B</span><small>${f[2]}</small></div><div class="pkt-row"><b>Payload</b><span>${f[1]-54} B</span><small>Only data segments carry example application bytes.</small></div>`;$('#packetNote').textContent='* Example header + payload size ('+f[1]+' B), excluding FCS, Ethernet padding, preamble and options. This is not a live capture.';return}
  const p=l.track==='networking'?packetStackFor(l):null;
  card.hidden=!p;if(!p)return;
  $('#packetProto').textContent=p.proto;
- $('#packetStack').innerHTML=p.rows.map((r,i)=>`<div class="pkt-row ${step>=0&&i===step%p.rows.length?'on':''}"><b>${r[0]}</b><span>${r[1]}</span><small>${r[2]}</small></div>`).join('');
+ $('#packetStack').innerHTML=p.rows.map((r,i)=>`<div class="pkt-row ${step>=0&&false?'on':''}"><b>${r[0]}</b><span>${r[1]}</span><small>${r[2]}</small></div>`).join('');
  $('#packetNote').textContent=p.note;
 }
 /* Subnet calculator */
 function calcSubnet(){
  const ip=$('#subnetIp').value.trim(),prefix=parseInt($('#subnetPrefix').value,10),out=$('#subnetOut');
  const parts=ip.split('.').map(Number);
- if(parts.length!==4||parts.some(n=>!Number.isInteger(n)||n<0||n>255)||!(prefix>=0&&prefix<=32)){out.textContent='Enter a valid IPv4 address and prefix 0–32. Example: 192.168.1.42 / 26';return}
+ if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||!/^\d{1,2}$/.test($('#subnetPrefix').value)||parts.length!==4||parts.some(n=>!Number.isInteger(n)||n<0||n>255)||!(prefix>=0&&prefix<=32)){out.textContent='Enter a valid IPv4 address and prefix 0–32. Example: 192.168.1.42 / 26';return}
  const ipNum=parts.reduce((a,n)=>a*256+n,0)>>>0;
  const mask=prefix===0?0:(0xffffffff<<(32-prefix))>>>0;
  const net=(ipNum&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
  const fmt=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
  const total=Math.pow(2,32-prefix),usable=prefix>=31?total:total-2;
- out.innerHTML=`<b>Network:</b> ${fmt(net)}/${prefix} &nbsp; <b>Mask:</b> ${fmt(mask)}<br><b>Broadcast:</b> ${fmt(bcast)} &nbsp; <b>Usable:</b> ${prefix>=31?fmt(net)+' – '+fmt(bcast):fmt(net+1)+' – '+fmt(bcast-1)}<br><b>Addresses:</b> ${total.toLocaleString()} total · ${usable.toLocaleString()} usable`;
+ out.innerHTML=`<b>Network:</b> ${fmt(net)}/${prefix} &nbsp; <b>Mask:</b> ${fmt(mask)}<br><b>Broadcast:</b> ${prefix>=31?'Not applicable':fmt(bcast)} &nbsp; <b>Usable:</b> ${prefix>=31?fmt(net)+' – '+fmt(bcast):fmt(net+1)+' – '+fmt(bcast-1)}<br><b>Addresses:</b> ${total.toLocaleString()} total ·  ${usable.toLocaleString()} usable${prefix===31?' (point-to-point only)':prefix===32?' (single host route)':''}`;
 }
 
 
@@ -445,12 +440,12 @@ function checkRoomAnswer(r,i,form){
 $('#playBtn').onclick=play;
 $('#viewNetworkBtn').onclick=()=>{state.view='network';renderStage(LESSONS[state.lesson]);setStep(state.step)};
 $('#viewSequenceBtn').onclick=()=>{state.view='sequence';renderStage(LESSONS[state.lesson]);setStep(state.step)};
-$('#restartBtn').onclick=()=>{stopPlay();setStep(-1);play()};
+$('#restartBtn').onclick=()=>{stopPlay();setStep(-1)};
 $('#prevStepBtn').onclick=()=>{stopPlay();setStep(state.step-1)};
 $('#nextStepBtn').onclick=()=>{stopPlay();setStep(state.step+1)};
 $('#speedSel').onchange=e=>toast('Pace: '+((PACE[+e.target.value]||{}).label||'Learning')+' — pauses at every hop');
 $('#completeBtn').onclick=completeLesson;
-$('#bookmarkBtn').onclick=()=>{const id=state.lesson;state.bookmarks.has(id)?state.bookmarks.delete(id):state.bookmarks.add(id);save();openLesson(id);toast(state.bookmarks.has(id)?'Bookmarked ★':'Bookmark removed')};
+$('#bookmarkBtn').onclick=()=>{const id=state.lesson;state.bookmarks.has(id)?state.bookmarks.delete(id):state.bookmarks.add(id);save();$('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';renderList();toast(state.bookmarks.has(id)?'Bookmarked ★':'Bookmark removed')};
 $('#prevLessonBtn').onclick=()=>{if(state.lesson>0){openLesson(state.lesson-1);window.scrollTo({top:0,behavior:'smooth'})}};
 $('#nextLessonBtn').onclick=()=>{if(state.lesson<LESSONS.length-1){openLesson(state.lesson+1);window.scrollTo({top:0,behavior:'smooth'})}else toast('🎓 Course complete — revisit any track from the Roadmap')};
 $('#searchInput').addEventListener('input',renderList);
@@ -470,7 +465,7 @@ $$('.mobile-nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.nav;
  if(n==='watch')$('.stage-card').scrollIntoView({behavior:'smooth'});
  if(n==='lab'){$('.terminal').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#termInput').focus(),450)}
  if(n==='quiz')$('.quiz-card').scrollIntoView({behavior:'smooth'})});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button,a,[tabindex]')||$('#roadmapDialog').open||document.body.classList.contains('home-mode'))return;
  if(e.key==='/'){e.preventDefault();$('#searchInput').focus()}
  if(e.key===' '){e.preventDefault();play()}
  if(e.key==='ArrowRight'){stopPlay();setStep(state.step+1)}

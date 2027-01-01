@@ -1,12 +1,29 @@
 # Sysadmin Academy
-Free interactive sysadmin learning — networking, security, Linux, Windows and IT workflow, from scratch to advanced. Big isometric Network view + Sequence view with smooth continuous packet travel along the highlighted route (request and return, no jumps), protocol overview table (layer/port/transport/format/RFC), packet-flow table (time/source/destination/info), sticky bottom play controls, in-browser terminal labs, quizzes, XP and progress. 100% free: no paid APIs, no accounts, no tracking; progress stays in your browser.
 
-## Tracks (41 lessons, scratch → advanced)
-- Networking (20, first): internet, IP/DHCP, DNS, TCP/UDP, VLANs/Wi-Fi, routing/NAT/VPN, OSI encapsulation, Ethernet/ARP, subnetting/VLSM + calculator, IPv6/SLAAC, DHCP DORA, DNS deep dive, TCP flags/seq, HTTPS packet-by-packet, NAT/PAT tables, OSPF/BGP, 802.1Q/STP, Wi-Fi, IPsec/WireGuard, Wireshark workflow — each with packet inspector (accurate header byte sizes/fields)
-- Security: identity/MFA, firewalls, TLS, patching/EDR/backups, Zero Trust, incident response
-- Linux: shell/files, permissions/sudo, systemd/logs, packages/disks, SSH hardening
-- Windows: AD, PowerShell, GPO/Intune, server roles, hybrid Entra ID
-- Workflow: helpdesk, change management, monitoring/on-call, automation/IaC, career roadmap
+Free, browser-based system administration learning. The curriculum starts with computer fundamentals and links to networking, security, Linux, Windows, infrastructure, and professional IT workflows.
 
-Each lesson: animated step-by-step diagram (play/pause/step/speed), key ideas, on-the-job notes, common mistake, safe in-browser terminal lab, quiz, XP/progress/bookmarks (local only), dark/light, PWA, phone/tablet/desktop.
-Live: https://sysadmin-academy.pages.dev
+## Run locally
+No build process or dependencies are needed. From the repository root:
+```sh
+python3 -m http.server 8000
+```
+Open http://localhost:8000. Progress and bookmarks are device-local. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
+
+## Curriculum
+60 lessons, seven tracks, prerequisite links, a recommended journey, demonstrations where useful, command practice, quizzes and guided exercises. Packet traces use illustrative addresses and sizes; they are not live captures.
+
+## Deploy
+This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the nine static application assets (index.html, styles.css, lessons.js, curriculum.js, app.js, experience.js, sw.js, icon.svg, manifest.webmanifest). Do not publish repository metadata or credentials.
+
+## Technical references
+- [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791)
+- [RFC 9293: TCP](https://www.rfc-editor.org/rfc/rfc9293)
+- [RFC 2131: DHCP](https://www.rfc-editor.org/rfc/rfc2131)
+- [RFC 1034: DNS](https://www.rfc-editor.org/rfc/rfc1034)
+- [RFC 8446: TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446)
+- [RFC 3021: IPv4 /31 point-to-point prefixes](https://www.rfc-editor.org/rfc/rfc3021)
+- [Microsoft Learn: Test-NetConnection](https://learn.microsoft.com/powershell/module/nettcpip/test-netconnection)
+- [Microsoft Learn: Get-WinEvent](https://learn.microsoft.com/powershell/module/microsoft.powershell.diagnostics/get-winevent)
+- [Docker learning paths](https://docs.docker.com/learn/paths/get-started-with-docker-containers/)
+
+The original 41 lesson IDs are preserved to maintain existing learner progress.
