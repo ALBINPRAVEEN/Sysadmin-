@@ -1,4 +1,4 @@
-modulePack('Computer hardware and desktop diagnostics','foundations','Beginner',50,'https://learn.microsoft.com/windows/client-management/',`
+modulePack('Computer hardware and desktop diagnostics','foundations','Beginner',50,'https://learn.microsoft.com/en-us/windows-hardware/drivers/install/using-device-manager',`
 CPU cores and threads|Cores execute work; simultaneous multithreading shares a physical core's resources.|8 cores and 16 logical processors reported|There are 8 physical cores and 16 logical processors.|There are 16 independent physical cores.
 RAM capacity and pressure|Memory pressure can force reclaim and paging; unused memory alone is not a reliable pressure metric.|Available memory 100 MB, sustained paging, sluggish apps|Investigate memory pressure and working sets.|Replace the Ethernet cable.
 SSD versus HDD|SSDs have no moving read heads; HDD performance is sensitive to mechanical seeks.|Random read latency 12 ms on a spinning disk|Mechanical seek latency may dominate.|The disk is definitely a solid-state drive.
@@ -20,7 +20,7 @@ Bluetooth pairing|Pairing establishes device trust; connected service profiles c
 Battery health and AC adapters|Battery capacity declines and charging depends on compatible power delivery.|Full charge capacity 25 Wh versus 50 Wh design|Battery has approximately half design capacity.|The SSD has half its capacity.
 Hardware inventory|Serial numbers, asset IDs and model data serve different inventory purposes.|Two identical laptop models have different serials|Track individual devices by unique asset identifiers.|Use model alone as unique identity.
 `);
-modulePack('Linux files and shell tools','linux','Beginner',42,'https://www.gnu.org/software/coreutils/manual/html_node/',`
+modulePack('Linux files and shell tools','linux','Beginner',42,'https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html',`
 Read file metadata with stat|stat reports metadata including size, ownership and timestamps.|stat displays size 4096 and owner root|Identify metadata without reading file contents.|stat modifies ownership.
 Relative and absolute paths|Absolute paths begin at filesystem root; relative paths use current directory.|Current directory /srv and path logs/app.log|The relative path resolves to /srv/logs/app.log.|It always resolves to /logs/app.log.
 Hidden files|Names beginning with a dot are normally omitted by plain ls.|ls -a shows .config while ls does not|The file is hidden by naming convention.|The file must be encrypted.
@@ -42,7 +42,7 @@ Archive versus compression|tar can collect files into an archive; gzip compresse
 Checksum verification|A cryptographic hash detects changes when compared with a trusted expected digest.|Downloaded ISO SHA-256 differs from trusted value|Do not use it until integrity is resolved.|A matching filename proves integrity.
 Text encoding and line endings|UTF-8 represents Unicode; CRLF and LF differ in line terminators.|Shell script fails with bad interpreter containing CR|Check Windows-style line endings.|Replace the network switch.
 `);
-modulePack('Linux process and service operations','linux','Intermediate',28,'https://www.freedesktop.org/software/systemd/man/latest/',`
+modulePack('Linux process and service operations','linux','Intermediate',28,'https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html',`
 Process IDs and parent IDs|PID identifies a running process; PPID identifies its parent.|ps shows PID 2400 PPID 1|PID 1 is the reported parent in this PID namespace.|The process has one CPU core.
 Foreground and background jobs|Shell job control distinguishes foreground processes and background jobs.|jobs shows [1]+ Running backup &|The job runs in background of this shell.|It is guaranteed to survive logout.
 Signals SIGTERM and SIGKILL|SIGTERM requests termination; SIGKILL cannot be caught or handled.|Service supports graceful shutdown|Try documented graceful stop first.|Always kill forcibly before stopping normally.
@@ -64,7 +64,7 @@ File descriptors|Processes hold descriptors for open files and sockets; limits m
 Process I/O bottlenecks|I/O saturation can slow tasks even when CPU is mostly idle.|High disk latency and queues with low CPU busy|Investigate storage latency.|Add CPU cores as the sole fix.
 Core dumps|A core dump can assist crash debugging and may contain sensitive process memory.|Service crashes with segmentation fault and core metadata|Handle dump securely and inspect with approved tools.|Post raw dump publicly.
 `);
-modulePack('Linux networking and access operations','linux','Intermediate',62,'https://documentation.ubuntu.com/server/',`
+modulePack('Linux networking and access operations','linux','Intermediate',62,'https://documentation.ubuntu.com/server/explanation/networking/configuring-networks/',`
 Interface link status|An interface can be administratively up without physical carrier.|ip link shows UP and NO-CARRIER|Inspect link or virtual attachment.|Assume DNS is broken.
 Interface addressing scope|Address scope describes where an address is valid.|ip addr shows IPv6 fe80:: address|The address is link-local.|It is a public Internet-routable address.
 Default route inspection|A default route handles destinations without more specific matches.|ip route shows default via 10.0.0.1 dev eth0|Remote unmatched destinations use that next hop.|Every local host requires that router.

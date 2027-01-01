@@ -71,6 +71,33 @@ assert.ok(weeks.every((w,i)=>w.week===i+1&&w.lab.length>30&&w.evidence.length>20
 assert.deepEqual(Array.from(weeks.flatMap(w=>w.ids)),Array.from(ordered),'Weekly reading must preserve complete prerequisite-safe course order');
 assert.equal(interviews.length,60);
 assert.ok(interviews.every(i=>i.length===4&&i[0].length>2&&i.slice(1).every(x=>x.length>10)));
+/* v25 generated interview practice variations: 8 roles x 40 topics x 25 frames */
+vm.runInContext(fs.readFileSync('courses/fulltime/interview-bank.js','utf8')+'\nglobalThis.bank={INTERVIEW_BANK_ROLES,INTERVIEW_FRAMES,interviewBankCount,interviewBankQuestion};',ctx);
+const bank=ctx.bank;
+assert.equal(bank.INTERVIEW_BANK_ROLES.length,8);
+assert.equal(bank.INTERVIEW_BANK_ROLES.map(r=>r.name).join('|'),['Helpdesk / Desktop Support','Windows / AD Sysadmin','Linux Sysadmin','Network Administrator','Microsoft 365 / Identity Admin','Cloud / Azure Administrator','Security Analyst / Sysadmin','DevOps / SRE'].join('|'));
+assert.equal(bank.INTERVIEW_FRAMES.length,25);
+const allQuestions=new Set();
+bank.INTERVIEW_BANK_ROLES.forEach((role,ri)=>{
+ assert.equal(role.topics.length,40,role.name+' topics');
+ assert.ok(bank.interviewBankCount(role)>=1000,role.name+' count');
+ const roleQuestions=new Set();
+ role.topics.forEach((topic,ti)=>{
+  assert.equal(topic.length,4);assert.ok(topic[0].length>3&&topic.slice(1).every(x=>x.length>10),role.name+' topic fields: '+topic[0]);
+  bank.INTERVIEW_FRAMES.forEach((frame,fi)=>{
+   const item=bank.interviewBankQuestion(ri,ti,fi);
+   assert.ok(item.question.length>30&&item.answer.length>80,item.id);
+   assert.ok(['Beginner','Intermediate','Advanced'].includes(item.difficulty),item.id);
+   assert.ok(!/\{[trcp]\}/.test(item.question+item.answer),'unfilled placeholder '+item.id);
+   roleQuestions.add(item.question);allQuestions.add(item.question);
+  });
+ });
+ assert.ok(roleQuestions.size>=1000,role.name+' unique questions '+roleQuestions.size);
+});
+assert.equal(allQuestions.size,8000,'globally unique generated questions');
+assert.ok(html.includes('generated practice variations')&&html.includes('not individually hand-written'),'honest generated label in UI');
+assert.ok(html.includes('Curated cases (60, hand-written)'),'curated cases labelled');
+console.log('PASS: 8 roles x 1,000 unique generated interview questions with answers (40 curated topics x 25 frames each), honestly labelled.');
 console.log('PASS: 140 unique weekly lab/project briefs at 5-7 guided hours a week, all readings assigned in course order, 60 interview/practical cases.');
 vm.runInContext('const courseOf=code=>COURSES.find(c=>c.code===code);'+fs.readFileSync('courses/fulltime/timing.js','utf8')+'\nglobalThis.timing={LAB_TIME_RANGES,SETUP_TIME_RANGES,MEDIA_STUDY_RANGES,SCENARIO_TIME_RANGES,total:readingMinutes(LESSONS.map(l=>l.id)),planned:COURSES.reduce((n,c)=>n+courseHours(c.code).totalLo,0),plannedHi:COURSES.reduce((n,c)=>n+courseHours(c.code).totalHi,0),kinds:KIND_COUNTS};',ctx);
 const timings=ctx.timing;
@@ -117,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v24')&&html.includes('?v=24'),'v24 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v25')&&html.includes('?v=25'),'v25 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -137,6 +164,6 @@ assert.equal(Courses.map(c=>c.code).join(','),['SA101','SA102','SA103','SA203','
 const ui23=fs.readFileSync('app/v23.js','utf8');
 assert.ok(ui23.includes('START HERE')&&ui23.includes('CHEAT SHEETS')&&ui23.includes('REAL-WORLD CHECKLISTS')&&ui23.includes('simple-home'));
 assert.ok(cssSrc.includes('.start-card')&&cssSrc.includes('body.simple-home'));
-assert.ok(ui23.includes('officialLabs')&&ui23.includes('developer.cisco.com/sandbox')&&ui23.includes('netacad.com/courses/packet-tracer')&&ui23.includes('learn.microsoft.com/en-us/labs'),'official vendor lab links');
+assert.ok(ui23.includes('officialLabs')&&ui23.includes('developer.cisco.com/docs/sandbox/')&&ui23.includes('netacad.com/courses/getting-started-cisco-packet-tracer')&&ui23.includes('learn.microsoft.com/en-us/training/browse/'),'official vendor lab links (deep pages, no homepages)');
 assert.ok(!JSON.stringify(lessons).includes('windows-server-backup/')&&!JSON.stringify(lessons).includes('identity/ad-ds/\''),'broken Microsoft reference links fixed');
 console.log('PASS: v23 unique options, no filler cue, balanced animated answers, beginner course order, simple UI content.');

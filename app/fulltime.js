@@ -32,11 +32,40 @@
  const bank=document.querySelector('#interviewBank');
  const interviewScores=store.get('interviewScores',{});
  function interviewRender(){const filter=document.querySelector('#interviewFilter');const topic=filter?filter.value:'all';
-  document.querySelector('#interviewProgress').textContent=interviewDone.size+'/'+INTERVIEW_CASES.length+' cases answered on my own (self-reported)';
-  bank.innerHTML=INTERVIEW_CASES.map(([t,q,a,p],i)=>({t,q,a,p,i})).filter(x=>topic==='all'||x.t===topic).map(({t,q,a,p,i})=>'<details class="interview-case"><summary><strong>'+E(t)+'</strong> · '+E(q)+' · 15–30 min</summary><p><b>Practical task:</b> '+E(p)+'</p><p class="muted">Say your answer out loud first. Then reveal and score honestly — only “On my own” counts as practised.</p><details><summary>Reveal answer and reasoning</summary><p>'+E(a)+'</p></details><div class="feedback-actions">'+[['not','Not yet'],['hints','With hints'],['own','On my own']].map(([v,label])=>'<button type="button" class="chip-btn" data-interview-score="'+i+':'+v+'" aria-pressed="'+(interviewScores[i]===v)+'">'+label+'</button>').join('')+'</div></details>').join('');
+  document.querySelector('#interviewProgress').textContent=interviewDone.size+'/'+INTERVIEW_CASES.length+' curated cases answered on my own (self-reported)';
+  bank.innerHTML=INTERVIEW_CASES.map(([t,q,a,p],i)=>({t,q,a,p,i})).filter(x=>topic==='all'||x.t===topic).map(({t,q,a,p,i})=>'<details class="interview-case"><summary><strong>Curated · '+E(t)+'</strong> · '+E(q)+' · 15–30 min</summary><p><b>Practical task:</b> '+E(p)+'</p><p class="muted">Say your answer out loud first. Then reveal and score honestly — only “On my own” counts as practised.</p><details><summary>Reveal answer and reasoning</summary><p>'+E(a)+'</p></details><div class="feedback-actions">'+[['not','Not yet'],['hints','With hints'],['own','On my own']].map(([v,label])=>'<button type="button" class="chip-btn" data-interview-score="'+i+':'+v+'" aria-pressed="'+(interviewScores[i]===v)+'">'+label+'</button>').join('')+'</div></details>').join('');
   bank.querySelectorAll('[data-interview-score]').forEach(b=>b.onclick=()=>{const [i,v]=b.dataset.interviewScore.split(':');interviewScores[i]=v;store.set('interviewScores',interviewScores);if(v==='own')interviewDone.add(+i);else interviewDone.delete(+i);store.set('interviewPractice',[...interviewDone]);interviewRender()})}
  const interviewFilter=document.querySelector('#interviewFilter');
  if(interviewFilter){interviewFilter.innerHTML='<option value="all">All topics</option>'+[...new Set(INTERVIEW_CASES.map(c=>c[0]))].map(t=>'<option>'+E(t)+'</option>').join('');interviewFilter.onchange=interviewRender}
+
+ /* Generated practice variations: lazily built per page from curated
+    topic banks (see courses/fulltime/interview-bank.js). Only the
+    20 questions on the current page are generated/rendered. */
+ const genBank=document.querySelector('#interviewGenBank');
+ if(genBank&&typeof INTERVIEW_BANK_ROLES!=='undefined'){
+  const roleSel=document.querySelector('#interviewRole'),diffSel=document.querySelector('#interviewDifficulty'),searchBox=document.querySelector('#interviewSearch'),genCount=document.querySelector('#interviewGenCount'),genPage=document.querySelector('#interviewGenPage'),genPrev=document.querySelector('#interviewGenPrev'),genNext=document.querySelector('#interviewGenNext');
+  const PAGE=20;let genPageNo=0;
+  roleSel.innerHTML='<option value="all">All roles ('+(INTERVIEW_BANK_ROLES.length*interviewBankCount(INTERVIEW_BANK_ROLES[0])).toLocaleString()+')</option>'+INTERVIEW_BANK_ROLES.map((r,i)=>'<option value="'+i+'">'+E(r.name)+' ('+interviewBankCount(r).toLocaleString()+')</option>').join('');
+  function genMatches(){const role=roleSel.value,diff=diffSel.value,q=searchBox.value.trim().toLowerCase(),out=[];
+   INTERVIEW_BANK_ROLES.forEach((r,ri)=>{if(role!=='all'&&+role!==ri)return;
+    r.topics.forEach((topic,ti)=>{const hay=(r.name+' '+topic[0]+' '+topic[1]+' '+topic[2]).toLowerCase();
+     INTERVIEW_FRAMES.forEach((frame,fi)=>{if(diff!=='all'&&frame[0]!==diff)return;if(q&&!hay.includes(q)&&!frame[0].toLowerCase().includes(q))return;out.push([ri,ti,fi])})})});
+   return out}
+  function genRender(){const matches=genMatches(),pages=Math.max(1,Math.ceil(matches.length/PAGE));
+   genPageNo=Math.min(genPageNo,pages-1);
+   const slice=matches.slice(genPageNo*PAGE,genPageNo*PAGE+PAGE);
+   genCount.textContent=matches.length.toLocaleString()+' matching generated practice variations · '+interviewBankCount(INTERVIEW_BANK_ROLES[0]).toLocaleString()+' per role · generated on demand, 20 per page';
+   genBank.innerHTML=slice.length?slice.map(([ri,ti,fi])=>{const item=interviewBankQuestion(ri,ti,fi);
+    return '<details class="interview-case"><summary><strong>'+E(item.role)+'</strong> · '+E(item.difficulty)+' · '+E(item.topic)+'<br>'+E(item.question)+'</summary><p class="muted">Say your answer out loud first, then reveal and compare with the suggested reasoning.</p><details><summary>Reveal answer and reasoning</summary><p>'+E(item.answer)+'</p></details></details>'}).join('')
+    :'<p class="muted">No generated questions match that search. Try a shorter keyword or clear the filters.</p>';
+   genPage.textContent='Page '+(genPageNo+1)+' of '+pages.toLocaleString();
+   genPrev.disabled=genPageNo===0;genNext.disabled=genPageNo>=pages-1}
+  const genReset=()=>{genPageNo=0;genRender()};
+  roleSel.onchange=genReset;diffSel.onchange=genReset;searchBox.oninput=genReset;
+  genPrev.onclick=()=>{if(genPageNo>0){genPageNo--;genRender()}};
+  genNext.onclick=()=>{genPageNo++;genRender()};
+  genRender();
+ }
  render();interviewRender();
  const previousRender=renderHome;
  renderHome=function(){previousRender();render()};

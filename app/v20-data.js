@@ -254,7 +254,7 @@ const JOB=[
    'Post-incident review is blameless and specific: timeline, root cause, contributing factors, actions with owners and dates.'],
   ['hostname','whoami'],QQ('During a major incident, what builds the most trust with users?',
    ['Promising a fix time you do not know','Regular honest updates on a fixed cadence','Silence until it is fixed','Blaming the vendor immediately'],1,
-   'Predictable honest communication beats optimistic guesses.'),[1483],'https://www.atlassian.com/incident-management'],
+   'Predictable honest communication beats optimistic guesses.'),[1483],'https://www.atlassian.com/incident-management/incident-response'],
  ['SA302','workflow','Onboarding and offboarding: joiner, mover, leaver',12,'Access done right on day one and removed completely on the last day.',
   ['Joiner: account, groups by role, device enrolment, MFA, licences — ready before start time, verified with the user.',
    'Mover: when role changes, remove old access first, then add new. Access creep is a security finding waiting to happen.',
@@ -262,7 +262,7 @@ const JOB=[
    'Shared accounts destroy accountability. Every action must trace to a person.'],
   ['whoami','Get-Service'],QQ('An employee leaves today. What is the first access action?',
    ['Delete their files','Disable sign-in and revoke sessions immediately','Wait a week in case they return','Change the shared admin password only'],1,
-   'Disable and revoke first; data transfer follows policy afterwards.'),[1484],'https://learn.microsoft.com/entra/identity/users/'],
+   'Disable and revoke first; data transfer follows policy afterwards.'),[1484],'https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows'],
  ['SA202','windows','Entra Conditional Access and MFA in depth',14,'Policy design that protects without locking everyone out.',
   ['Conditional Access evaluates user, device, location and sign-in risk, then allows, blocks, or requires MFA/compliant device.',
    'Report-only mode first: see who would be blocked before enforcing. Exclusions are documented and time-limited.',
@@ -270,7 +270,7 @@ const JOB=[
    'Phishing-resistant MFA (passkeys/FIDO2) for admins; number-matching push for everyone else.'],
   ['dsregcmd /status','Get-MgAuditLogSignIn -Top 5'],QQ('Before enforcing a new Conditional Access policy, you should…',
    ['Enforce immediately for all users','Run it in report-only and review who would be blocked','Exclude all executives forever','Disable MFA to avoid complaints'],1,
-   'Report-only proves impact before enforcement.'),[1485],'https://learn.microsoft.com/entra/identity/conditional-access/'],
+   'Report-only proves impact before enforcement.'),[1485],'https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview'],
  ['SA202','windows','Intune compliance, update rings and app deployment',14,'Fleet health proven by compliance data, not hope.',
   ['Compliance policies check encryption, OS version and jailbreak state; Conditional Access can block non-compliant devices.',
    'Update rings: pilot group first, then broad, with deadlines and restart rules users can predict.',
@@ -278,7 +278,7 @@ const JOB=[
    'Retire removes company data; wipe erases the device. Confirm ownership before choosing.'],
   ['dsregcmd /status','Get-MgDeviceManagementManagedDevice -Top 5'],QQ('A phone cannot get email after enrolment. First check?',
    ['Compliance state in Intune','The user password length','Wi-Fi channel','Mailbox size'],0,
-   'Non-compliant devices are commonly blocked from mail by policy.'),[1486],'https://learn.microsoft.com/intune/'],
+   'Non-compliant devices are commonly blocked from mail by policy.'),[1486],'https://learn.microsoft.com/en-us/mem/intune/protect/device-compliance-get-started'],
  ['SA603','windows','Microsoft 365 mail flow and message trace',13,'Prove where a message went: accepted, filtered, delivered, or rejected — with evidence.',
   ['Message trace shows the path and final status. Start there before changing rules.',
    'SPF, DKIM and DMARC prove sending identity; failures land in junk or get rejected by receivers.',
@@ -286,7 +286,7 @@ const JOB=[
    'Shared mailboxes are opened via delegation; nobody signs in as the mailbox.'],
   ['Get-MgUser -Top 5','dig example.com MX +short'],QQ('A user says an external email never arrived. First evidence step?',
    ['Recreate the mailbox','Run a message trace for sender, recipient and time','Disable spam filtering','Ask sender to use personal email'],1,
-   'Message trace proves acceptance, filtering or rejection.'),[1487],'https://learn.microsoft.com/exchange/'],
+   'Message trace proves acceptance, filtering or rejection.'),[1487],'https://learn.microsoft.com/en-us/Exchange/monitoring/trace-an-email-message/message-trace-modern-eac'],
  ['SA401','windows','Patch management: WSUS, update rings and maintenance windows',13,'Patch fast enough for security, controlled enough for uptime.',
   ['Rings: test group → pilot → broad, with health checks between rings and a stop rule.',
    'WSUS/Intune/Windows Update for Business all need reporting: compliant, failed, pending restart, unknown.',
@@ -294,7 +294,7 @@ const JOB=[
    'Zero-day exploited flaws jump the queue: expedite with risk acceptance documented.'],
   ['Get-HotFix','Get-Service | Where-Object Status -eq Running'],QQ('Why patch in rings instead of everyone at once?',
    ['It is slower for no reason','A bad update breaks a pilot group, not the whole company','Microsoft requires it','Users prefer delays'],1,
-   'Rings limit blast radius while keeping cadence.'),[35],'https://learn.microsoft.com/windows/deployment/update/'],
+   'Rings limit blast radius while keeping cadence.'),[35],'https://learn.microsoft.com/en-us/windows/deployment/update/windows-update-overview'],
  ['SA302','workflow','ITIL in practice: incident, problem, change, request',12,'The service-management words every enterprise ticket system uses.',
   ['Incident = unplanned interruption. Problem = underlying cause of incidents. Change = controlled modification. Request = standard service ask.',
    'Emergency change still gets recorded, approved retrospectively and reviewed — speed is not an excuse for no record.',
@@ -302,7 +302,7 @@ const JOB=[
    'SLA clocks, priority matrices and escalation paths must be visible to the user, not tribal knowledge.'],
   ['hostname','whoami'],QQ('The same printer fault returns monthly. After fixing it again, you should raise…',
    ['Another incident only','A problem record to find the underlying cause','A purchase order immediately','Nothing, it is fixed'],1,
-   'Recurring incidents need problem management.'),[1483],'https://www.peoplecert.org/'],
+   'Recurring incidents need problem management.'),[1483],'https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1'],
  ['SA303','security','Defender investigation: alert to verdict',14,'Read an endpoint alert like an analyst: process tree, scope, containment, verdict.',
   ['Start with the process tree: parent process, command line, file hash, network connections, other devices with the same hash.',
    'Contain first when active: isolate device, disable account, revoke sessions — while preserving evidence.',
@@ -310,7 +310,7 @@ const JOB=[
    'Hunt the same indicator across the fleet before closing. One device is rarely the whole story.'],
   ['Get-MpComputerStatus','Get-WinEvent -LogName Security -MaxEvents 10'],QQ('Defender alerts on one PC. Before closing, you must check…',
    ['Only that PC','Whether the same hash/process appears on other devices','The user wallpaper','Printer status'],1,
-   'Scope check across the fleet is mandatory.'),[1488],'https://learn.microsoft.com/defender-endpoint/']
+   'Scope check across the fleet is mandatory.'),[1488],'https://learn.microsoft.com/en-us/defender-endpoint/investigate-alerts']
 ];
 for(const [course,track,title,mins,summary,concepts,goal,quiz,prereq,source] of JOB){
  addLesson(course,track,'Intermediate',title,mins,summary,concepts,
@@ -341,7 +341,7 @@ for(const [title,goal,concept] of SCRIPT){
   QQ('Before running a new script on production, the professional step is…',
    ['Run it as admin immediately','Preview/dry-run, review, and have rollback + logging','Disable antivirus first','Email it to all users'],1,
    'Preview, review, rollback and logging make automation safe.'),
-  [32],'https://learn.microsoft.com/powershell/',false);
+  [32],{'PowerShell pipeline: filter, sort, export evidence':'https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/04-pipelines','PowerShell safety: -WhatIf, errors and transcripts':'https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_advanced_parameters','Python for sysadmins: files, CSV and JSON':'https://docs.python.org/3/library/csv.html','Bash scripting: loops, tests and exit codes':'https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html','Git workflow: branch, commit, review, merge':'https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging','Scheduling safely: cron and Task Scheduler':'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks'}[title]||'https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/01-getting-started',false);
 }
 /* Super-hard solo enterprise capstone lessons */
 const CAP=[
@@ -371,7 +371,7 @@ for(const [title,mins,summary,concepts,goal] of CAP){
   QQ('What makes this capstone pass?',
    ['It looks impressive in screenshots','Another sysadmin could run it from your documentation, with proven recovery','It uses the most expensive tools','It was finished quickly'],1,
    'Documentation + proven recovery is the professional standard.'),
-  [40],'https://learn.microsoft.com/azure/architecture/',true);
+  [40],{'Capstone I: design a two-site enterprise (solo)':'https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/','Capstone II: build, break and recover (solo)':'https://learn.microsoft.com/en-us/azure/architecture/framework/resiliency/overview','Capstone III: automate, observe, hand over (solo)':'https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform'}[title]||'https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/',true);
 }
 CAPSTONE_TASKS.push(
  ['Two-site network design','HQ + branch topology, IP/VLAN plan, routing, firewall matrix, guest isolation, WAN-loss behaviour.'],

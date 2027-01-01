@@ -1,4 +1,4 @@
-modulePack('Linux security and maintenance','linux','Intermediate',27,'https://documentation.ubuntu.com/server/',`
+modulePack('Linux security and maintenance','linux','Intermediate',27,'https://documentation.ubuntu.com/server/how-to/security/user-management/',`
 Local user records|Local user metadata and password hashes are stored separately on typical Linux systems.|/etc/passwd shows x in password field|The hash is normally stored in protected shadow data.|The literal password is x.
 Account lock versus expiry|Locking a password may not block other authentication methods; account expiry is separate.|Password locked but public-key SSH accepted|Review account access across authentication methods.|Password lock guarantees all access stops.
 Sudo policy|sudo authorization controls approved command execution as another user.|sudo -l lists only systemctl status app|That is the authorized command scope.|The user may run every root command.
@@ -20,7 +20,7 @@ Audit records|Linux audit can record configured security-relevant events.|Audit 
 File integrity monitoring|Baseline comparison highlights changed files; legitimate updates also change hashes.|Hash of approved config changed after deployment|Correlate with change record before acting.|Every change proves compromise.
 Safe service rollback|Rollback requires known-good config/version and checks for data compatibility.|New release fails and schema changed irreversibly|Assess compatible recovery before reverting binary.|Always downgrade immediately regardless of schema.
 `);
-modulePack('Windows desktop and support','windows','Beginner',65,'https://learn.microsoft.com/windows/client-management/',`
+modulePack('Windows desktop and support','windows','Beginner',65,'https://learn.microsoft.com/en-us/windows/deployment/update/windows-update-overview',`
 Windows editions and activation|Edition determines available features; activation concerns licensing.|Home edition lacks the intended domain-join capability|Verify edition requirements.|Activation adds all Enterprise features.
 Windows local accounts|Local accounts are managed in the computer's own account database.|Sign-in uses .\\labuser|The account is local to that computer.|It is automatically a domain account.
 Windows profile directories|A user profile holds per-user settings and files separate from the identity.|User signs in with a temporary profile|Investigate profile loading and event logs.|The user's domain account necessarily was deleted.
@@ -64,7 +64,7 @@ Domain controller placement|DC placement should consider sites, connectivity, re
 Read-only domain controllers|RODCs hold read-only directory replicas and configurable credential caching behavior.|Branch RODC has restricted password replication policy|Not every account credential is cached there.|RODC can accept ordinary directory writes locally.
 Directory recovery planning|AD recovery includes supported backups, restore methods and forest recovery preparation.|Accidental OU deletion and AD Recycle Bin enabled before deletion|Review object recovery options.|Restore arbitrary old DC snapshot without planning.
 `);
-modulePack('Windows Server and AD infrastructure','windows','Advanced',34,'https://learn.microsoft.com/windows-server/',`
+modulePack('Windows Server and AD infrastructure','windows','Advanced',34,'https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts',`
 FSMO operations roles|Five operations master roles handle selected single-master tasks across forest/domain scopes.|PDC emulator role holder unavailable|Assess PDC-specific functions and recovery plan.|All AD authentication must instantly stop.
 Global catalog|A GC holds full replica of its own domain and partial attributes of objects in other forest domains.|Cross-domain directory lookup sent to GC|It can find selected attributes forest-wide.|It is a full writable replica of every domain.
 AD sites and subnets|Sites represent network topology and subnets map clients to sites.|Client IP lacks matching AD subnet|Site-aware DC selection can be suboptimal.|The domain SID changes.

@@ -1,4 +1,4 @@
-modulePack('Identity and defensive security engineering','security','Intermediate',24,'https://learn.microsoft.com/entra/identity/',`
+modulePack('Identity and defensive security engineering','security','Intermediate',24,'https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview',`
 Identity lifecycle|Joiner, mover and leaver processes align access with employment or service status.|Employee changes departments|Review and remove obsolete role grants.|Keep all prior access indefinitely.
 Role-based access control|RBAC grants permissions through defined roles instead of ad hoc individual access.|Helpdesk role includes scoped reset privileges|Assign role for required function.|Assign global admin by default.
 Attribute-based access control|ABAC evaluates attributes of subject, resource and context.|Access depends on department and resource tag|Policy uses attributes.|Only usernames can influence access.
@@ -20,7 +20,7 @@ Secret rotation|Rotation replaces credentials and requires coordinated consumer 
 Certificate key protection|Private keys must remain confidential; public certificates can be distributed.|Server private key accidentally exposed|Revoke/replace as appropriate and investigate.|Only change certificate filename.
 Password storage hashing|Password verification should use salted adaptive password hashes rather than reversible plaintext.|Application stores plaintext passwords|Remediate storage and assess exposure.|Base64 encoding is sufficient protection.
 `);
-modulePack('Security operations and governance','security','Advanced',71,'https://www.nist.gov/cyberframework',`
+modulePack('Security operations and governance','security','Advanced',71,'https://csrc.nist.gov/pubs/sp/800/61/r3/final',`
 Security asset classification|Classify assets and data by sensitivity and importance to guide control selection.|Payroll system stores sensitive employee data|Apply stricter access and handling controls.|Treat every asset as public.
 Threat versus vulnerability versus risk|Threat may exploit a weakness; risk considers likelihood and impact.|Exposed outdated service with known vulnerability|Assess threat exposure and business impact.|Vulnerability severity alone fully determines risk.
 CVE identifiers|CVE assigns identifiers to publicly disclosed vulnerabilities.|Vendor bulletin mentions CVE identifier|Correlate affected products and versions.|The identifier is a patch package.

@@ -1,4 +1,4 @@
-modulePack('Microsoft 365 and collaboration administration','windows','Intermediate',35,'https://learn.microsoft.com/microsoft-365/admin/',`
+modulePack('Microsoft 365 and collaboration administration','windows','Intermediate',35,'https://learn.microsoft.com/en-us/microsoft-365/admin/admin-overview/about-the-admin-center',`
 Microsoft 365 tenants|A tenant is an organizational cloud identity and service boundary.|Two firms each have their own tenant|They administer separate identities and subscriptions.|Their administrators automatically control both tenants.
 Licenses and service plans|Licenses grant eligible product services; individual plans can be configured.|User assigned license but Exchange plan disabled|Check entitlement and service plan assignment.|Mailbox access must be available.
 Service health dashboard|Service health reports provider-side incidents and advisories.|Many users affected and relevant service incident listed|Correlate provider incident and communicate status.|Troubleshoot each PC independently first.
@@ -20,7 +20,7 @@ SharePoint permission inheritance|Sites, libraries and items may inherit or have
 OneDrive synchronization|Sync client state differs from cloud file availability.|Web file current but desktop sync paused|Investigate client synchronization.|Cloud data has necessarily disappeared.
 Microsoft Graph permissions|Graph uses delegated or application permissions with consent and scope.|Background service has application permission|It acts as the application without a signed-in user in this flow.|Delegated and application permissions are identical.
 `);
-modulePack('Enterprise switching and wireless','networking','Intermediate',17,'https://www.cisco.com/c/en/us/support/switches/index.html',`
+modulePack('Enterprise switching and wireless','networking','Intermediate',17,'https://www.cisco.com/c/en/us/support/docs/lan-switching/vlan/10023-3.html',`
 Access ports|An access port normally maps untagged end-host traffic to one VLAN.|PC untagged on access VLAN 20|Frames belong to VLAN 20 on that switchport.|PC belongs to every VLAN.
 Trunk allowed VLAN lists|Trunks carry configured VLANs; allowed lists constrain them.|VLAN 30 absent from trunk allowed list|That trunk cannot carry VLAN 30 as configured.|VLAN 30 traffic passes regardless.
 Native VLAN consistency|An 802.1Q trunk may send native VLAN traffic untagged; peers need consistent configuration.|One end native VLAN 10, other VLAN 20|Investigate mismatch and unintended traffic mapping.|Mismatch is always harmless.
@@ -42,7 +42,7 @@ Wireless channel planning|Co-channel contention and interference affect airtime.
 Wireless roaming|Clients generally choose when to roam, assisted by supported infrastructure features.|Client sticks to weak AP near stronger AP|Inspect client roaming behavior and RF design.|APs control every client roam unconditionally.
 Enterprise Wi-Fi authentication|WPA enterprise uses 802.1X/EAP with authentication infrastructure.|EAP-TLS fails certificate validation|Inspect trusted certificates and identity policy.|Share a common administrator password.
 `);
-modulePack('Enterprise routing and IP design','networking','Advanced',16,'https://www.rfc-editor.org/',`
+modulePack('Enterprise routing and IP design','networking','Advanced',16,'https://www.rfc-editor.org/rfc/rfc2328',`
 Connected and static routes|Connected routes follow configured interfaces; static routes are administrator-defined.|Route table has connected /24 plus static default|Local subnet uses connected route.|Default route always overrides connected route.
 Longest-prefix matching|Forwarding prefers most specific matching prefix.|10.0.0.0/8 and 10.1.2.0/24 match 10.1.2.8|Use /24 route.|Use /8 because it encompasses more addresses.
 Route preference|Routing control planes select eligible routes using protocol preference and metrics before forwarding.|Two protocols advertise same prefix|Platform routing preference can affect installed route.|Longest prefix decides between equal prefixes alone.
@@ -64,7 +64,7 @@ IPv6 neighbor discovery|NDP uses ICMPv6 to discover neighbors and routers.|Firew
 VRFs|VRFs isolate routing tables on supported platforms.|Same prefix exists in separate VRFs|Overlapping addresses can be isolated by routing context.|Routes are automatically shared among VRFs.
 First-hop redundancy|Protocols such as VRRP present a shared virtual gateway with role election.|Active gateway fails; backup takes virtual address|Clients can continue through new active gateway if path works.|Both devices must use different client gateway IPs.
 `);
-modulePack('Network services and packet analysis','networking','Intermediate',19,'https://www.rfc-editor.org/',`
+modulePack('Network services and packet analysis','networking','Intermediate',19,'https://www.rfc-editor.org/rfc/rfc1035',`
 DNS A and AAAA records|A maps a name to IPv4; AAAA maps to IPv6.|Host has AAAA but no A|IPv6 lookup can return address; IPv4 record absent.|AAAA maps to IPv4.
 DNS CNAME records|CNAME aliases a name to another canonical name with restrictions on coexisting data.|www aliases app.example.test|Resolve target to address records.|CNAME stores a port number.
 DNS TXT records|TXT holds text used by various protocols and verification systems.|Domain publishes SPF text|TXT is used for that policy.|TXT encrypts DNS queries.

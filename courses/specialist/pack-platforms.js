@@ -1,4 +1,4 @@
-modulePack('Containers and Kubernetes operations','infrastructure','Intermediate',77,'https://kubernetes.io/docs/concepts/',`
+modulePack('Containers and Kubernetes operations','infrastructure','Intermediate',77,'https://kubernetes.io/docs/concepts/overview/components/',`
 Container images and layers|Images package filesystem layers and metadata; containers add runtime state.|Two containers start from same image|They may share read-only image layers but have separate writable layers.|They are necessarily same process.
 Image tags versus digests|Tags can move; digests identify content.|Deployment uses mutable latest tag|Different pulls may resolve to different images.|latest always identifies one immutable image.
 Container volume persistence|Volumes can persist beyond container lifecycle subject to deletion/configuration.|Container replaced with same named volume|Data may remain in volume.|All persistent data must be lost on container replacement.
@@ -20,7 +20,7 @@ Readiness and liveness probes|Readiness controls service traffic eligibility; li
 Persistent volumes and claims|PVC requests storage; PV represents provisioned storage resource.|PVC Pending with no matching storage class behavior|Review provisioning and claim requirements.|PVC must always create physical disk immediately.
 Kubernetes RBAC and network policy|RBAC controls API authorization; NetworkPolicy controls selected traffic when supported.|Service account lacks list-pods and pod egress blocked|Investigate distinct API and network controls.|One RBAC role automatically opens all network traffic.
 `);
-modulePack('Azure AWS and Google Cloud operations','infrastructure','Advanced',56,'https://learn.microsoft.com/azure/architecture/',`
+modulePack('Azure AWS and Google Cloud operations','infrastructure','Advanced',56,'https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview',`
 Cloud regions and zones|Regions are geographic areas; zones separate failure domains within supported regions.|Two VM replicas in one zone|They share zone-level failure risk.|They necessarily survive the region's every outage.
 Cloud account hierarchy|Providers organize resources through account, subscription, project and folder structures.|Separate production and development accounts|Administrative and billing controls can differ.|All resources must share one account.
 Azure resource groups|Resource groups organize Azure resources for management lifecycle and scope.|App VM and network in one resource group|They are grouped for management.|Their traffic is automatically isolated by group.
@@ -42,7 +42,7 @@ Google Cloud VPC|Google VPC networks are global with regional subnets.|VMs use s
 Google Cloud service accounts|Service accounts are workload identities with scoped permissions.|Compute VM needs read-only object access|Use scoped service account rights.|Give VM organization owner role.
 Cloud budgets and quotas|Budgets alert on spending; quotas constrain supported resource limits.|Budget threshold exceeded|Alert may fire; spending is not necessarily stopped.|Every budget automatically shuts down all resources.
 `);
-modulePack('Automation and infrastructure as code','workflow','Intermediate',79,'https://docs.ansible.com/',`
+modulePack('Automation and infrastructure as code','workflow','Intermediate',79,'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html',`
 PowerShell object pipeline|PowerShell passes objects between cmdlets, allowing property-based operations.|Get-Service piped to Where-Object filtering Status|Filter service objects by property.|Pipeline is only plain text.
 PowerShell discovery help|Get-Command discovers commands and Get-Help explains syntax and examples.|New cmdlet unfamiliar|Read installed/current help and validate parameters.|Guess flags in production.
 PowerShell error handling|Terminating errors can be caught; nonterminating errors may need ErrorAction Stop.|Script continues after nonterminating cmdlet error|Review error action and handling.|try/catch catches every error automatically.
@@ -64,7 +64,7 @@ Terraform modules|Modules package reusable collections of Terraform configuratio
 Git branching and review|Versioned branches allow changes to be reviewed before integration.|Infrastructure config updated in feature branch|Review diff and validation before merge.|Branch automatically deploys production.
 CI/CD deployment gates|Pipelines can enforce validation, approvals and controlled rollout.|Test stage fails before deployment|Block release and investigate.|Deploy anyway to see if tests matter.
 `);
-modulePack('Databases observability and operational practice','workflow','Advanced',78,'https://www.postgresql.org/docs/current/',`
+modulePack('Databases observability and operational practice','workflow','Advanced',78,'https://www.postgresql.org/docs/current/ddl-constraints.html',`
 Database primary keys|Primary keys uniquely identify table rows and disallow null key values.|Duplicate key insertion rejected|Database enforces key uniqueness.|Primary keys permit duplicate identifiers.
 Foreign keys|Foreign keys enforce referenced relationship rules when configured.|Child insert rejected because parent absent|Referential integrity constraint applies.|Foreign key encrypts the child.
 Database indexes|Indexes can speed suitable reads but cost storage and write maintenance.|Query full scans large table despite filter|Review execution plan and index suitability.|Add index to every column blindly.

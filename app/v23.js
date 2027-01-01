@@ -182,17 +182,17 @@
   const labs=document.createElement('section');
   labs.className='home-section';labs.id='officialLabs';
   const official=[
-   ['🔵 Cisco Packet Tracer','Free official network simulator. Build switches, routers, VLANs and OSPF safely — no hardware needed. Account required by Cisco.','https://www.netacad.com/courses/packet-tracer','Cisco NetAcad'],
-   ['🔵 Cisco DevNet Sandbox','Free real Cisco environments in the browser: always-on and reservable labs for APIs and automation.','https://developer.cisco.com/sandbox','Cisco DevNet'],
-   ['🔵 Cisco Modeling Labs','Cisco’s own network modelling tool for real IOS/IOS-XE topologies; free and personal editions exist — check current terms.','https://developer.cisco.com/modeling-labs/','Cisco DevNet'],
+   ['🔵 Cisco Packet Tracer','Free official network simulator. Build switches, routers, VLANs and OSPF safely — no hardware needed. Account required by Cisco.','https://www.netacad.com/courses/getting-started-cisco-packet-tracer?courseLang=en-US','Cisco NetAcad'],
+   ['🔵 Cisco DevNet Sandbox','Free real Cisco environments in the browser: always-on and reservable labs for APIs and automation.','https://developer.cisco.com/docs/sandbox/','Cisco DevNet'],
+   ['🔵 Cisco Modeling Labs','Cisco’s own network modelling tool for real IOS/IOS-XE topologies; free and personal editions exist — check current terms.','https://developer.cisco.com/docs/modeling-labs/cml-free/','Cisco DevNet'],
    ['🔵 Cisco CCNA exam topics','The official blueprint. Use it to check exactly what CCNA expects, topic by topic.','https://learningnetwork.cisco.com/s/ccna-exam-topics','Cisco Learning Network'],
-   ['🪟 Microsoft Learn labs','Microsoft’s guided technical labs and Applied Skills for Azure, Windows Server and Microsoft 365. Some labs need a subscription — check cost first.','https://learn.microsoft.com/en-us/labs','Microsoft Learn'],
-   ['🪟 Microsoft Learn training','Official learning paths for Windows Server, Entra ID, Intune and Azure, mapped to exams.','https://learn.microsoft.com/en-us/training/','Microsoft Learn'],
-   ['☁️ AWS Skill Builder','AWS official training and Builder Labs. Free tier exists; full lab catalogue needs subscription — check before paying.','https://skillbuilder.aws/','Amazon AWS'],
-   ['☁️ Google Cloud training','Google official cloud training and hands-on labs. Free and credit-based options change — check current terms.','https://cloud.google.com/learn/training','Google Cloud'],
-   ['🐧 Red Hat training','Official RHEL training and certification paths from Red Hat. Mostly paid — use the free docs and a home VM first.','https://www.redhat.com/en/services/training-and-certification','Red Hat'],
-   ['🐳 Docker get started','Official Docker learning path: build, run and share containers step by step.','https://docs.docker.com/get-started/','Docker'],
-   ['☸️ Kubernetes tutorials','Official Kubernetes tutorials, from first Pod to Services and deployments.','https://kubernetes.io/docs/tutorials/','Kubernetes.io'],
+   ['🪟 Microsoft Learn labs','Microsoft’s guided technical labs and Applied Skills for Azure, Windows Server and Microsoft 365. Some labs need a subscription — check cost first.','https://learn.microsoft.com/en-us/training/browse/','Microsoft Learn'],
+   ['🪟 Microsoft Learn training','Official learning paths for Windows Server, Entra ID, Intune and Azure, mapped to exams.','https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/','Microsoft Learn'],
+   ['☁️ AWS Skill Builder','AWS official training and Builder Labs. Free tier exists; full lab catalogue needs subscription — check before paying.','https://skillbuilder.aws/learn','Amazon AWS'],
+   ['☁️ Google Cloud training','Google official cloud training and hands-on labs. Free and credit-based options change — check current terms.','https://www.cloudskillsboost.google/catalog','Google Cloud'],
+   ['🐧 Red Hat training','Official RHEL training and certification paths from Red Hat. Mostly paid — use the free docs and a home VM first.','https://www.redhat.com/en/services/training/rh124-red-hat-system-administration-i','Red Hat'],
+   ['🐳 Docker get started','Official Docker learning path: build, run and share containers step by step.','https://docs.docker.com/get-started/workshop/','Docker'],
+   ['☸️ Kubernetes tutorials','Official Kubernetes tutorials, from first Pod to Services and deployments.','https://kubernetes.io/docs/tutorials/kubernetes-basics/','Kubernetes.io'],
    ['🎓 CompTIA A+','Official A+ certification page: current exam versions and objectives for helpdesk roles.','https://www.comptia.org/certifications/a','CompTIA']
   ];
   labs.innerHTML='<div class="section-heading"><div><p class="eyebrow">OFFICIAL REAL-WORLD LABS</p><h2>Practise on the real vendor tools</h2><p class="muted">These links go to the vendor’s own site (Cisco, Microsoft, AWS, Google, Red Hat, Docker, Kubernetes, CompTIA) — not copies. Free where the vendor offers it; anything paid or account-based says so on the card. Links verified 2027-01-01; vendors can change terms, so check before paying.</p></div></div>'+
