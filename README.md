@@ -7,10 +7,10 @@ No build process or dependencies are needed. From the repository root:
 ```sh
 python3 -m http.server 8000
 ```
-Open http://localhost:8000. Progress and bookmarks are device-local. The 400 focused lessons use an explicitly labeled academy-only inspect command to display fictional practice evidence, rather than pretending to run a live shell. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
+Open http://localhost:8000. Progress and bookmarks are device-local. The 400 focused lessons and 1,000 applied exercises use an explicitly labeled academy-only inspect command to display fictional practice evidence, rather than pretending to run a live shell. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
 
 ## Curriculum
-483 lessons (83 original extended lessons plus 400 focused evidence-reading lessons), seven tracks, 20 specialist modules, prerequisite links, a recommended journey, interactive concept diagrams for non-networking technical lessons, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
+1,483 lessons (83 core, 400 focused evidence cases, and 1,000 independently calculated exercises across 50 skill series), 22 self-study courses over seven academic-style levels, 18 certification study paths, six external lab setup guides, seven tracks, 20 specialist modules, prerequisite links, a recommended journey, 1,449 interactive illustrated concept/evidence maps and device-aware animated topologies, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
 
 ## Deploy
 This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the static application assets listed in sw.js, including the expansion module packs and integration script. Do not publish repository metadata or credentials.
@@ -31,3 +31,8 @@ The original 41 lesson IDs are preserved to maintain existing learner progress.
 - [Microsoft Learn: Active Directory logical model](https://learn.microsoft.com/windows-server/identity/ad-ds/plan/understanding-the-active-directory-logical-model)
 - [GNU Coreutils: file permissions](https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html)
 - [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+
+## Validation
+Run `node validate.mjs` and `python3 verify-practice.py`. The second test independently calculates all 1,000 answers using Python and SQLite. These are simulated exercises, not a guarantee of exam readiness or a replacement for real equipment.
+
+The independent program was broadly informed by public [Computer Systems Technology program domains](https://www.fanshawec.ca/programs/cty2-computer-systems-technology-co-op/current); no affiliation or academic credit is implied. Certification and lab guides link to vendor resources and indicate retired credentials.

@@ -215,7 +215,7 @@ function renderConceptDiagram(lesson){
  if(!m)return;
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const items=[];
- region.innerHTML='<div class="concept-heading"><div><p class="eyebrow">CONCEPT MAP</p><h2>'+escape(m.title)+'</h2><p>'+escape(m.caption)+'</p></div></div><div class="concept-map">'+m.rows.map((r,i)=>r.label?'<div class="concept-link"><span aria-hidden="true">↓</span><span>'+escape(r.label)+'</span></div>':'<div class="concept-row" style="--columns:'+r.nodes.length+'">'+r.nodes.map(n=>{const idx=items.push(n)-1;return '<button type="button" class="concept-node" data-concept="'+idx+'" aria-pressed="false"><strong>'+escape(n.title)+'</strong><span>'+escape(n.sub)+'</span></button>'}).join('')+'</div>').join('')+'</div><div class="concept-insight" aria-live="polite"><b>Explore the diagram</b><p>Select any box to understand its role.</p></div>';
+ region.innerHTML='<div class="concept-heading"><div><p class="eyebrow">CONCEPT MAP</p><h2>'+escape(m.title)+'</h2><p>'+escape(m.caption)+'</p></div></div><div class="concept-map">'+m.rows.map((r,i)=>r.label?'<div class="concept-link"><span aria-hidden="true">↓</span><span>'+escape(r.label)+'</span></div>':'<div class="concept-row" style="--columns:'+r.nodes.length+'">'+r.nodes.map(n=>{const idx=items.push(n)-1;return '<button type="button" class="concept-node" data-concept="'+idx+'" aria-pressed="false"><svg class="concept-device" viewBox="0 0 144 106" aria-hidden="true">'+deviceSvg(deviceKind(n.title),72,53,.85)+'</svg><strong>'+escape(n.title)+'</strong><span>'+escape(n.sub)+'</span></button>'}).join('')+'</div>').join('')+'</div><div class="concept-insight" aria-live="polite"><b>Explore the diagram</b><p>Select any illustrated item to understand its role.</p></div>';
  const details=region.querySelector('.concept-insight');
  region.querySelectorAll('[data-concept]').forEach(b=>b.addEventListener('click',()=>{const n=items[Number(b.dataset.concept)];region.querySelectorAll('[data-concept]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));details.innerHTML='<b>'+escape(n.title)+'</b><p>'+escape(n.explanation)+'</p>';}));
 }
@@ -363,11 +363,21 @@ Object.assign(CONCEPT_MODELS,{
 });
 
 // Evidence maps show the concept and its application, not invented packet workflows.
-for(const l of LESSONS.filter(l=>l.conceptOnly)){
+for(const l of LESSONS.filter(l=>l.conceptOnly&&!l.practiceOnly)){
  CONCEPT_MODELS[l.id]=model(l.title+' — evidence map','Connect the technical rule to the observed case and the interpretation.',
  row(box('Technical rule',l.title,l.principle)),
  relation('Apply to the observed evidence'),
  row(box('Observation',l.evidence,l.evidence)),
  relation('Interpret without overclaiming'),
  row(box('Supported conclusion',l.interpretation,l.interpretation),box('Common misconception',l.mistake,'Avoid this assumption: '+l.mistake)));
+}
+
+// Interactive practice maps preserve the answer until the learner submits the quiz.
+for(const l of LESSONS.filter(l=>l.practiceOnly)){
+ CONCEPT_MODELS[l.id]=model(l.title+' — problem map','Use the stated inputs and technical model to derive an answer.',
+ row(box('Technical rule','Read the model',l.principle)),
+ relation('Apply to these inputs'),
+ row(box('Case evidence','Inspect the given facts',l.evidence)),
+ relation('Calculate or decide independently'),
+ row(box('Your task',l.quiz.q,'Submit your answer in the quick check to see the worked solution.')));
 }

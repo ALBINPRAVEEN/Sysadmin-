@@ -22,48 +22,34 @@ function renderTabs(){
 function filtered(){const q=$('#searchInput').value.trim().toLowerCase();return LEARNING_ORDER.map(lessonById).filter(l=>(q||state.track==='all'||l.track===state.track)&&(q||state.level==='All'||l.level===state.level)&&(!q||(l.title+' '+l.summary+' '+l.track+' '+l.concepts.join(' ')+' '+l.steps.map(s=>s.label).join(' ')).toLowerCase().includes(q)))}
 function renderList(){const list=filtered();$('#lessonList').innerHTML=list.length?list.map(l=>`<button class="lesson-item ${l.id===state.lesson?'on':''}" data-id="${l.id}"><small>${trackOf(l).name} · ${l.level} · ${l.mins} min ${state.bookmarks.has(l.id)?'· ★':''}</small><b>${state.done.has(l.id)?'<span class="done">✓</span> ':''}${l.title} <span class="list-stars">${'★'.repeat(lessonStars(l.id))}${'☆'.repeat(3-lessonStars(l.id))}</span></b></button>`).join(''):'<p class="empty">No lessons match. Clear search or filters.</p>';
  $$('.lesson-item').forEach(b=>b.onclick=()=>{openLesson(+b.dataset.id);closeSidebar()})}
-const NODE_POS=[[92,330],[242,212],[392,338],[542,200],[692,330],[812,212]];
-/* Phone: tall snake layout so nodes/labels stay large and readable.
-   Order is always Client → Switch → Router → Firewall → Internet → Server. */
-const NODE_POS_PHONE=[[100,190],[280,140],[460,190],[460,470],[280,520],[100,470]];
 const isPhoneStage=()=>window.matchMedia('(max-width:680px)').matches;
-function stageGeom(){const phone=isPhoneStage();
- if(state.view==='sequence')return phone?{w:560,h:620,phone}: {w:900,h:460,phone};
- return phone?{w:560,h:640,phone}:{w:900,h:460,phone}}
-function nodePos(i){return isPhoneStage()?NODE_POS_PHONE[i]:NODE_POS[i]}
+function stageGeom(){const phone=isPhoneStage(),l=LESSONS[state.lesson],count=lessonNodes(l).length;
+ if(state.view==='sequence')return phone?{w:560,h:Math.max(620,l.steps.length*68+175),phone}:{w:900,h:Math.max(460,l.steps.length*54+175),phone};
+ if(l.id===1)return phone?{w:560,h:590,phone,positions:[[140,120],[280,300],[140,485],[420,485]]}:{w:900,h:435,phone,positions:[[150,130],[450,130],[750,130],[450,335]]};
+ return diagramLayout(count,phone);}
+function nodePos(i){return stageGeom().positions[i]}
 function seqXs(count){const g=stageGeom();const pad=g.phone?52:90;const span=g.w-pad*2;
  return Array.from({length:count},(_,i)=>pad+i*(span/Math.max(1,count-1)))}
 const NODE_ADDR={networking:['192.168.1.42','192.168.1.2','192.168.1.1','192.168.1.254','ISP transit','203.0.113.10'],security:['10.0.0.42','10.0.0.1','idp.example','10.0.2.10','siem.local'],linux:['shell','kernel','systemd','/etc · /var','sockets'],windows:['10.0.0.42','dc01.local','policy','srv01.local','event log'],workflow:['requester','triage','change','verify','knowledge base']};
-const NODE_ICON=['💻','🔀','📶','🧱','☁️','🖥️'];
-const TRACK_ICONS={security:['👤','🧱','🔐','🖥️','📜'],linux:['⌨️','⚙️','🧩','🗂️','🔌'],windows:['👤','🪪','📋','🖥️','📜'],workflow:['🎫','🔎','🛠️','✅','📚']};
-const nodeIcon=(l,i)=>l.nodes?(/router|gateway/i.test(l.nodes[i][0])?'📶':/switch/i.test(l.nodes[i][0])?'🔀':/server|resolver|proxy|backend|database/i.test(l.nodes[i][0])?'▣':/disk|storage|volume|backup|file/i.test(l.nodes[i][0])?'▤':/client|browser|laptop|user|sender|recipient/i.test(l.nodes[i][0])?'▱':/internet|cloud/i.test(l.nodes[i][0])?'☁':'◇'):(TRACK_ICONS[l.track]||NODE_ICON)[i]||NODE_ICON[i]||'●';
-function isoCube(x,y,w,h,d,cls){const t=`${x},${y-h} ${x+w/2},${y-h-d/2} ${x+w},${y-h} ${x+w/2},${y-h+d/2}`;
- const l=`${x},${y-h} ${x+w/2},${y-h+d/2} ${x+w/2},${y+d/2} ${x},${y}`;
- const r=`${x+w/2},${y-h+d/2} ${x+w},${y-h} ${x+w},${y} ${x+w/2},${y+d/2}`;
- return `<polygon class="iso-top ${cls}" points="${t}"/><polygon class="iso-left ${cls}" points="${l}"/><polygon class="iso-right ${cls}" points="${r}"/>`}
 function renderStage(l){
  const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);const g=stageGeom();
  $('#stageSvg').setAttribute('viewBox',`0 0 ${g.w} ${g.h}`);
  if(state.view==='sequence'){
   const xs=seqXs(nodes.length);const boxW=g.phone?88:144,boxH=g.phone?66:62;
-  let svg=nodes.map((n,i)=>`<g class="seq-actor" data-node="${i}"><rect x="${xs[i]-boxW/2}" y="18" width="${boxW}" height="${boxH}" rx="12"/><text x="${xs[i]}" y="${g.phone?48:45}" text-anchor="middle">${n[0]}</text><text class="sub" x="${xs[i]}" y="${g.phone?70:65}" text-anchor="middle">${addr[i]||n[1]}</text><line class="lifeline" x1="${xs[i]}" y1="${18+boxH}" x2="${xs[i]}" y2="${g.h-22}"/></g>`).join('');
+  let svg=nodes.map((n,i)=>`<g class="seq-actor" data-node="${i}"><rect x="${xs[i]-boxW/2}" y="18" width="${boxW}" height="${boxH}" rx="12"/>${diagramText(n[0],xs[i],38,g.phone?10:17,'seq-label')}<line class="lifeline" x1="${xs[i]}" y1="${18+boxH}" x2="${xs[i]}" y2="${g.h-22}"/></g>`).join('');
   svg+=l.steps.map((st,i)=>{const y=(g.phone?140:128)+i*Math.min(g.phone?86:54,(g.h-(g.phone?190:160))/Math.max(1,l.steps.length));const x1=xs[st.from],x2=xs[st.to];const dir=x2>=x1?1:-1;
    const self=st.from===st.to;
    const path=self?`M ${x1} ${y} h 44 v 16 h -44`:`M ${x1} ${y} L ${x2-dir*8} ${y}`;
    const head=self?`${x1+8},${y+16} ${x1},${y+11} ${x1},${y+21}`:`${x2},${y} ${x2-dir*10},${y-5} ${x2-dir*10},${y+5}`;
-   return `<g class="seq-msg" data-seq="${i}"><path d="${path}"/><polygon points="${head}"/><text x="${self?x1+52:(x1+x2)/2}" y="${y-7}" text-anchor="${self?'start':'middle'}">${i+1}. ${st.label}</text></g>`}).join('');
+   return `<g class="seq-msg" data-seq="${i}"><path d="${path}"/><polygon points="${head}"/><text x="${self?x1+52:(x1+x2)/2}" y="${y-7}" text-anchor="${self?'start':'middle'}">${i+1}. ${xml(st.label)}</text></g>`}).join('');
   $('#stageSvg').innerHTML=svg;
  }else{
-  let grid='';
-  for(let i=-6;i<16;i++){grid+=`<line class="iso-grid" x1="${i*90}" y1="${g.h-60}" x2="${i*90+260}" y2="60"/><line class="iso-grid" x1="${i*90}" y1="60" x2="${i*90+260}" y2="${g.h-60}"/>`}
-  let svg=grid+(l.nodes?[...new Set(l.steps.filter(s=>s.from!==s.to).map(s=>[Math.min(s.from,s.to),Math.max(s.from,s.to)].join(':')))].map(pair=>{const [a,b]=pair.split(':').map(Number);return `<line class="edge" data-pair="${pair}" x1="${nodePos(a)[0]}" y1="${nodePos(a)[1]-62}" x2="${nodePos(b)[0]}" y2="${nodePos(b)[1]-62}"/>`}).join(''):nodes.slice(0,-1).map((_,i)=>`<line class="edge" data-edge="${i}" x1="${nodePos(i)[0]}" y1="${nodePos(i)[1]-62}" x2="${nodePos(i+1)[0]}" y2="${nodePos(i+1)[1]-62}"/>`).join(''));
-  svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);const big=i>=2;const cw=g.phone?132:116;
-   return `<g class="node" data-node="${i}"><ellipse class="iso-shadow" cx="${x}" cy="${y+16}" rx="66" ry="15"/>${isoCube(x-cw/2,y,cw,big?84:60,56,'')}
-   <text class="node-icon" x="${x}" y="${y-(big?92:68)}" text-anchor="middle">${nodeIcon(l,i)}</text>
-   <circle class="node-num" cx="${x-cw/2+6}" cy="${y-(big?84:60)-18}" r="15"/><text class="node-num-text" x="${x-cw/2+6}" y="${y-(big?84:60)-13}" text-anchor="middle">${i+1}</text>
-   <text x="${x}" y="${y+44}" text-anchor="middle">${n[0]}</text><text class="sub" x="${x}" y="${y+66}" text-anchor="middle">${addr[i]||n[1]}</text></g>`}).join('');
+  const physical=!!l.topology||(!l.nodes&&l.track==='networking');
+  let svg=diagramEdges(l,nodes.length).map(([a,b])=>{const [x1,y1]=nodePos(a),[x2,y2]=nodePos(b);return `<line class="edge ${physical?'physical':'logical'}" data-pair="${pairKey(a,b)}" x1="${x1}" y1="${y1-32}" x2="${x2}" y2="${y2-32}"/>`}).join('');
+  svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);return `<g class="node" data-node="${i}">${deviceSvg(deviceKind(n[0]),x,y-32,1.12)}<circle class="node-num" cx="${x-67}" cy="${y-79}" r="14"/><text class="node-num-text" x="${x-67}" y="${y-74}" text-anchor="middle">${i+1}</text>${diagramText(n[0],x,y+31,22,'device-label')}${diagramText(addr[i]||n[1],x,y+76,28,'sub')}</g>`}).join('');
   $('#stageSvg').innerHTML=svg;
  }
+ $('#diagramLegend').textContent=state.view==='sequence'?'Sequence shows logical message order, not physical cabling.':l.diagramNote||(l.topology?'Solid lines show a simplified physical topology.':!l.nodes&&l.track==='networking'?'Illustrative network path; not every step represents a real packet.':'Dashed lines show logical relationships; intermediate devices are omitted.');
  $('#stage').classList.toggle('sequence',state.view==='sequence');
  $('#viewNetworkBtn').classList.toggle('on',state.view==='network');$('#viewSequenceBtn').classList.toggle('on',state.view==='sequence');
  $('#viewNetworkBtn').setAttribute('aria-selected',state.view==='network');$('#viewSequenceBtn').setAttribute('aria-selected',state.view==='sequence');
@@ -107,7 +93,7 @@ function renderFlow(l){
  const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);let t=0;const kinds=new Map();
  $('#flowBody').innerHTML=l.steps.map((st,i)=>{t+=i===0?0:0.011+((i*7)%5)*0.006;const[k,c]=FLOW_KIND(st);kinds.set(k,c);
   const src=`${nodes[st.from][0]}${addr[st.from]?' · '+addr[st.from]:''}`,dst=`${nodes[st.to][0]}${addr[st.to]?' · '+addr[st.to]:''}`;
-  const hops=[];{const d=st.to>st.from?1:-1;if(st.from===st.to)hops.push(nodes[st.from][0]);else if(l.nodes)hops.push(nodes[st.from][0],nodes[st.to][0]);else for(let n=st.from;;n+=d){hops.push(nodes[n][0]);if(n===st.to)break}}
+  const hops=diagramRoute(l,st.from,st.to,nodes.length).map(n=>nodes[n][0]);
   const specific=l.id===13?TCP_EXAMPLE[i]:null;return `<tr data-step="${i}" tabindex="0"><td><span class="flow-no" style="background:${c}">${i+1}</span></td><td class="mono">${t.toFixed(3)}s</td><td class="mono">${src}</td><td class="mono">${dst}</td><td>${st.label}${specific?' · '+specific[0]+' · '+specific[1]+' B*':''}<small class="flow-path">${src} → ${dst}<br>${hops.join(' → ')}</small></td></tr>`}).join('');
  $('#flowLegend').innerHTML=[...kinds].map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('');
  $$('#flowBody tr').forEach(r=>{const go=()=>{stopPlay();setStep(+r.dataset.step)};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
@@ -115,7 +101,7 @@ function renderFlow(l){
 function packetXY(i,step){const g=stageGeom();const l=LESSONS[state.lesson];
  if(state.view==='sequence'){const xs=seqXs(lessonNodes(l).length);
   return[xs[i],(g.phone?140:128)+(step??state.step)*Math.min(g.phone?86:54,(g.h-(g.phone?190:160))/Math.max(1,l.steps.length))]}
- return[nodePos(i)[0],nodePos(i)[1]-68]}
+ return[nodePos(i)[0],nodePos(i)[1]-32]}
 function drawPacket(pos){const stage=$('#stage'),p=$('#packet');if(!pos)return;const g=stageGeom();
  p.style.transition='none';p.style.left=pos[0]*stage.clientWidth/g.w+'px';p.style.top=pos[1]*stage.clientHeight/g.h+'px';p.style.opacity=1;
  p.dataset.x=Math.round(pos[0]);p.dataset.y=Math.round(pos[1]);state.packetPos=[...pos]}
@@ -135,14 +121,12 @@ function movePacket(from,to){
  cancelAnimationFrame(state.packetRaf);
  // Continuous route: start where packet actually is, travel node-to-node to target.
  const startNode=from;state.packetNode=null;state.packetPos=null;
- let route=[];
- if(state.view==='sequence'||lHasCustom()||startNode===to)route=[from,to];
- else{const dir=to>from?1:-1;for(let n=from;;n+=dir){route.push(n);if(n===to)break}}
+ const l=LESSONS[state.lesson];const route=state.view==='sequence'?[from,to]:diagramRoute(l,from,to,lessonNodes(l).length);if(!route.length)return;
  const pts=route.map(n=>packetXY(n));
  if(state.packetPos&&state.packetNode!=null)pts[0]=[...state.packetPos];
  // Highlight full route, brighter as packet traverses each segment
- const routeEdges=new Set();for(let i=0;i<route.length-1;i++)routeEdges.add(Math.min(route[i],route[i+1]));
- $$('#stageSvg .edge').forEach(e=>{const j=+e.dataset.edge;e.classList.toggle('route',e.dataset.pair?e.dataset.pair===[Math.min(from,to),Math.max(from,to)].join(':'):routeEdges.has(j))});
+ const routeEdges=new Set();for(let i=0;i<route.length-1;i++)routeEdges.add(pairKey(route[i],route[i+1]));
+ $$('#stageSvg .edge').forEach(e=>e.classList.toggle('route',routeEdges.has(e.dataset.pair)));
  const segs=[];let total=0;
  for(let i=0;i<pts.length-1;i++){const len=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(len);total+=len}
  if(total<1){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;return}
@@ -162,8 +146,8 @@ function movePacket(from,to){
   const eased=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2; // smooth accel/decel, no jumps
   const a=pts[i],b=pts[Math.min(i+1,pts.length-1)];
   drawPacket([a[0]+(b[0]-a[0])*eased,a[1]+(b[1]-a[1])*eased]);
-  const segEdge=Math.min(route[i],route[Math.min(i+1,route.length-1)]);
-  $$('#stageSvg .edge').forEach(e=>e.classList.toggle('active',+e.dataset.edge===segEdge&&elapsed<duration));
+  const segEdge=pairKey(route[i],route[Math.min(i+1,route.length-1)]);
+  $$('#stageSvg .edge').forEach(e=>e.classList.toggle('active',e.dataset.pair===segEdge&&elapsed<duration));
   // announce arrival at each hop and pause there with its explanation
   const arrived=inDwell?route[i+1]:null;
   if(arrived!=null&&arrived!==lastHop){lastHop=arrived;showHop(arrived)}
@@ -315,7 +299,7 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent='📈 '+l.level;
  $('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';
  $('#completeBtn').textContent=state.done.has(id)?'✓ Completed':'Mark complete';
- $('#concepts').innerHTML=l.concepts.map(c=>`<li>${c}</li>`).join('');
+ $('#concepts').innerHTML=l.concepts.map(c=>`<li>${xml(c)}</li>`).join('');
  $('#onJob').textContent=l.onJob;$('#mistake').textContent=l.mistake;
  $('#labPrompt').textContent=l.lab.prompt;renderCmdGuide(l);
  $('#quizQ').textContent=l.quiz.q;$('#quizFeedback').textContent=state.quizDone.has(id)?'Already answered correctly ✓':'';

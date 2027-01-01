@@ -1,17 +1,17 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 const ctx=vm.createContext({});
 const lessons=fs.readFileSync('lessons.js','utf8'),curriculum=fs.readFileSync('curriculum.js','utf8'),app=fs.readFileSync('app.js','utf8'),experience=fs.readFileSync('experience.js','utf8');
-const expansion=['expansion.js','pack-foundations.js','pack-windows.js','pack-network.js','pack-security.js','pack-platforms.js','expansion-integrate.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+const expansion=['expansion.js','pack-foundations.js','pack-windows.js','pack-network.js','pack-security.js','pack-platforms.js','expansion-integrate.js','practice.js','practice-integrate.js','college.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 const term=app.slice(app.indexOf('const TERM_OUTPUT='),app.indexOf('function renderCmdGuide'));
 const commandSetup=experience.slice(experience.indexOf('const commands='),experience.indexOf('const originalOpen='));
-vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS};',ctx);
+vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS,PRACTICE_SERIES,PRACTICE_GROUPS,COURSES,COURSE_BY_ID};',ctx);
 const {LESSONS:L,TRACKS:T,LEARNING_ORDER:O,PREREQ:P,TERM_OUTPUT:C,CONCEPT_MODELS:M}=ctx.result;
 assert.equal(L.length,O.length);assert.equal(new Set(O).size,L.length);assert.equal(new Set(L.map(l=>l.id)).size,L.length);
 const unknown=[];for(const l of L){assert.ok(T.some(t=>t.id===l.track));assert.ok(l.quiz.opts[l.quiz.a]);assert.ok(l.concepts.length>=3);const n=l.nodes||T.find(t=>t.id===l.track).nodes;for(const s of l.steps){assert.ok(s.from>=0&&s.from<n.length&&s.to>=0&&s.to<n.length,l.title)}for(const c of l.lab.goal){if(!Object.hasOwn(C,c.toLowerCase()))unknown.push([l.id,c]);}}
 assert.deepEqual(unknown,[]);for(const [id,parents] of Object.entries(P))for(const parent of parents)assert.ok(O.indexOf(parent)<O.indexOf(+id),'Prerequisite order: '+parent+' before '+id);
 const uncovered=L.filter(l=>!['networking','workflow'].includes(l.track)&&!M[l.id]).map(l=>l.title);assert.equal(uncovered.length,0,uncovered.join(", "));for(const [id,m] of Object.entries(M)){assert.ok(L.some(l=>l.id===+id));assert.ok(m.rows.length>=3);for(const r of m.rows){if(r.nodes)assert.ok(r.nodes.length>0&&r.nodes.every(n=>!!n.title&&!!n.sub));else assert.ok(r.label)}}
 assert.equal(new Set(L.map(l=>l.title.toLowerCase())).size,L.length,'unique titles');
-const groups=ctx.result.EXPANSION_GROUPS;assert.equal(groups.length,20);assert.equal(L.filter(l=>l.conceptOnly).length,400);
+const groups=ctx.result.EXPANSION_GROUPS;assert.equal(groups.length,20);assert.equal(L.filter(l=>l.conceptOnly&&!l.practiceOnly).length,400);
 for(const g of groups){assert.equal(g.topics.length,20);assert.ok(g.source.startsWith('https://'));for(const t of g.topics){assert.equal(t.length,5);assert.ok(t.every(v=>v.length>3));assert.notEqual(t[3],t[4]);}}
 for(const l of L.filter(l=>l.conceptOnly)){assert.ok(l.source&&l.module&&l.evidence);assert.equal(l.steps.length,0);assert.equal(l.quiz.opts[l.quiz.a],l.interpretation);assert.ok(C[l.lab.goal[0]].includes(l.evidence));assert.ok(M[l.id]);}
 console.log('PASS: 400 focused lessons across 20 source-linked modules, unique titles, evidence, and answer checks.');
@@ -22,3 +22,23 @@ vm.runInContext(fs.readFileSync('scenarios.js','utf8')+'\n globalThis.scenarios=
 const scenarios=ctx.scenarios;assert.equal(new Set(scenarios.map(c=>c.title)).size,scenarios.length);
 for(const c of scenarios){assert.ok(L.some(l=>l.id===c.lesson));assert.ok(c.checks.length>=3&&c.options.length>=3);assert.ok(c.options[c.answer]);assert.ok(c.explanation&&c.next&&c.evidence.length>=2);assert.ok(c.evidence.every(i=>c.checks[i]&&c.checks[i][1]));}
 console.log('PASS:',scenarios.length,'evidence-based diagnostic scenarios and lesson links.');
+const {PRACTICE_SERIES:S,COURSES:Courses,COURSE_BY_ID:ById}=ctx.result;
+assert.equal(S.length,50);assert.equal(L.filter(l=>l.practiceOnly).length,1000);
+for(const s of S){assert.equal(s.cases.length,20);assert.equal(new Set(s.cases.map(c=>JSON.stringify(c.args))).size,20,s.key);}
+assert.equal(ById.size,L.length);assert.equal(Courses.length,22);
+for(const c of Courses){assert.ok(c.ids.length&&c.outcomes.length&&c.project);assert.ok(c.prereqs.every(p=>Courses.some(x=>x.code===p&&Courses.indexOf(x)<Courses.indexOf(c))),c.code);}
+vm.runInContext(fs.readFileSync('diagram-devices.js','utf8')+'\n'+fs.readFileSync('certifications.js','utf8')+'\n globalThis.diagram={diagramEdges,diagramRoute,diagramLayout,deviceKind,deviceSvg,CERT_PATHS,LAB_GUIDES};',ctx);
+const D=ctx.diagram;
+for(const l of L.filter(l=>!l.conceptOnly)){
+ const nodes=l.nodes||T.find(t=>t.id===l.track).nodes;
+ for(const [a,b] of D.diagramEdges(l,nodes.length)){assert.ok(a>=0&&a<nodes.length&&b>=0&&b<nodes.length);}
+ for(const s of l.steps){const route=D.diagramRoute(l,s.from,s.to,nodes.length);assert.ok(route.length>=2,l.title);assert.equal(route[0],s.from);assert.equal(route.at(-1),s.to);}
+ for(const phone of [true,false]){const g=D.diagramLayout(nodes.length,phone);assert.equal(g.positions.length,nodes.length);assert.ok(g.positions.every(([x,y])=>x>0&&x<g.w&&y>0&&y<g.h));}
+ for(const [name] of nodes)assert.ok(D.deviceSvg(D.deviceKind(name),0,0).includes('<g'));
+}
+assert.equal(JSON.stringify(D.diagramRoute(L[1],0,2,4)),'[0,1,2]');
+assert.equal(JSON.stringify(D.diagramRoute(L[9],0,1,4)),'[0,3,1]');
+for(const c of D.CERT_PATHS)assert.ok(c[2].split(' ').every(code=>Courses.some(x=>x.code===code)));
+for(const g of D.LAB_GUIDES)assert.ok(g[1].startsWith('https://')&&g[2].length>=3);
+console.log('PASS: 1,000 applied exercises, 22 mapped courses, '+D.CERT_PATHS.length+' certification paths, '+D.LAB_GUIDES.length+' lab guides and all animated diagram routes.');
+console.log('Cross-course prerequisite review:',Object.entries(P).flatMap(([id,ps])=>ps.filter(p=>Courses.find(c=>c.code===ById.get(p)).term>Courses.find(c=>c.code===ById.get(+id)).term).map(p=>[id,p])).slice(0,35));

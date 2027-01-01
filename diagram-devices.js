@@ -1,0 +1,67 @@
+'use strict';
+// Original schematic device illustrations. Not vendor-specific product drawings.
+const xml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function deviceKind(name){
+ const s=name.toLowerCase();
+ if(/switch|bridge/.test(s))return 'switch';
+ if(/router|gateway|relay/.test(s))return 'router';
+ if(/firewall|security group|nsg|acl/.test(s))return 'firewall';
+ if(/access point|wi-fi|wireless|wlan/.test(s))return 'ap';
+ if(/database|sql|datastore/.test(s))return 'database';
+ if(/storage|disk|volume|backup|raid|nas|drive/.test(s))return 'storage';
+ if(/server|resolver|authoritative|domain controller|\bdc\b|hypervisor|host|proxy|backend|directory/.test(s))return 'server';
+ if(/client|laptop|workstation|browser|local peer|endpoint|desktop|pc\b|sender|recipient|computer/.test(s))return 'laptop';
+ if(/internet|cloud/.test(s))return 'cloud';
+ if(/terminal|shell|command|powershell|script|code/.test(s))return 'terminal';
+ if(/user|identity|account|person|requester|group/.test(s))return 'user';
+ if(/lock|certificate|credential|secret|mfa|authentication/.test(s))return 'lock';
+ if(/kernel|cpu|processor|memory|ram|service|container|process/.test(s))return 'chip';
+ if(/log|ticket|policy|file|document|record|evidence|input|given|rule|result|output|model|check|report/.test(s))return 'document';
+ return 'concept';
+}
+function deviceSvg(kind,x,y,scale=1){
+ const rect=(x,y,w,h,rx=3,cls='device-body')=>'<rect class="'+cls+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'"/>';
+ const path=(d,cls='device-line')=>'<path class="'+cls+'" d="'+d+'"/>';
+ const circ=(x,y,r,cls='device-led')=>'<circle class="'+cls+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+ const ports=(n,x,y)=>Array.from({length:n},(_,i)=>rect(x+i*12,y,9,8,1,'device-port')+path('M '+(x+i*12+2)+' '+(y+5)+' h 5')).join('');
+ let d;
+ switch(kind){
+ case 'laptop':d=rect(-48,-38,96,63,5)+rect(-41,-31,82,48,2,'device-screen')+path('M -16 -14 l -8 7 8 7 M 1 0 h 19')+path('M -48 25 H 48 L 64 42 H -64 Z','device-body')+rect(-19,31,38,6,2,'device-port');break;
+ case 'switch':d=path('M -58 -15 L -45 -29 H 45 L 58 -15 V 25 H -58 Z','device-body')+path('M -58 -15 H 58')+ports(8,-47,-3)+ports(8,-47,9)+circ(48,-22,2);break;
+ case 'router':d=rect(-54,-29,108,58,8)+path('M -18 -7 H 18 M 12 -13 l 6 6 -6 6 M 10 9 H -18 M -12 3 l -6 6 6 6')+ports(4,-23,17)+circ(43,-17,3);break;
+ case 'server':d=rect(-35,-49,70,98,6)+[-37,-9,19].map(v=>rect(-29,v,58,22,3,'device-screen')+path('M -22 '+(v+7)+' h 23 M -22 '+(v+12)+' h 23')+circ(21,v+11,3)).join('');break;
+ case 'firewall':d=rect(-49,-37,98,74,5)+[-19,0,19].map(v=>path('M -48 '+v+' H 48')).join('')+path('M -25 -36 V -19 M 24 -36 V -19 M 0 -19 V 0 M -25 0 V 19 M 24 0 V 19 M 0 19 V 36')+path('M 0 -24 L 23 -14 V 7 Q 19 23 0 33 Q -19 23 -23 7 V -14 Z','device-screen')+path('M -10 2 l 7 7 14 -16');break;
+ case 'ap':d=rect(-38,-6,76,32,13)+circ(0,14,3)+path('M -37 -17 Q 0 -49 37 -17 M -24 -8 Q 0 -29 24 -8 M -11 0 Q 0 -10 11 0');break;
+ case 'database':d=path('M -38 -28 C -38 -49 38 -49 38 -28 V 29 C 38 50 -38 50 -38 29 Z','device-body')+path('M -38 -28 C -38 -7 38 -7 38 -28 M -38 -9 C -38 12 38 12 38 -9 M -38 10 C -38 31 38 31 38 10');break;
+ case 'storage':d=rect(-45,-42,90,84,5)+[-34,-8,18].map(v=>rect(-36,v,72,20,2,'device-screen')+path('M -29 '+(v+10)+' h 39')+circ(28,v+10,3)).join('');break;
+ case 'cloud':d=path('M -41 31 C -73 31 -72 -11 -45 -16 C -40 -40 -9 -47 8 -26 C 32 -38 58 -20 52 0 C 74 20 56 31 42 31 Z','device-body')+path('M -23 6 H 23 M 17 0 l 6 6 -6 6');break;
+ case 'terminal':d=rect(-48,-35,96,70,6)+path('M -48 -22 H 48 M -31 -8 l 12 10 -12 10 M -9 12 H 24')+circ(-37,-28,2)+circ(-29,-28,2);break;
+ case 'user':d=circ(0,-18,19,'device-body')+path('M -38 37 V 27 Q -38 5 0 5 Q 38 5 38 27 V 37 Z','device-body');break;
+ case 'lock':d=path('M -24 -8 V -24 A 24 24 0 0 1 24 -24 V -8')+rect(-35,-8,70,54,8)+circ(0,12,6,'device-port')+path('M 0 17 V 28');break;
+ case 'chip':d=rect(-34,-34,68,68,8)+rect(-20,-20,40,40,4,'device-screen')+[-24,-8,8,24].map(v=>path('M '+v+' -45 V -34 M '+v+' 34 V 45 M -45 '+v+' H -34 M 34 '+v+' H 45')).join('');break;
+ case 'document':d=path('M -34 -45 H 12 L 35 -22 V 45 H -34 Z','device-body')+path('M 12 -45 V -22 H 35 M -21 -7 H 22 M -21 8 H 22 M -21 23 H 10');break;
+ default:d=circ(0,0,38,'device-body')+path('M -18 -11 H 18 M -18 0 H 18 M -18 11 H 8')+circ(-25,-11,2)+circ(-25,0,2)+circ(-25,11,2);
+ }
+ return '<g class="device-art" transform="translate('+x+' '+y+') scale('+scale+')">'+d+'</g>';
+}
+const pairKey=(a,b)=>[Math.min(a,b),Math.max(a,b)].join(':');
+function diagramEdges(l,n){return l.topology||(!l.nodes?Array.from({length:n-1},(_,i)=>[i,i+1]):[...new Set(l.steps.filter(s=>s.from!==s.to).map(s=>pairKey(s.from,s.to)))].map(v=>v.split(':').map(Number)));}
+function diagramRoute(l,from,to,n){if(from===to)return [from,to];if(l.nodes&&!l.topology)return [from,to];const edges=diagramEdges(l,n),queue=[[from]],seen=new Set([from]);while(queue.length){const p=queue.shift(),a=p.at(-1);for(const [x,y] of edges){const b=x===a?y:y===a?x:null;if(b===null||seen.has(b))continue;const next=[...p,b];if(b===to)return next;seen.add(b);queue.push(next)}}return []}
+function diagramLayout(count,phone){
+ const cols=phone?Math.min(count,2):Math.min(count,3),rows=Math.ceil(count/cols),w=phone?560:900,h=rows*205+35;
+ const positions=Array.from({length:count},(_,i)=>{const row=Math.floor(i/cols),num=Math.min(cols,count-row*cols),col=i%cols;return [w*(col+.5)/num,125+row*205]});
+ return {w,h,positions,phone};
+}
+function diagramText(label,x,y,max,cls=''){const words=String(label??'').split(/\s+/),lines=[];let line='';for(const word of words){if(line&&line.length+word.length+1>max){lines.push(line);line=word}else line+=(line?' ':'')+word}if(line)lines.push(line);return '<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+lines.slice(0,3).map((v,i)=>'<tspan x="'+x+'" dy="'+(i?19:0)+'">'+xml(v)+'</tspan>').join('')+'</text>'}
+LESSONS[1].topology=[[0,1],[1,2],[1,3]];
+LESSONS[1].diagramNote='One LAN / broadcast domain. The switch floods eligible ports for broadcast; one packet copy is animated toward the server. DHCP server and default gateway are separate roles.';
+LESSONS[3].topology=[[0,1],[1,2]];
+LESSONS[1].nodes[2][1]='192.168.1.10';
+LESSONS[1].steps[0].detail+=' The LAN switch floods the broadcast within its VLAN; the local peer also receives a copy.';
+LESSONS[1].steps[2].detail+=' The broadcast reaches other ports in the VLAN.';
+LESSONS[1].steps[3].detail+=' Example lease: 192.168.1.42/24, gateway 192.168.1.1 (not pictured).';
+LESSONS[9].nodes.push(['LAN switch','client VLAN']);
+LESSONS[9].topology=[[0,3],[3,1],[1,2]];
+LESSONS[9].diagramNote='The client and switch share a VLAN. The relay forwards DHCP to a server on another network; intermediate routing devices are omitted.';
+LESSONS[43].topology=[[0,1],[1,2],[2,3]];
+LESSONS[43].diagramNote='Simplified route: the gateway-to-server connection represents a routed WAN path; intermediate routers are omitted.';
