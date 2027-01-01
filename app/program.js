@@ -38,10 +38,10 @@ function renderCourse(c){
  $('#courseContinue').onclick=()=>goto(c.ids.find(id=>!state.done.has(id))??c.ids[0]);
  $('#courseDetail').querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{const u=units[+b.dataset.unit];goto(u.ids.find(id=>!state.done.has(id))??u.ids[0])});
  $('#courseDetail').querySelectorAll('[data-open-course]').forEach(b=>b.onclick=()=>{const p=courseOf(b.dataset.openCourse);programTerm=p.term;selectedCourse=p.code;store.set('programTerm',programTerm);store.set('selectedCourse',selectedCourse);activeAssessment=null;renderProgram()});
- $('#courseMedia').onclick=()=>$('#mediaSection').scrollIntoView({block:'start'});
- $('#courseHandsOn').onclick=()=>{handsOnCourse=c.code;renderHandsOn();$('#handsOnSection').scrollIntoView({block:'start'})};
- $('#courseLabGuides').onclick=()=>{const index=['SA102','SA201','SA301'].includes(c.code)?3:c.code==='SA502'?4:c.code==='SA601'?1:c.code==='SA603'?2:5;const guide=$$('#cloudGuides details')[index];if(guide){guide.open=true;guide.scrollIntoView({block:'start'})}else $('#cloudSetup').scrollIntoView({block:'start'})};
- $('#courseBrowse').onclick=()=>{$('#courseFilter').value=c.code;$('#catalogFilter').value='all';$('#moduleFilter').value='all';$('#catalogLevel').value='all';$('#catalogSearch').value='';refreshCatalog();$('#catalogSection').scrollIntoView({block:'start'})};
+ $('#courseMedia').onclick=()=>navigateToSection($('#mediaSection'),{block:'start'});
+ $('#courseHandsOn').onclick=()=>{handsOnCourse=c.code;renderHandsOn();navigateToSection($('#handsOnSection'),{block:'start'})};
+ $('#courseLabGuides').onclick=()=>{const index=['SA102','SA201','SA301'].includes(c.code)?3:c.code==='SA502'?4:c.code==='SA601'?1:c.code==='SA603'?2:5;const guide=$$('#cloudGuides details')[index];if(guide){guide.open=true;navigateToSection(guide,{block:'start'})}else navigateToSection($('#cloudSetup'),{block:'start'})};
+ $('#courseBrowse').onclick=()=>{$('#courseFilter').value=c.code;$('#catalogFilter').value='all';$('#moduleFilter').value='all';$('#catalogLevel').value='all';$('#catalogSearch').value='';refreshCatalog();navigateToSection($('#catalogSection'),{block:'start'})};
  $('#courseExamStart').onclick=()=>c.code==='SA701'?renderCapstone():beginAssessment(c);
  const bestScore=bestOf(assessmentRecords[c.code]);
  if(bestScore&&bestScore.correct*100>=90*bestScore.total&&c.code!=='SA701'){const b=document.createElement('button');b.className='chip-btn';b.textContent='Test out: mark concept lessons complete (practice drills stay)';b.onclick=()=>{if(!confirm('Mark the concept lessons in '+c.code+' complete based on your 90%+ assessment? Practice drills stay unfinished.'))return;c.ids.filter(id=>!lessonById(id).practiceOnly).forEach(id=>state.done.add(id));save();renderProgram();renderProgress();toast('Tested out of '+c.code+' concept lessons ✓')};$('#courseDetail .course-actions').append(b)}
@@ -52,7 +52,7 @@ function renderCourse(c){
 }
 function shuffled(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function beginAssessment(c){
- if(activeAssessment&&activeAssessment.code===c.code&&!activeAssessment.submitted){renderAssessment();$('#assessmentPanel').scrollIntoView({block:'start'});toast('Resumed your in-progress assessment — questions do not reroll.');return}
+ if(activeAssessment&&activeAssessment.code===c.code&&!activeAssessment.submitted){renderAssessment();navigateToSection($('#assessmentPanel'),{block:'start'});toast('Resumed your in-progress assessment — questions do not reroll.');return}
  const prior=assessmentRecords[c.code];
  if(prior&&prior.lastAt&&Date.now()-prior.lastAt<10*60*1000){toast('Please review your mistakes first. You can retake in '+Math.ceil((10*60*1000-(Date.now()-prior.lastAt))/60000)+' minute(s). New questions will be picked.');return;}
  const prevIds=new Set(prior?.lastIds||[]);const fresh=ids=>shuffled(ids).sort((a,b)=>prevIds.has(a)-prevIds.has(b));
@@ -62,7 +62,7 @@ function beginAssessment(c){
  const picked=shuffled([...dedupe(nonPractice).slice(0,Math.min(6,nonPractice.length)),...dedupe(practical).slice(0,Math.min(6,practical.length))]);
  for(const id of shuffled(c.ids))if(picked.length<Math.min(12,c.ids.length)&&!picked.includes(id))picked.push(id);
  const questions=shuffled(picked).map(id=>{let l=lessonById(id);return {id,question:l.quiz.q,evidence:l.practiceOnly?l.evidence+' Rule you may use: '+l.principle:(!l.conceptOnly?'Topic: '+l.title:''),options:shuffled(l.quiz.opts.map((o,i)=>({text:o,right:i===l.quiz.a}))),explanation:l.quiz.why};});
- activeAssessment={code:c.code,course:c,questions,answers:Array(questions.length).fill(-1),submitted:false};renderAssessment();$('#assessmentPanel').scrollIntoView({block:'start'});
+ activeAssessment={code:c.code,course:c,questions,answers:Array(questions.length).fill(-1),submitted:false};renderAssessment();navigateToSection($('#assessmentPanel'),{block:'start'});
 }
 function renderAssessment(){
  const E=programEscape,p=$('#assessmentPanel'),a=activeAssessment,c=a.course||courseOf(a.code);p.hidden=false;
@@ -75,12 +75,13 @@ function renderAssessment(){
  if(a.submitted){$('#assessmentRetake').onclick=()=>beginAssessment(c);p.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>goto(+b.dataset.review));return;}
  const update=()=>{$('#assessmentStatus').textContent=a.answers.filter(x=>x>=0).length+'/'+a.questions.length+' answered';$('#assessmentSubmit').disabled=a.answers.some(x=>x<0)};
  p.querySelectorAll('input[type=radio]').forEach(input=>input.onchange=()=>{a.answers[+input.name.split('-')[1]]=+input.value;update()});update();
- $('#assessmentSubmit').onclick=()=>{if(a.answers.some(x=>x<0))return;a.submitted=true;const correct=a.questions.filter((q,i)=>q.options[a.answers[i]]?.right).length;const prior=assessmentRecords[c.code],oldBest=bestOf(prior);const best=(!oldBest||correct/a.questions.length>=oldBest.correct/oldBest.total)?{correct,total:a.questions.length}:oldBest;assessmentRecords[c.code]={correct,total:a.questions.length,best,attempts:(prior?.attempts||0)+1,lastAt:Date.now(),lastIds:a.questions.map(q=>q.id)};store.set('courseAssessment',assessmentRecords);a.questions.forEach((q,i)=>{if(!q.options[a.answers[i]]?.right)scheduleReview(q.id,false)});renderProgram();$('#assessmentPanel').scrollIntoView({block:'start'})};
+ $('#assessmentSubmit').onclick=()=>{if(a.answers.some(x=>x<0))return;a.submitted=true;const correct=a.questions.filter((q,i)=>q.options[a.answers[i]]?.right).length;const prior=assessmentRecords[c.code],oldBest=bestOf(prior);const best=(!oldBest||correct/a.questions.length>=oldBest.correct/oldBest.total)?{correct,total:a.questions.length}:oldBest;assessmentRecords[c.code]={correct,total:a.questions.length,best,attempts:(prior?.attempts||0)+1,lastAt:Date.now(),lastIds:a.questions.map(q=>q.id)};store.set('courseAssessment',assessmentRecords);a.questions.forEach((q,i)=>{if(!q.options[a.answers[i]]?.right)scheduleReview(q.id,false)});renderProgram();navigateToSection($('#assessmentPanel'),{block:'start'})};
 }
 function renderCapstone(){
  const E=programEscape,p=$('#assessmentPanel');p.hidden=false;
  p.innerHTML='<div class="course-detail-head"><div><h3>Enterprise capstone deliverables</h3><p>20 weeks · about 6–10 hours a week of project work. Work through the portfolio checklist. These are self-reported deliverables, not automatically graded projects.</p></div><button class="chip-btn" id="capstoneClose">Close</button></div><p id="capstoneProgress"></p>'+CAPSTONE_TASKS.map(([name,detail],i)=>'<label class="capstone-task"><input type="checkbox" data-capstone="'+i+'" '+(capstoneChecks.has(i)?'checked':'')+'><span><strong>'+E(name)+'</strong><small>'+E(detail)+'</small></span></label>').join('')+'<div class="course-assignment"><h4>Project rubric (self-review)</h4><ul><li>40% technical correctness and architecture</li><li>25% testing and evidence</li><li>20% security, recovery and operational safeguards</li><li>15% documentation and communication</li></ul><p class="muted">Do not treat checklist completion as instructor-verified skill or a credential.</p></div>';
  const update=()=>$('#capstoneProgress').textContent=capstoneChecks.size+'/'+CAPSTONE_TASKS.length+' deliverables checked';
  p.querySelectorAll('[data-capstone]').forEach(b=>b.onchange=()=>{const i=+b.dataset.capstone;b.checked?capstoneChecks.add(i):capstoneChecks.delete(i);store.set('capstoneChecks',[...capstoneChecks]);update()});
- $('#capstoneClose').onclick=()=>{p.hidden=true;p.innerHTML=''};update();p.scrollIntoView({block:'start'});
+ $('#capstoneClose').onclick=()=>{p.hidden=true;p.innerHTML=''};update();navigateToSection(p,{block:'start'});
 }
+

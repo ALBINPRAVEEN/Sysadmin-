@@ -9,7 +9,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function installHeaderMin(){
  var bar=$('.topbar');if(!bar||$('#hdrMinBtn'))return;
  var btn=document.createElement('button');btn.type='button';btn.id='hdrMinBtn';btn.className='chip-btn hdr-min-btn';
- function apply(min){document.body.classList.toggle('hdr-min',min);btn.textContent=min?'▾ Show':'▴ Minimize header';btn.title=min?'Show full header':'Minimize header';btn.setAttribute('aria-expanded',String(!min));try{localStorage.setItem('sysadmin-academy-hdrMin',JSON.stringify(min))}catch(e){}}
+ function apply(min){document.body.classList.toggle('hdr-min',min);btn.textContent=min?'▾ Show':'▴ Minimize header';btn.title=min?'Show full header':'Minimize header';btn.setAttribute('aria-expanded',String(!min));store.set('hdrMin',min)}
  btn.onclick=function(){apply(!document.body.classList.contains('hdr-min'))};
  var acts=bar.querySelector('.top-actions');if(acts)acts.insertBefore(btn,acts.firstChild);else bar.appendChild(btn);
  var saved=false;try{saved=JSON.parse(localStorage.getItem('sysadmin-academy-hdrMin')||'false')}catch(e){}
@@ -73,28 +73,16 @@ var AD_SCENARIOS=[];
 function loadAdScenario(){
  var s=AD_SCENARIOS[+$('#pro-ad-preset').value];if(!s)return;
  $('#pro-ad-user').value=s.user;$('#pro-ad-device').value=s.device;$('#pro-ad-loc').value=s.loc;
- $('#pro-ad-mfa').checked=s.mfa;$('#pro-ad-ca').checked=s.ca;
+ $('#pro-ad-mfa').checked=s.mfa;$('#pro-ad-mfa-completed').checked=s.mfa;$('#pro-ad-ca').checked=s.ca;
  $('#pro-ad-app').value=s.app;$('#pro-ad-risk').value=s.risk;evalSignIn();
 }
 function evalSignIn(){
- var user=$('#pro-ad-user').value,mfa=$('#pro-ad-mfa').checked,ca=$('#pro-ad-ca').checked,dev=$('#pro-ad-device').value,loc=$('#pro-ad-loc').value;
- var app=$('#pro-ad-app')?$('#pro-ad-app').value:'standard',risk=$('#pro-ad-risk')?$('#pro-ad-risk').value:'low';
- var out=[];
- if(user==='disabled'){out.push('❌ Blocked: account is disabled in the directory. No policy can allow it.')}
- else{
-  if(ca&&dev==='unmanaged')out.push('❌ Blocked by Conditional Access: policy requires a compliant/managed device.');
-  if(risk==='high')out.push('❌ Blocked / step-up: high sign-in risk — require secure password change + MFA, review sign-in logs before allowing.');
-  if(app==='sensitive'&&dev==='unmanaged')out.push('❌ Sensitive app on an unmanaged device — block or limit to browser-only with no download.');
-  if(loc==='risky')out.push('⚠ Risky sign-in flagged: require password change + MFA, review sign-in logs.');
-  if(mfa)out.push('🔐 MFA required and completed — second factor verified.');
-  else if(ca)out.push('🔐 Conditional Access requires MFA — user is prompted to register/complete it.');
-  else out.push('⚠ Allowed with password only — weak. Turn on MFA / Conditional Access.');
-  if(!out.some(function(s){return s.indexOf('❌')===0}))out.push('✅ Sign-in allowed for '+user+' from '+loc+' location on a '+dev+' device.');
- }
- out.push('Check evidence: Entra sign-in logs → user, result, policy applied, device state.');
+ var user=$('#pro-ad-user').value,registered=$('#pro-ad-mfa').checked,completed=$('#pro-ad-mfa-completed').checked;
+ var result=AcademyQuality.signIn({user,registered,completed,ca:$('#pro-ad-ca').checked,device:$('#pro-ad-device').value,location:$('#pro-ad-loc').value,app:$('#pro-ad-app').value,risk:$('#pro-ad-risk').value});
+ var out=[result.state==='blocked'?'❌ Blocked':result.state==='pending'?'⏳ Pending — access not granted':'✅ Sign-in allowed in this example'];
+ out=out.concat(result.blocked,result.pending,result.facts,'Check evidence: Entra sign-in logs → user, result, policy applied, device state.','Simplified training policy, not a production Conditional Access evaluator.');
  $('#pro-ad-out').innerHTML=out.map(esc).join('<br>');
 }
-
 /* 3. Log analyzer */
 var LOG_RULES=[
  [/4625|failed logon|authentication failure/i,'🔐 Failed sign-ins — check source IP, account lockout (4740), password spray pattern.'],
@@ -148,9 +136,9 @@ function validateCfg(){
  if(type==='cisco'){
   if(!/hostname\s+\S+/.test(txt))out.push('⚠ No hostname set.');
   if(/enable password/.test(txt)&&!/enable secret/.test(txt))out.push('⚠ Use enable secret, not enable password (weak/reversible).');
-  if(!/service password-encryption/.test(txt))out.push('ℹ Consider service password-encryption for line passwords.');
-  if(/ip address (\d+\.\d+\.\d+\.\d+) (\d+\.\d+\.\d+\.\d+)/.test(txt))out.push('✅ Interface IP + mask found — verify it matches the VLAN plan.');
-  if(!/no shutdown/.test(txt))out.push('⚠ No “no shutdown” — interfaces stay admin-down by default.');
+  if(!/service password-encryption/.test(txt))out.push('ℹ Check how line credentials are stored. Cisco type 7 is reversible obfuscation, not strong password protection.');
+  if(/ip address (\d+\.\d+\.\d+\.\d+) (\d+\.\d+\.\d+\.\d+)/.test(txt))out.push('Interface IP/mask pattern found — validate octets, mask and VLAN plan; syntax is not verified.');
+  if(!/no shutdown/.test(txt))out.push('⚠ No “no shutdown” found; check the actual interface type, platform defaults and administrative status.');
  }
  if(type==='powershell'){
   if(/ConvertTo-SecureString.*-AsPlainText/.test(txt))out.push('❌ Plain-text password in script — use a credential prompt / secret store.');
@@ -163,7 +151,7 @@ function validateCfg(){
   txt.split(/\n/).forEach(function(l,i){if(/^\s+-\s/.test(l)&&l.indexOf(':')<0&&l.trim().length>2)return;if(l.trim()&&!/^\s*#/.test(l)&&l.indexOf(':')<0&&!/^\s*-/.test(l))out.push('⚠ Line '+(i+1)+' has no key: value — check indentation.')});
   if(/password:\s*\S+/.test(txt))out.push('❌ Password in plain YAML — use a secret manager / sealed secret.');
  }
- if(!out.length)out.push('✅ No common problems found. Still test in a lab before production.');
+ if(!out.length)out.push('No known heuristic pattern matched. This does not establish validity or security; use a real parser and test in an isolated lab.');
  $('#pro-cfg-out').innerHTML=out.map(esc).join('<br>');
 }
 
@@ -297,9 +285,9 @@ function render(){
  '<p class="dev-note">Six hands-on simulators: read packets, test identity policies, analyse logs, validate configs, run an incident, and sit a timed exam. Everything is simulated and original — nothing touches your real machine or network.</p>'+
  '<div class="dev-grid">'+
  '<section class="dev-card dev-wide"><h3>🦈 Packet capture viewer</h3><p><b>120 simulated packets</b> (10 sessions). Filter like Wireshark, click a packet to see its layers.</p><label>Display filter <input id="pro-pkt-filter" placeholder="dns, tcp, tls, 8.8.8.8…"></label><div class="pro-table-wrap"><table class="pro-table"><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Info</th></tr></thead><tbody id="pro-pkt-body"></tbody></table></div><p class="dev-feedback" id="pro-pkt-detail" aria-live="polite">Click a packet row.</p></section>'+
- '<section class="dev-card"><h3>🪪 AD / Entra simulator</h3><p><b>120 sign-in scenarios</b> — load one or set the controls yourself.</p><label>Scenario <select id="pro-ad-preset"></select></label><button id="pro-ad-load">Load scenario</button><label>User <select id="pro-ad-user"><option>alice@company.example</option><option>bob@company.example</option><option value="disabled">disabled-user@company.example</option></select></label><label>Device <select id="pro-ad-device"><option value="managed">Managed / compliant</option><option value="unmanaged">Unmanaged personal</option></select></label><label>Location <select id="pro-ad-loc"><option value="office">Office</option><option value="home">Home</option><option value="risky">Risky / unusual country</option></select></label><label><input type="checkbox" id="pro-ad-mfa" checked> MFA registered</label><label>App <select id="pro-ad-app"><option value="standard">Standard app</option><option value="sensitive">Sensitive app (HR/finance)</option></select></label><label>Sign-in risk <select id="pro-ad-risk"><option value="low">Low</option><option value="high">High</option></select></label><label><input type="checkbox" id="pro-ad-ca" checked> Conditional Access: require MFA + compliant device</label><button id="pro-ad-go">Evaluate sign-in</button><p class="dev-feedback" id="pro-ad-out" aria-live="polite"></p></section>'+
+ '<section class="dev-card"><h3>🪪 AD / Entra simulator</h3><p><b>120 sign-in scenarios</b> under a simplified example policy. Registration and successful MFA are separate. Load one or edit the controls.</p><label>Scenario <select id="pro-ad-preset"></select></label><button id="pro-ad-load">Load scenario</button><label>User <select id="pro-ad-user"><option>alice@company.example</option><option>bob@company.example</option><option value="disabled">disabled-user@company.example</option></select></label><label>Device <select id="pro-ad-device"><option value="managed">Managed and compliant</option><option value="noncompliant">Managed but not compliant</option><option value="unmanaged">Unmanaged personal</option></select></label><label>Location <select id="pro-ad-loc"><option value="office">Office</option><option value="home">Home</option><option value="risky">Risky / unusual country</option></select></label><label><input type="checkbox" id="pro-ad-mfa" checked> MFA registered</label><label><input type="checkbox" id="pro-ad-mfa-completed" checked> MFA challenge completed</label><label>App <select id="pro-ad-app"><option value="standard">Standard app</option><option value="sensitive">Sensitive app (HR/finance)</option></select></label><label>Sign-in risk <select id="pro-ad-risk"><option value="low">Low</option><option value="high">High</option></select></label><label><input type="checkbox" id="pro-ad-ca" checked> Example Conditional Access: require MFA AND compliant device</label><button id="pro-ad-go">Evaluate sign-in</button><p class="dev-feedback" id="pro-ad-out" aria-live="polite"></p></section>'+
  '<section class="dev-card"><h3>📜 Log analyzer</h3><p><b>120 fictional sample logs</b> or paste your own. Analysis stays in your browser.</p><label>Sample <select id="pro-log-picker"></select></label><button id="pro-log-load">Load log sample</button><textarea id="pro-log-in" rows="6" aria-label="Log text"></textarea><button id="pro-log-go">Analyse</button><p class="dev-feedback" id="pro-log-out" aria-live="polite"></p></section>'+
- '<section class="dev-card"><h3>✅ Config validator</h3><p><b>120 sample configs</b> (40 Cisco / 40 PowerShell / 40 YAML) or paste your own.</p><label>Sample <select id="pro-cfg-picker"></select></label><button id="pro-cfg-load">Load config sample</button><label>Type <select id="pro-cfg-type"><option value="cisco">Cisco IOS</option><option value="powershell">PowerShell</option><option value="yaml">YAML</option></select></label><textarea id="pro-cfg-in" rows="6" aria-label="Config text"></textarea><button id="pro-cfg-go">Validate</button><p class="dev-feedback" id="pro-cfg-out" aria-live="polite"></p></section>'+
+ '<section class="dev-card"><h3>✅ Config validator</h3><p><b>120 sample configs</b> (40 Cisco / 40 PowerShell / 40 YAML). This is a heuristic config checker, not a language parser or security certification. Never paste secrets.</p><label>Sample <select id="pro-cfg-picker"></select></label><button id="pro-cfg-load">Load config sample</button><label>Type <select id="pro-cfg-type"><option value="cisco">Cisco IOS</option><option value="powershell">PowerShell</option><option value="yaml">YAML</option></select></label><textarea id="pro-cfg-in" rows="6" aria-label="Config text"></textarea><button id="pro-cfg-go">Check common issues</button><p class="dev-feedback" id="pro-cfg-out" aria-live="polite"></p></section>'+
  '<section class="dev-card"><h3>🚨 Incident timeline game</h3><p><b>100 incidents</b> (25 families × 4 contexts, generated practice variations).</p><label>Incident <select id="pro-inc-picker"></select></label><button id="pro-inc-random">🎲 Random</button><div id="pro-inc"></div></section>'+
  '<section class="dev-card"><h3>🎓 Cert exam simulator</h3><p><b>125-question bank</b> (25 topics × 5 frames, generated practice variations). Each session draws 20 original questions, 45 seconds each, domain scores at the end.</p><div id="pro-exam"><button id="pro-exam-start">Start timed exam</button></div></section>'+
  '</div>';
@@ -351,7 +339,7 @@ function goTo(el){
   var t=$('#simpleToggle');if(t)t.click();
  }
  setTimeout(function(){var far=Math.abs(el.getBoundingClientRect().top)>1500;
-  el.scrollIntoView({behavior:far?'instant':'smooth',block:'start'});
+  navigateToSection(el,{behavior:far?'instant':'smooth',block:'start'});
   el.classList.add('nav-flash');setTimeout(function(){el.classList.remove('nav-flash')},1600);},30);
 }
 function installCleanNav(){
@@ -420,3 +408,4 @@ function installCleanNav(){
 function init(){installHeaderMin();installScrollMin();if(!$('#pro-tools'))render();installCleanNav();setTimeout(installCleanNav,400)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50)});else setTimeout(init,50);
 })();
+

@@ -7,20 +7,20 @@ var PAGES={
  courses:{label:'🎓 Courses',title:'Courses & roadmap',desc:'Structured paths from zero to sysadmin: 140-week plan, program levels, certifications and the seven learning paths.',sections:['fullTimeSection','programSection','certSection','roadmapSection']},
  lessons:{label:'🔎 Lessons',title:'Find a lesson',desc:'Search all 1,527 items and look up plain-English words in the glossary.',sections:['catalogSection','glossarySection']},
  practice:{label:'🧭 Practice',title:'Practice tools',desc:'Ticket simulator, command playground, network builder, subnet calculator, interview mock and weak-topic review.',sections:['dev-tools','practiceSection']},
- pro:{label:'🛠 Pro studio',title:'Pro practice studio',desc:'Packet capture, AD/Entra, log analyzer, config validator, incident game and cert exam simulator.',sections:['pro-tools']},
+ pro:{label:'🛠 Advanced practice',title:'Advanced practice studio',desc:'Packet capture, AD/Entra, log analyzer, config validator, incident game and cert exam simulator.',sections:['pro-tools']},
  cheat:{label:'⌨️ Cheat sheets',title:'Cheat sheets & checklists',desc:'Commands you will use every week, plus real-world checklists. Search, copy, download or print.',sections:['cheatSection','checklistSection']},
  labs:{label:'🧪 Labs',title:'Labs',desc:'Official vendor labs, real lab setup guides, hands-on exercises and walkthroughs.',sections:['officialLabs','cloudSetup','handsOnSection','mediaSection']},
- interviews:{label:'💼 Interviews',title:'Interview preparation',desc:'60 curated cases plus 1,000 questions with answers for each of 8 job roles.',sections:['interviewSection']}
+ interviews:{label:'💼 Interviews',title:'Interview preparation',desc:'60 curated cases plus 1,000 generated practice variations for each of 8 job roles.',sections:['interviewSection']}
 };
 var GUIDES={
  home:{learn:['How IT works, from your first command to running production services','127 animated lessons, 400 evidence cards and 1,000 practice drills','A clear order: foundations first, then networking, systems, cloud and security'],order:['Take the 10-question start check below','Open Courses and follow your level in order','Use Practice tools after each course, not instead of it'],outcome:'You always know what to learn next, and why.'},
- courses:{learn:['22 courses in levels, from computer basics to enterprise design','The 140-week plan if you want a steady weekly pace','18 certification paths mapped to the lessons that prepare you'],order:['Start at your level — do not skip foundations','Finish a course assessment before moving up','Use the roadmap paths to specialise after the core'],outcome:'A beginner-to-sysadmin route with no gaps.'},
+ courses:{learn:['22 courses in levels, from computer basics to enterprise design','The 140-week plan if you want a steady weekly pace','18 certification paths mapped to the lessons that prepare you'],order:['Start at your level — do not skip foundations','Finish a course assessment before moving up','Use the roadmap paths to specialise after the core'],outcome:'A structured foundation for system administration.'},
  lessons:{learn:['Every one of the 1,527 items, searchable by topic','Plain-English glossary for words you meet in lessons','Animated diagrams that travel slowly, hop by hop'],order:['Search a topic, open the animated lesson first','Read the evidence cards for judgement','Finish with drills until the calculation is automatic'],outcome:'Find and understand any single topic in minutes.'},
- practice:{learn:['500 ticket scenarios: diagnose like a real support desk','Command playground and network builder with no skipping hops','Subnet calculator, interview mock and weak-topic review'],order:['Explain like a beginner on any lesson you found hard','Do 5 tickets a day, evidence before fixing','Review weak topics weekly until they turn green'],outcome:'Hands-on confidence, not just reading.'},
+ practice:{learn:['500 ticket scenarios: diagnose like a real support desk','Command playground and an example network topology builder','Subnet calculator, interview mock and weak-topic review'],order:['Explain like a beginner on any lesson you found hard','Do 5 tickets a day, evidence before fixing','Review weak topics weekly until they turn green'],outcome:'Hands-on confidence, not just reading.'},
  pro:{learn:['Packet capture reading, AD/Entra sign-in decisions','Log analysis and config validation with real patterns','Incident game and timed cert exam simulator, 100+ items each'],order:['Packet viewer first: see what really travelled','Then identity and logs: who, what, when','Finish with the exam simulator under time'],outcome:'Professional troubleshooting under pressure.'},
  cheat:{learn:['34 cheat sheets, 353 commands and facts you will reuse weekly','Checklists for real jobs: joiners, backups, incidents','Search, copy, download or print any sheet'],order:['Keep this page open while you do labs','Copy a command only when you understand it','Print the sheets for your desk'],outcome:'Fast, correct recall on the job.'},
  labs:{learn:['12 official vendor labs (Cisco, Microsoft and more)','Real lab setup guides for home and cloud','Hands-on exercises and walkthroughs in order'],order:['Set up one small lab first, not five','Break it on purpose, then fix it','Write down what you did — that is your portfolio'],outcome:'Real systems you built and can explain.'},
- interviews:{learn:['60 curated interview cases with model answers','1,000 questions with answers for each of 8 job roles','Beginner, intermediate and advanced levels with filters'],order:['Pick your target role and filter to Beginner','Say answers out loud in 60–90 seconds','Use the mock mode timer before real interviews'],outcome:'Calm, structured answers with evidence.'}
+ interviews:{learn:['60 curated interview cases with model answers','1,000 generated variations for each of 8 job roles','Beginner, intermediate and advanced levels with filters'],order:['Pick your target role and filter to Beginner','Say answers out loud in 60–90 seconds','Use the mock mode timer before real interviews'],outcome:'Calm, structured answers with evidence.'}
 };
 var SECTION_PAGE={};
 Object.keys(PAGES).forEach(function(p){PAGES[p].sections.forEach(function(id){SECTION_PAGE[id]=p})});
@@ -39,7 +39,7 @@ function buildHub(){
  var home=$('#home');if(!home||$('#pageHub'))return;
  var hub=document.createElement('section');
  hub.id='pageHub';hub.className='home-section page-hub';
- hub.innerHTML='<div class="section-heading"><div><p class="eyebrow">CHOOSE YOUR NEXT STEP</p><h2>What do you want to do?</h2><p class="muted">Everything has its own page now, so home stays clean and easy.</p></div></div><div class="hub-grid">'+
+ hub.innerHTML='<div class="section-heading"><div><p class="eyebrow">CHOOSE YOUR NEXT STEP</p><h2>What do you want to do?</h2><p class="muted">Choose an activity or continue your current course.</p></div></div><div class="hub-grid">'+
   Object.keys(PAGES).filter(function(p){return p!=='home'}).map(function(p){
    return '<a class="hub-card" href="#page/'+p+'" data-page-link="'+p+'"><strong>'+esc(PAGES[p].label)+'</strong><span>'+esc(PAGES[p].desc)+'</span><em>Open page →</em></a>';
   }).join('')+'</div>';
@@ -76,7 +76,7 @@ function applyVisibility(){
   $('#pageTitle').textContent=PAGES[current].label.replace(/^\S+\s/,'');
   $('#pageDesc').textContent=PAGES[current].desc;var ss=$('#searchStatus');if(ss)ss.hidden=current!=='lessons';
   var g=GUIDES[current],gd=$('#pageGuide');
-  if(g&&gd)gd.innerHTML='<div class="guide-col"><h3>What you will learn here</h3><ul>'+g.learn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="guide-col"><h3>Best order</h3><ol>'+g.order.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><p class="guide-outcome">🎯 '+esc(g.outcome)+'</p></div>';
+  if(g&&gd)gd.innerHTML='<details class="page-guide-more"><summary>How to use this section</summary><div class="page-guide-grid"><div class="guide-col"><h3>What you will learn here</h3><ul>'+g.learn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="guide-col"><h3>Best order</h3><ol>'+g.order.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><p class="guide-outcome">🎯 '+esc(g.outcome)+'</p></div></div></details>'+ (PAGES[current].sections.length>1?'<nav class="jump-links" aria-label="Page sections">'+PAGES[current].sections.map(function(id){var t=document.getElementById(id);var h=t&&t.querySelector('h2');return h?'<a href="#'+id+'">'+esc(h.textContent)+'</a>':''}).join('')+'</nav>':'');
  }
  if(!home.hidden)document.title=current==='home'?'Sysadmin Academy • Learn IT from the ground up':PAGES[current].title+' • Sysadmin Academy';
  /* quick nav active state */
@@ -114,15 +114,15 @@ function routeFromHash(){
  if(location.hash==='#home'||location.hash===''||location.hash==='#'){current='home';applyVisibility();return true}
  return false;
 }
-/* Any existing button that scrolls to a section first opens its page. */
-var origScroll=Element.prototype.scrollIntoView;
-Element.prototype.scrollIntoView=function(opts){
- var p=pageOf(this);
+/* Explicit section navigation keeps native scrollIntoView behavior intact. */
+window.__saGoSection=function(target,opts){
+ if(!target)return;
+ var p=pageOf(target);
  if(p&&p!==current&&$('#home')&&!$('#home').hidden){
   current=p;applyVisibility();
   if(location.hash.indexOf('#lesson/')!==0&&location.hash!=='#page/'+p)history.pushState(null,'','#page/'+p);
  }
- return origScroll.call(this,opts);
+ target.scrollIntoView(opts);
 };
 document.addEventListener('click',function(e){
  var a=e.target.closest?e.target.closest('[data-page-link]'):null;
@@ -191,3 +191,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else setTimeout(init,80);
 window.__saShowPage=showPage;
 })();
+

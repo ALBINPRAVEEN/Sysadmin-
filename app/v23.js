@@ -125,7 +125,7 @@
    const input=document.querySelector('#catalogSearch');
    if(input&&search){input.value=search;input.dispatchEvent(new Event('input',{bubbles:true}))}
    const t=document.querySelector(section||'#catalogSection');
-   if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+   if(t)navigateToSection(t,{behavior:'smooth',block:'start'});
   };
   sec.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{
    const k=b.dataset.start;
@@ -135,7 +135,7 @@
    else go('',' #programSection'.trim());
   });
   sec.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();
-   const t=document.querySelector(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})});
+   const t=document.querySelector(a.dataset.jump);if(t)navigateToSection(t,{behavior:'smooth'})});
 
   const cheat=document.createElement('section');
   cheat.className='home-section';cheat.id='cheatSection';
@@ -178,7 +178,7 @@
   checks.querySelectorAll('[data-check]').forEach(box=>{
    box.checked=!!saved[box.dataset.check];
    box.onchange=()=>{saved[box.dataset.check]=box.checked;
-    try{localStorage.setItem('sysadmin-academy-checklists',JSON.stringify(saved))}catch{}};
+    store.set('checklists',saved)};
   });
 
 
@@ -214,7 +214,7 @@
     document.body.classList.toggle('simple-home',simple);
     b.textContent=simple?'Show everything':'Simple view';
     b.setAttribute('aria-pressed',String(simple));
-    try{localStorage.setItem('sysadmin-academy-simple',JSON.stringify(simple))}catch{}
+    store.set('simple',simple)
    };
    let simple=true;try{const v=localStorage.getItem('sysadmin-academy-simple');if(v!==null)simple=JSON.parse(v)}catch{}
    b.onclick=()=>apply(!document.body.classList.contains('simple-home'));
@@ -223,7 +223,7 @@
    for(const [h,t] of links.reverse()){
     const a=document.createElement('a');a.href=h;a.textContent=t;
     a.onclick=e=>{e.preventDefault();const el=document.querySelector(h);
-     if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+     if(el)navigateToSection(el,{behavior:'smooth',block:'start'})};
     nav.prepend(a);
    }
   }
@@ -240,3 +240,4 @@
  if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined')
   new MutationObserver(()=>setTimeout(conceptTrail,60)).observe(document.body,{childList:true,subtree:true});
 })();
+
