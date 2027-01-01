@@ -36,6 +36,11 @@ The application uses classic scripts without a build step. Preserve their depend
 ## Full-time pathway
 A 140-week independent schedule (seven 20-week levels, 35 planned hours per week, 4,900 hours of proposed total effort) connects every existing lesson to an ordered reading assignment. Each week includes an original practical lab/project brief and evidence acceptance target. The final 20 weeks build and defend an enterprise capstone, with 32 original scenario-based interview questions and practical tasks. The timetable is a planning estimate, not hours of delivered lecture content; extensive independent lab work, vendor documentation and real-world supervised experience are required. No accredited credit or hiring guarantee is provided. Weekly evidence and interview checklists are device-local and self-reported.
 
+## Privacy and study time
+Learning progress, preferences, and simulated activity are stored in browser local storage, not a shared learner database. Static assets are cached for offline access; clearing site data including local storage resets progress, whereas cookies alone may not. Different origins, browsers and devices have separate progress. The HTML restricts scripts and connections to the same origin. Cloudflare still processes normal hosting and security request metadata, and external resources and voluntary GitHub issue submissions have separate privacy practices.
+
+Individual lesson durations are estimated in minutes. Course, level, weekly reading, setup, lab, certification path and interview estimates distinguish Academy lesson time from 4,900 hours of planned independent work. External guide blocks are suggested study time, not verified runtimes or provider course durations.
+
 ## Corrections and contributions
 Use the **Report a correction** button on any lesson or the footer feedback link to open a prefilled public GitHub issue. Learners review and submit on GitHub; no feedback data is stored by the Academy. Include the affected lesson, proposed correction and supporting official reference. Never submit credentials or private information.
 

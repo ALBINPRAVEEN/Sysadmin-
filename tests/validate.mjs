@@ -73,3 +73,12 @@ assert.deepEqual(Array.from(weeks.flatMap(w=>w.ids)),Array.from(ordered),'Weekly
 assert.equal(interviews.length,32);
 assert.ok(interviews.every(i=>i.length===4&&i[0].length>2&&i.slice(1).every(x=>x.length>10)));
 console.log('PASS: 140 unique weekly lab/project briefs, 4,900 planned hours, all readings assigned in course order, 32 interview/practical cases.');
+vm.runInContext(fs.readFileSync('courses/fulltime/timing.js','utf8')+'\nglobalThis.timing={LAB_TIME_RANGES,SETUP_TIME_RANGES,MEDIA_STUDY_RANGES,SCENARIO_TIME_RANGES,total:readingMinutes(LESSONS.map(l=>l.id)),planned:COURSES.reduce((n,c)=>n+coursePlanHours(c.code),0)};',ctx);
+const timings=ctx.timing;
+assert.equal(timings.total,L.reduce((n,l)=>n+l.mins,0));
+assert.equal(timings.planned,4900);
+assert.equal(timings.LAB_TIME_RANGES.length,ctx.realLabs.HANDS_ON.length);
+assert.equal(timings.SETUP_TIME_RANGES.length,D.LAB_GUIDES.length);
+assert.equal(timings.MEDIA_STUDY_RANGES.length,ctx.realLabs.MEDIA_GUIDES.length);
+assert.equal(timings.SCENARIO_TIME_RANGES.length,scenarios.length);
+console.log('PASS: lesson hours, every course plan and all lab/setup/media/scenario estimate counts.');
