@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v44')&&html.includes('?v=44')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v45')&&html.includes('?v=45')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -234,7 +234,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=44')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v44'),'v44 cache');
+ assert.ok(html2.includes('?v=45')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v45'),'v45 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -284,4 +284,15 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const deep=fs.readFileSync('app/deep.js','utf8');
  for(const needle of ['Straightforward path — keep it simple','Going deeper — combine the ideas','Full elaboration — professional depth','What breaks first','Trade-offs','roll back safely'])assert.ok(deep.includes(needle),'v44 depth: '+needle);
  console.log('PASS: v44 beginner straightforward, intermediate complex, advanced full elaboration.');
+}
+
+/* v45 routing/diagram audit fixes */
+{
+ const pages=fs.readFileSync('app/pages.js','utf8'),exp=fs.readFileSync('app/experience.js','utf8'),app4=fs.readFileSync('app/app.js','utf8');
+ assert.ok(pages.includes('if(!home.hidden)document.title'),'v45 title not clobbered in lesson');
+ assert.ok(exp.includes("__saShowPage('home',false)"),'v45 home button syncs page');
+ assert.ok(pages.includes("history.pushState(null,'','#page/'+p)"),'v45 back history preserved');
+ assert.ok(exp.includes('KNOWN_SECTIONS')&&exp.includes('inShell'),'v45 legacy + in-lesson anchors');
+ assert.ok(app4.includes('l.conceptOnly||l.practiceOnly')&&app4.includes('Parts not shown are not claimed'),'v45 honest packet legend');
+ console.log('PASS: v45 home/title/history/anchors/honest legend fixes.');
 }

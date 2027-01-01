@@ -44,7 +44,7 @@ function nodePos(i){return stageGeom().positions[i]}
 function seqXs(count){const g=stageGeom();const pad=g.phone?52:90;const span=g.w-pad*2;
  return Array.from({length:count},(_,i)=>pad+i*(span/Math.max(1,count-1)))}
 const NODE_ADDR={networking:['192.168.1.42','192.168.1.2','192.168.1.1','192.168.1.254','ISP transit','203.0.113.10'],security:['10.0.0.42','10.0.0.1','idp.example','10.0.2.10','siem.local'],linux:['shell','kernel','systemd','/etc · /var','sockets'],windows:['10.0.0.42','dc01.local','policy','srv01.local','event log'],workflow:['requester','triage','change','verify','knowledge base']};
-function isPacketLesson(l){if(!l)return false;if(l.track==='networking'||l.topology)return true;const nodes=(l.nodes||[]).map(n=>n[0]).join(' ');return /\b(dhcp|dns|switch|router|firewall|gateway|vlan|subnet|arp|tcp|udp|packet|ethernet|wi-?fi)\b/i.test(l.title+' '+nodes)}
+function isPacketLesson(l){if(!l||l.conceptOnly||l.practiceOnly)return false;if(l.track==='networking'||l.topology)return true;const nodes=(l.nodes||[]).map(n=>n[0]).join(' ');return /\b(dhcp|dns|switch|router|firewall|gateway|vlan|subnet|arp|tcp|udp|packet|ethernet|wi-?fi)\b/i.test(l.title+' '+nodes)}
 function renderStage(l){
  const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);const g=stageGeom();
  $('#stageSvg').setAttribute('viewBox',`0 0 ${g.w} ${g.h}`);
@@ -57,7 +57,7 @@ function renderStage(l){
    const path=self?`M ${x1} ${y} h 44 v 16 h -44`:'M '+route.map((n,k)=>`${xs[n]-(k===route.length-1?dir*8:0)} ${y}`).join(' L ');
    const hopDots=self?'':route.slice(1,-1).map(n=>`<circle class="seq-hop" cx="${xs[n]}" cy="${y}" r="4"/>`).join('');
    const head=self?`${x1+8},${y+16} ${x1},${y+11} ${x1},${y+21}`:`${x2},${y} ${x2-dir*10},${y-5} ${x2-dir*10},${y+5}`;
-   return `<g class="seq-msg" data-seq="${i}"><path d="${path}"/>${hopDots}<polygon points="${head}"/><text x="${self?x1+52:(x1+x2)/2}" y="${y-7}" text-anchor="${self?'start':'middle'}">${i+1}. ${xml(st.label)}</text></g>`}).join('');
+   const _lx=Math.max(80,Math.min(g.w-80,self?x1+52:(x1+x2)/2));return `<g class="seq-msg" data-seq="${i}"><path d="${path}"/>${hopDots}<polygon points="${head}"/><text x="${_lx}" y="${y-7}" text-anchor="middle">${i+1}. ${xml(st.label)}</text></g>`}).join('');
   $('#stageSvg').innerHTML=svg;
  }else{
   const physical=!!l.topology||(!l.nodes&&l.track==='networking');
@@ -65,7 +65,7 @@ function renderStage(l){
   svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);return `<g class="node" data-node="${i}">${deviceSvg(deviceKind(n[0]),x,y-32,1.12)}<circle class="node-num" cx="${x-67}" cy="${y-79}" r="14"/><text class="node-num-text" x="${x-67}" y="${y-74}" text-anchor="middle">${i+1}</text>${diagramText(n[0],x,y+43,22,'device-label')}${diagramText(addr[i]||n[1],x,y+87,28,'sub')}</g>`}).join('');
   $('#stageSvg').innerHTML=svg;
  }
- $('#diagramLegend').textContent=state.view==='sequence'?isPacketLesson(l)?'Sequence view: arrows pass through every hop on the path — dots mark the switch, router and firewall in between.':'Sequence shows logical message order, not physical cabling.':l.diagramNote||(l.topology?'Solid lines show a simplified physical topology.':!l.nodes&&l.track==='networking'?'Illustrative network path; not every step represents a real packet.':'Dashed lines show logical relationships; intermediate devices are omitted.');
+ const _names=nodes.map(n=>n[0].toLowerCase()).join(' ');const _fullPath=/switch/.test(_names)&&/router|gateway/.test(_names)&&/firewall/.test(_names);$('#diagramLegend').textContent=state.view==='sequence'?isPacketLesson(l)&&_fullPath?'Sequence view: arrows pass through every hop on the path — dots mark the switch, router and firewall in between.':isPacketLesson(l)?'Sequence view: arrows show the order between the parts in this diagram. Parts not shown are not claimed.':'Sequence shows logical message order, not physical cabling.':l.diagramNote||(l.topology?'Solid lines show a simplified physical topology.':!l.nodes&&l.track==='networking'?'Illustrative network path; not every step represents a real packet.':'Dashed lines show logical relationships; intermediate devices are omitted.');
  $('#stage').classList.toggle('sequence',state.view==='sequence');
  $('#viewNetworkBtn').classList.toggle('on',state.view==='network');$('#viewSequenceBtn').classList.toggle('on',state.view==='sequence');
  $('#viewNetworkBtn').setAttribute('aria-pressed',state.view==='network');$('#viewSequenceBtn').setAttribute('aria-pressed',state.view==='sequence');

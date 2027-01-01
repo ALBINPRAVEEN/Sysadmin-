@@ -78,7 +78,7 @@ function applyVisibility(){
   var g=GUIDES[current],gd=$('#pageGuide');
   if(g&&gd)gd.innerHTML='<div class="guide-col"><h3>What you will learn here</h3><ul>'+g.learn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="guide-col"><h3>Best order</h3><ol>'+g.order.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><p class="guide-outcome">🎯 '+esc(g.outcome)+'</p></div>';
  }
- document.title=current==='home'?'Sysadmin Academy • Learn IT from the ground up':PAGES[current].title+' • Sysadmin Academy';
+ if(!home.hidden)document.title=current==='home'?'Sysadmin Academy • Learn IT from the ground up':PAGES[current].title+' • Sysadmin Academy';
  /* quick nav active state */
  Array.prototype.forEach.call(document.querySelectorAll('#quickNav [data-qnav],#quickNav [data-page-link]'),function(a){
   var id=(a.dataset.qnav||a.dataset.pageLink||'').replace('#','');
@@ -104,7 +104,7 @@ function showPage(p,push){
  window.scrollTo({top:0,behavior:'instant'});
 }
 function routeFromHash(){
- var m=location.hash.match(/^#page\/(\w+)$/);
+ var m=location.hash.match(/^#page\/([A-Za-z]+)\/?$/);if(m)m[1]=m[1].toLowerCase();
  if(m&&PAGES[m[1]]){if(m[1]!=='lessons')clearSearchLeak();current=m[1];applyVisibility();window.scrollTo({top:0,behavior:'instant'});return true}
  if(location.hash.indexOf('#page/')===0){clearSearchLeak();current='home';history.replaceState(null,'','#page/home');applyVisibility();window.scrollTo({top:0,behavior:'instant'});var t=$('#toast');if(t){t.textContent='That page link does not exist — showing home instead.';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}return true}
  var id=location.hash.replace('#','');
@@ -119,7 +119,7 @@ Element.prototype.scrollIntoView=function(opts){
  var p=pageOf(this);
  if(p&&p!==current&&$('#home')&&!$('#home').hidden){
   current=p;applyVisibility();
-  if(location.hash.indexOf('#lesson/')!==0)history.replaceState(null,'','#page/'+p);
+  if(location.hash.indexOf('#lesson/')!==0&&location.hash!=='#page/'+p)history.pushState(null,'','#page/'+p);
  }
  return origScroll.call(this,opts);
 };
@@ -129,7 +129,7 @@ document.addEventListener('click',function(e){
  var q=e.target.closest?e.target.closest('#quickNav [data-qnav]'):null;
  if(q){var id=(q.dataset.qnav||'').replace('#','');
   if(SECTION_PAGE[id]){current=SECTION_PAGE[id];applyVisibility();
-   history.replaceState(null,'','#page/'+current);}}
+   if(location.hash!=='#page/'+current)history.pushState(null,'','#page/'+current);}}
 },true);
 window.addEventListener('hashchange',function(){
  if(location.hash.indexOf('#lesson/')===0)return;
