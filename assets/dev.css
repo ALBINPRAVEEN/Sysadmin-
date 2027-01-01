@@ -1,0 +1,13 @@
+.dev-tools{max-width:1180px;margin:32px auto;padding:20px}
+.dev-tools h2{margin:0 0 8px}
+.dev-note{opacity:.85}
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.dev-card{border:1px solid rgba(140,140,180,.35);border-radius:16px;padding:18px;background:rgba(127,127,180,.08)}
+.dev-card label{display:block;margin:10px 0;font-size:.95rem}
+.dev-card input,.dev-card select{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;border-radius:10px;font-size:16px;box-sizing:border-box}
+.dev-card button,.dev-btn{display:inline-block;min-height:44px;padding:10px 16px;border-radius:999px;border:0;background:#6d5cff;color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.dev-card button:disabled{opacity:.6;cursor:default}
+.dev-card pre{white-space:pre-wrap;word-break:break-word}
+.dev-card ul{padding-left:18px}
+@media(max-width:480px){.dev-tools{padding:14px}.dev-grid{grid-template-columns:1fr}}
+@media print{.dev-tools{display:none}}
