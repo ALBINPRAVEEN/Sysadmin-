@@ -171,3 +171,14 @@ body.simple-home:not([data-page="home"]) #mediaSection:not([hidden]){display:blo
 .step-dots button::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--line)}
 .step-dots button.on::after{background:var(--accent2)}
 @media(max-width:680px){.playbar .playbar-btn{min-width:44px;width:44px}.playbar .playbar-play{flex:1 1 120px;min-width:110px}}
+
+/* v41 detailed reading */
+.deep-dive{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;line-height:1.65}
+.deep-dive h4{margin:16px 0 6px}
+.deep-dive li{margin:6px 0}
+.deep-dive code{overflow-wrap:anywhere}
+
+/* v41 unique concept diagram teacher walkthrough */
+.concept-node{position:relative}
+.concept-num{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;background:#2456c8;color:#fff;font-weight:900;display:grid;place-items:center;z-index:1}
+.concept-teach-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}

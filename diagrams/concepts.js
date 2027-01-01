@@ -215,9 +215,22 @@ function renderConceptDiagram(lesson){
  if(!m)return;
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const items=[];
- region.innerHTML='<div class="concept-heading"><div><p class="eyebrow">CONCEPT MAP</p><h2>'+escape(m.title)+'</h2><p>'+escape(m.caption)+'</p></div></div><div class="concept-map">'+m.rows.map((r,i)=>r.label?'<div class="concept-link"><span aria-hidden="true">↓</span><span>'+escape(r.label)+'</span></div>':'<div class="concept-row" style="--columns:'+r.nodes.length+'">'+r.nodes.map(n=>{const idx=items.push(n)-1;return '<button type="button" class="concept-node" data-concept="'+idx+'" aria-pressed="false"><svg class="concept-device" viewBox="0 0 144 106" aria-hidden="true">'+deviceSvg(deviceKind(n.title),72,53,.85)+'</svg><strong>'+escape(n.title)+'</strong><span>'+escape(n.sub)+'</span></button>'}).join('')+'</div>').join('')+'</div><div class="concept-insight" aria-live="polite"><b>Explore the diagram</b><p>Select any illustrated item to understand its role.</p></div>';
+ region.innerHTML='<div class="concept-heading"><div><p class="eyebrow">CONCEPT MAP · TEACHER WALKTHROUGH</p><h2>'+escape(m.title)+'</h2><p>'+escape(m.caption)+'</p><p class="muted">Unique diagram for “'+escape(lesson.title)+'”. Press Teach me and follow each numbered part in order — slowly, one idea at a time.</p></div></div><div class="concept-map">'+m.rows.map((r,i)=>r.label?'<div class="concept-link"><span aria-hidden="true">↓</span><span>'+escape(r.label)+'</span></div>':'<div class="concept-row" style="--columns:'+r.nodes.length+'">'+r.nodes.map(n=>{const idx=items.push(n)-1;return '<button type="button" class="concept-node" data-concept="'+idx+'" aria-pressed="false"><span class="concept-num">'+(idx+1)+'</span><svg class="concept-device" viewBox="0 0 144 106" aria-hidden="true">'+deviceSvg(deviceKind(n.title),72,53,.85)+'</svg><strong>'+escape(n.title)+'</strong><span>'+escape(n.sub)+'</span></button>'}).join('')+'</div>').join('')+'</div><div class="concept-teach-controls"><button type="button" class="play-btn" id="conceptTeachBtn">▶ Teach me step by step</button><button type="button" class="chip-btn" id="conceptNextBtn">Next part →</button><span id="conceptTeachCount" aria-live="polite"></span></div><div class="concept-insight" aria-live="polite"><b>Explore the diagram</b><p>Select any numbered item, or press Teach me and I will walk you through it in order.</p></div>';
  const details=region.querySelector('.concept-insight');
- region.querySelectorAll('[data-concept]').forEach(b=>b.addEventListener('click',()=>{const n=items[Number(b.dataset.concept)];region.querySelectorAll('[data-concept]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));details.innerHTML='<b>'+escape(n.title)+'</b><p>'+escape(n.explanation)+'</p>';}));
+ let teachIdx=-1,teachTimer=null;
+ const showPart=i=>{teachIdx=Math.max(0,Math.min(items.length-1,i));const n=items[teachIdx];
+  region.querySelectorAll('[data-concept]').forEach(x=>{const on=Number(x.dataset.concept)===teachIdx;x.setAttribute('aria-pressed',String(on));x.classList.toggle('travelling',on)});
+  const btn=region.querySelector('[data-concept="'+teachIdx+'"]');if(btn)btn.scrollIntoView({block:'nearest',behavior:'smooth'});
+  region.querySelector('#conceptTeachCount').textContent='Part '+(teachIdx+1)+' / '+items.length;
+  details.innerHTML='<b>'+(teachIdx+1)+'. '+escape(n.title)+'</b><p>'+escape(n.explanation||n.sub)+'</p><p class="muted">'+(teachIdx<items.length-1?'Next, we move to part '+(teachIdx+2)+' — follow the arrow down.':'That is the full picture for “'+escape(lesson.title)+'”. Now watch the animated diagram and do the lab.')+'</p>';};
+ region.querySelectorAll('[data-concept]').forEach(b=>b.addEventListener('click',()=>{clearInterval(teachTimer);teachTimer=null;region.querySelector('#conceptTeachBtn').textContent='▶ Teach me step by step';showPart(Number(b.dataset.concept))}));
+ region.querySelector('#conceptNextBtn').addEventListener('click',()=>{clearInterval(teachTimer);teachTimer=null;showPart(teachIdx+1)});
+ region.querySelector('#conceptTeachBtn').addEventListener('click',function(){
+  if(teachTimer){clearInterval(teachTimer);teachTimer=null;this.textContent='▶ Teach me step by step';return}
+  if(teachIdx>=items.length-1)teachIdx=-1;
+  this.textContent='⏸ Pause teaching';showPart(teachIdx+1);
+  teachTimer=setInterval(()=>{if(teachIdx>=items.length-1){clearInterval(teachTimer);teachTimer=null;region.querySelector('#conceptTeachBtn').textContent='↺ Teach again';return}showPart(teachIdx+1)},6500);
+ });
 }
 Object.assign(CONCEPT_MODELS,{
  60:model('Linux boot components','The boot chain initializes progressively from firmware to usable services.',
@@ -370,7 +383,7 @@ for(const l of LESSONS.filter(l=>l.conceptOnly&&!l.practiceOnly)){
  relation('leads to'),
  row(box(a[1][0],a[1][1],l.principle)),
  relation('so in this case'),
- row(box(a[2][0],l.evidence,l.interpretation),box('Watch out',String(l.mistake||'').slice(0,70),'Avoid this assumption: '+l.mistake)),
+ row(box(a[2][0],l.evidence,'Decide what this evidence proves, rule out the common wrong turn, then verify in the lab.'),box('Watch out',String(l.mistake||'').slice(0,70),'Avoid this assumption: '+l.mistake)),
  relation('then'),
  row(box(a[3][0],a[3][1],'Run the lab command and answer the quick check to verify this on the job.')));
 }

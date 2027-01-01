@@ -24,8 +24,9 @@ travelling visibly along the exact line — Client → Switch → Router →
 Firewall → Internet → Server, and back — pausing at every hop to explain
 what happens there. Nothing is skipped, nothing teleports.
 
-- **Beginner first** — plain-English explanations, commands taught before
-  every lab, one clear journey from zero to advanced.
+- **Beginner first** — plain-English explanations, a detailed read-first
+  section on every lesson, commands taught before every lab, one clear
+  journey from zero to advanced.
 - **Honest counts** — items are labelled for what they are: animated
   lessons, specialist evidence cards and practice drills.
 - **Real skills early** — helpdesk, Entra ID, Intune, Microsoft 365 and
@@ -114,7 +115,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v40**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v41**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -142,7 +143,7 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Subpages (v40, live)
+## Subpages (v41, live)
 
 Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
 

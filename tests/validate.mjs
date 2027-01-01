@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v40')&&html.includes('?v=40')&&html.includes('app/dev.js'),'v40 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v41')&&html.includes('?v=41')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -234,6 +234,19 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=40')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v40'),'v40 cache');
+ assert.ok(html2.includes('?v=41')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v41'),'v40 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
+}
+
+/* v41 detailed content every lesson/course */
+{
+ const deep=fs.readFileSync('app/deep.js','utf8'),exp=fs.readFileSync('app/experience.js','utf8'),prog=fs.readFileSync('app/program.js','utf8');
+ assert.ok(deep.includes('Read this first')&&deep.includes('How it works, step by step')&&deep.includes('Commands you will practise'),'deep dive sections');
+ assert.ok(!deep.includes('l.interpretation')&&!deep.includes('quiz.a'),'no answer leak in deep dive');
+ assert.ok(exp.includes('renderDeep(lessonById(id))'),'deep dive on every lesson');
+ assert.ok(prog.includes('How to study')&&prog.includes('What good looks like'),'detailed course guide');
+ for(const l of L){assert.ok(l.summary&&l.concepts.length>=3&&l.steps.length>=3&&l.onJob&&l.mistake&&l.lab.goal.length,'detailed source data '+l.id)}
+ assert.ok(fs.readFileSync('diagrams/concepts.js','utf8').includes('Teach me step by step'),'unique concept teacher walkthrough');
+ assert.ok(!fs.readFileSync('diagrams/concepts.js','utf8').includes('l.evidence,l.interpretation'),'concept diagram no answer leak');
+ console.log('PASS: v41 detailed content on every lesson (1527) and course (22), no answer leaks.');
 }
