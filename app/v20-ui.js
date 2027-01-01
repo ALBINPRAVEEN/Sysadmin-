@@ -125,21 +125,21 @@ if(typeof TERM_OUTPUT!=='undefined'){
    const a=centre(nodes[i]),b=centre(nodes[i+1]);
    nodes.forEach((n,j)=>n.classList.toggle('travelling',j===i));
    const dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
-   const travelMs=Math.max(900,Math.min(2200,dist*4)); // slow and clear
+   const travelMs=Math.max(1500,Math.min(3400,dist*6)); // slow and clear
    const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-   dot.textContent=dirs[Math.round(((ang*180/Math.PI)+360)%360/45)%8];
+   dot.textContent='● MOVING '+dirs[Math.round(((ang*180/Math.PI)+360)%360/45)%8];
    const t0=performance.now();
    const frame=now=>{
     if(my!==token||!dot.isConnected)return;
     const raw=Math.min(1,(now-t0)/travelMs),e=raw*raw*(3-2*raw);
     dot.style.left=(a[0]+(b[0]-a[0])*e)+'px';dot.style.top=(a[1]+(b[1]-a[1])*e)+'px';
     if(raw<1)raf=requestAnimationFrame(frame);
-    else{i++;nodes.forEach((n,j)=>n.classList.toggle('travelling',j===i));dot.textContent='⏸';
-     if(i<nodes.length-1)setTimeout(leg,1100);else dot.textContent='✔'}
+    else{i++;nodes.forEach((n,j)=>n.classList.toggle('travelling',j===i));dot.textContent='⏸ PAUSED';
+     if(i<nodes.length-1)setTimeout(leg,1100);else dot.textContent='✔ DONE'}
    };
    raf=requestAnimationFrame(frame);
   }
-  const [x,y]=centre(nodes[0]);dot.style.left=x+'px';dot.style.top=y+'px';
+  dot.textContent='● READY';const [x,y]=centre(nodes[0]);dot.style.left=x+'px';dot.style.top=y+'px';
   setTimeout(leg,700);
  }
  new MutationObserver(()=>{clearTimeout(travel._t);travel._t=setTimeout(travel,350)})

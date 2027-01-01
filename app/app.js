@@ -116,7 +116,7 @@ function drawPacket(pos){const stage=$('#stage'),p=$('#packet');if(!pos)return;c
  p.style.transition='none';p.style.left=pos[0]*stage.clientWidth/g.w+'px';p.style.top=pos[1]*stage.clientHeight/g.h+'px';p.style.opacity=1;
  p.dataset.x=Math.round(pos[0]);p.dataset.y=Math.round(pos[1]);state.packetPos=[...pos]}
 /* Slow learning pace by default. Values = ms of reading pause after a step. */
-const PACE={9000:{travel:2600,dwell:1600,read:5200,label:'Very slow'},3000:{travel:640,dwell:370,read:1250,label:'Quick'},6500:{travel:1800,dwell:1150,read:3600,label:'Learning'},4000:{travel:1150,dwell:700,read:2200,label:'Normal'},2000:{travel:480,dwell:220,read:800,label:'Fast'}};
+const PACE={9000:{travel:3800,dwell:1800,read:5200,label:'Very slow'},3000:{travel:900,dwell:450,read:1250,label:'Quick'},6500:{travel:2600,dwell:1400,read:3600,label:'Learning'},4000:{travel:1150,dwell:700,read:2200,label:'Normal'},2000:{travel:480,dwell:220,read:800,label:'Fast'}};
 const HOP_WHY={networking:['Client: your device creates the packet.','Switch: delivers inside your local network by MAC address.','Router: your gateway — sends packets to other networks.','Firewall: checks policy before anything leaves or enters.','Internet: ISP and backbone routers carry it hop by hop.','Server: the destination answers, then the reply travels back.'],
  security:['User: the person asking for access.','Firewall: filters what may pass.','Identity: proves who you are (password + MFA).','Server: the protected system.','Logs: evidence recorded for detection.'],
  linux:['Shell: where you type commands.','Kernel: core of Linux, enforces rules.','Service: background program managed by systemd.','Files: config and data on disk.','Network: sockets and connections.'],
@@ -127,6 +127,7 @@ function showHop(node,final){const el=$('#hopLine');if(!el)return;const l=LESSON
  const why=l.nodes?('Now at: '+name+' — '+(nodes[node][1]||'')):((HOP_WHY[l.track]||[])[node]||('Now at: '+name));
  const net=l.track==='networking'||l.topology;el.textContent=(final?(net?'✔ Arrived — ':'✔ Step complete — '):(net?'⏸ Paused at this hop — ':'⏸ Paused here — '))+why;el.hidden=false}
 function lHasCustom(){return !!LESSONS[state.lesson].nodes}
+function setTravelLabel(text){const el=$('#travelLabel');if(!el)return;el.textContent=text;el.hidden=!text}
 function movePacket(from,to){
  cancelAnimationFrame(state.packetRaf);
  const l=LESSONS[state.lesson];
@@ -155,7 +156,7 @@ function movePacket(from,to){
  for(let i=0;i<pts.length-1;i++){
    const len=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
    if(len<1)continue;
-   const travel=Math.max(700,Math.min(pace.travel*1.25,pace.travel*(0.5+len/420)));
+   const travel=Math.max(1500,Math.min(pace.travel*1.7,pace.travel*(0.6+len/380)));
    const isLast=i===pts.length-2;
    const dwell=isLast?0:pace.dwell;
    segs.push({a:pts[i],b:pts[i+1],len,travel,dwell,start:duration,
@@ -165,13 +166,16 @@ function movePacket(from,to){
  }
  if(!segs.length){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;return}
  state.animMs=duration;state.packetNode=null;
+ const nodeNames=lessonNodes(l).map(n=>n[0]);
+ const netStep=l.track==='networking'||l.topology;
+ setTravelLabel((netStep?'📦 Packet travelling: ':'● Moving: ')+route.map(n=>nodeNames[n]).join(' → '));
  // Trail + direction arrow inside the SVG, above the lines.
  const svg=$('#stageSvg');const NS='http://www.w3.org/2000/svg';
  let trail=svg.querySelector('#packetTrail'),arrow=svg.querySelector('#packetArrow');
  if(!trail){trail=document.createElementNS(NS,'path');trail.id='packetTrail';trail.setAttribute('class','packet-trail');svg.appendChild(trail)}
  if(!arrow){arrow=document.createElementNS(NS,'polygon');arrow.id='packetArrow';arrow.setAttribute('class','packet-arrow');svg.appendChild(arrow)}
  const dirs=['▶','↘','▼','↙','◀','↖','▲','↗'];
- const t0=performance.now();let lastHop=-1;
+ const t0=performance.now();let lastHop=-1,lastSeg=-1;
  const frame=now=>{
   const elapsed=Math.min(now-t0,duration);
   let seg=segs[segs.length-1],local=seg.travel;
@@ -183,19 +187,24 @@ function movePacket(from,to){
   drawPacket(pos);
   // direction: arrowhead ahead of packet + chevron in the label
   const ang=Math.atan2(seg.b[1]-seg.a[1],seg.b[0]-seg.a[0]);
-  const ahead=inDwell?0:30;
+  const ahead=inDwell?0:66;
   const ax=pos[0]+Math.cos(ang)*ahead,ay=pos[1]+Math.sin(ang)*ahead;
-  const px=Math.cos(ang+Math.PI/2)*9,py=Math.sin(ang+Math.PI/2)*9;
-  arrow.setAttribute('points',`${ax+Math.cos(ang)*14},${ay+Math.sin(ang)*14} ${ax+px},${ay+py} ${ax-px},${ay-py}`);
+  const px=Math.cos(ang+Math.PI/2)*14,py=Math.sin(ang+Math.PI/2)*14;
+  arrow.setAttribute('points',`${ax+Math.cos(ang)*22},${ay+Math.sin(ang)*22} ${ax+px},${ay+py} ${ax-px},${ay-py}`);
   arrow.style.opacity=inDwell?0:1;
   $('#packet').dataset.dir=inDwell?'⏸':dirs[Math.round(((ang*180/Math.PI)+360)%360/45)%8];
   // trail: every point already travelled this step
   const done=segs.filter(sg=>sg.start<seg.start).map(sg=>sg.a);
   trail.setAttribute('d','M '+[...done,seg.a,pos].map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L '));
   $$('#stageSvg .edge').forEach(e=>e.classList.toggle('active',!!seg.edge&&e.dataset.pair===seg.edge&&!inDwell));
-  if(inDwell&&seg.nodeAfter!=null&&seg.nodeAfter!==lastHop){lastHop=seg.nodeAfter;showHop(seg.nodeAfter)}
+  const segIdx=segs.indexOf(seg);
+  if(segIdx!==lastSeg){lastSeg=segIdx;
+   const aName=nodeNames[route[segIdx]],bName=nodeNames[route[segIdx+1]];
+   if(aName&&bName)setTravelLabel((netStep?'📦 Packet travelling: ':'● Moving: ')+aName+' → '+bName)}
+  if(inDwell&&seg.nodeAfter!=null&&seg.nodeAfter!==lastHop){lastHop=seg.nodeAfter;showHop(seg.nodeAfter);
+   setTravelLabel('⏸ Paused at '+nodeNames[seg.nodeAfter]+' — read what happens here')}
   if(elapsed<duration)state.packetRaf=requestAnimationFrame(frame);
-  else{state.packetNode=to;drawPacket(pts[pts.length-1]);$('#packet').dataset.dir='✔';arrow.style.opacity=0;showHop(to,true)}
+  else{state.packetNode=to;drawPacket(pts[pts.length-1]);$('#packet').dataset.dir='✔';arrow.style.opacity=0;showHop(to,true);setTravelLabel('✔ Arrived at '+nodeNames[to]+' — pausing so you can read')}
  };
  state.packetRaf=requestAnimationFrame(frame);
 }
@@ -206,14 +215,14 @@ function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){
  $$('#flowBody tr').forEach((r,j)=>r.classList.toggle('on',j===state.step));
  $('#flowProgress').style.width=((state.step+1)/l.steps.length*100)+'%';
  $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>n.classList.remove('active'));$$('#stageSvg .edge').forEach(e=>e.classList.remove('active','route'));$$('#stageSvg .seq-msg').forEach(e=>e.classList.remove('active'));
- if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;const net=l.track==='networking'||l.topology;$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>'+(net?'Press play. It moves slowly and pauses at every hop so you can read what happens there.':'Press play. It moves slowly, one step at a time, so you can read each explanation.')+'</p>';state.packetNode=null;state.packetPos=packetXY(l.steps[0].from,0);drawPacket(state.packetPos);$('#packet').style.opacity=.55;return}
+ if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;const net=l.track==='networking'||l.topology;$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>'+(net?'Press play. It moves slowly and pauses at every hop so you can read what happens there.':'Press play. It moves slowly, one step at a time, so you can read each explanation.')+'</p>';state.packetNode=null;state.packetPos=packetXY(l.steps[0].from,0);drawPacket(state.packetPos);$('#packet').style.opacity=.9;$('#packet').textContent=(l.track==='networking'||l.topology)?'📦 PACKET':'● READY';setTravelLabel('');return}
  const s=l.steps[state.step];
  $('#stepCount').textContent=`Step ${state.step+1} / ${l.steps.length}`;
  $('#stepDetail').innerHTML=`<h3>${state.step+1}. ${s.label}</h3><p>${s.detail}</p><p class="hop-line" id="hopLine" hidden></p>`;
  $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
  $$('#stageSvg .seq-msg').forEach(e=>{if(+e.dataset.seq===state.step)e.classList.add('active')});
  const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');if(box.scrollHeight>box.clientHeight)box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:scrollBehavior()})}
- const isNetStep=l.track==='networking'||l.topology;$('#packet').textContent=isNetStep?s.label.split(':')[0].split(' ')[0]:'Step '+(state.step+1);$('#packet').classList.toggle('step-marker',!isNetStep);movePacket(s.from,s.to);renderPacketInspector(l,state.step);
+ const isNetStep=l.track==='networking'||l.topology;$('#packet').textContent=isNetStep?'📦 PACKET':'● STEP '+(state.step+1);$('#packet').classList.toggle('step-marker',!isNetStep);movePacket(s.from,s.to);renderPacketInspector(l,state.step);
 }
 function stopPlay(){state.playing=false;clearTimeout(state.timer);cancelAnimationFrame(state.packetRaf);$('#playBtn').textContent='▶ PLAY'}
 function play(){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length)return;if(state.playing){stopPlay();return}

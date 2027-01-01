@@ -110,3 +110,12 @@ assert.ok(!appSrc.includes('state.packetNode=null;state.packetPos=null;\n const 
 assert.ok(appSrc.includes('packetTrail')&&appSrc.includes('packetArrow'),'trail + direction arrow');
 assert.ok(appSrc.includes('requestAnimationFrame(frame)'),'rAF continuous travel');
 console.log('PASS: continuous packet travel with trail and direction arrow.');
+
+/* v21 approved packet everywhere */
+const cssSrc=fs.readFileSync('assets/styles.css','utf8');
+const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
+assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
+assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
+assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
+assert.ok(worker.includes('sysadmin-academy-v21')&&html.includes('?v=21'),'v21 cache/assets');
+console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');

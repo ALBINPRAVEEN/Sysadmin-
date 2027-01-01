@@ -27,7 +27,7 @@ try{
  await connect();
  await send('Page.enable');await send('Runtime.enable');
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
- await send('Page.navigate',{url:BASE+'/index.html#lesson/1'});await sleep(2500);
+ await send('Page.navigate',{url:BASE+'/index.html#lesson/1'});await sleep(2500);await ev('openLesson(1)');await sleep(800);
  const title=await ev(`document.querySelector('#lessonTitle')?.textContent`);check('DHCP lesson loads',/DHCP/.test(title||''),String(title));
  // Packet continuity: play and sample positions every 120ms
  await ev(`document.querySelector('#playBtn').click()`);
@@ -40,6 +40,10 @@ try{
  check('packet visible during travel',samples.some(s=>+s.op>0.5));
  check('direction indicator shown',samples.some(s=>/[▶↘▼↙◀↖▲↗]/.test(s.dir)),[...new Set(samples.map(s=>s.dir))].join(' '));
  check('trail + arrow in SVG',await ev(`!!document.querySelector('#packetTrail')&&!!document.querySelector('#packetArrow')`));
+ check('packet BIG + labelled PACKET',await ev(`(()=>{const p=document.querySelector('#packet');return p.offsetWidth>=110&&p.offsetHeight>=44&&/PACKET/.test(p.textContent)})()`),
+  await ev(`(()=>{const p=document.querySelector('#packet');return p.offsetWidth+'x'+p.offsetHeight+' '+p.textContent})()`));
+ check('travel label shows route',await ev(`/travelling|Paused|Arrived/.test(document.querySelector('#travelLabel')?.textContent||'')`),
+  await ev(`document.querySelector('#travelLabel')?.textContent`));
  await ev(`document.querySelector('#stage').scrollIntoView({block:'center'})`);await sleep(300);await shot('01-dhcp-packet-travel-1440.png');
  // Step through remaining steps, ensure packet ends each step without teleport at step start
  await ev(`document.querySelector('#playBtn').click()`); // pause
@@ -59,7 +63,7 @@ try{
  // Mobile 390 + 320 overflow
  for(const w of [390,320]){
   await send('Emulation.setDeviceMetricsOverride',{width:w,height:800,deviceScaleFactor:2,mobile:true});
-  await send('Page.navigate',{url:BASE+'/index.html?phone='+w+'#lesson/1'});await sleep(1800);
+  await send('Page.navigate',{url:BASE+'/index.html?phone='+w+'#lesson/1'});await sleep(2600);await ev('openLesson(1)');await sleep(600);
   const ov=await ev(`document.documentElement.scrollWidth-innerWidth`);
   check(`no horizontal overflow at ${w}px`,ov<=1,'overflow='+ov);
   for(let i=0;i<20;i++){const t=await ev(`document.querySelector('#lessonTitle')?.textContent`);if(/DHCP/.test(t||''))break;await sleep(300)}
