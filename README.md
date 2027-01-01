@@ -47,10 +47,15 @@ what happens there. Nothing is skipped, nothing teleports.
 | **18** certification paths | Original labs mapped to official objective areas, realistic prep times |
 | **8,000** interview questions | 1,000 per role across 8 roles, with answers, plus 60 curated cases |
 | **12** official vendor labs | Cisco Packet Tracer, Microsoft Learn, AWS, Google Cloud and more |
+| **500** ticket scenarios | Troubleshooting simulator with search, category filters and random tickets |
+| **34** cheat sheets · **353** entries | Search, copy, download all (.md) and print |
+| **7** practice tools | Explain like a beginner, ticket simulator, command playground, network builder, subnet visual calculator, interview mock mode, weak-topic detector |
 
-Plus: cheat sheets, real-world checklists, glossary, placement check,
+Plus: real-world checklists, glossary, placement check,
 spaced-repetition review queue, XP/stars progress, dark/light themes,
 installable PWA with offline support, and a clean phone layout.
+
+![Practice tools — simulator, playground, builder and more](docs/screenshots/practice-tools.svg)
 
 ![Official vendor labs](docs/screenshots/official-labs.svg)
 
@@ -108,8 +113,10 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/>
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v31**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
+- Preview: the `dev` branch deploys to
+  <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
 
 ## Privacy
 
