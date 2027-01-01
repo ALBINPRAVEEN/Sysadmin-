@@ -348,3 +348,19 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  assert.deepEqual(bad,[],'All lesson records must pass: '+JSON.stringify(bad.slice(0,20)));
  console.log('PASS: each of all '+L.length+' lesson records has a stable ID, valid duration, nonblank learning/evidence fields, unique quiz options and explanation, labelled diagram steps, lab goal with real runtime output mapping and HTTPS reference.');
 }
+
+// Export the exact lesson and reference inventory for the separate editorial/link audit.
+// No personal progress or user data is included.
+if(process.argv.includes('--export-review')){
+ const refs=new Map();
+ const add=(url,location)=>{if(typeof url!=='string'||!/^https:\/\//.test(url))return;const a=refs.get(url)||[];a.push(location);refs.set(url,a);};
+ for(const l of L)add(l.source,'lesson:'+l.id);
+ for(const c of D.CERT_PATHS){add(c[4],'cert:'+c[0]);if(c[6])add(c[6],'cert:'+c[0]);}
+ for(const g of D.LAB_GUIDES)add(g[1],'setup:'+g[0]);
+ for(const g of ctx.realLabs.HANDS_ON)add(g[3],'lab:'+g[0]+':'+g[1]);
+ for(const g of ctx.realLabs.MEDIA_GUIDES)add(g[3],'media:'+g[0]+':'+g[1]);
+ for(const [,url] of html.matchAll(/href="(https:\/\/[^"]+)"/g))add(url.replace(/&amp;/g,'&'),'site-link');
+ const file=process.env.ACADEMY_REVIEW_FILE||'/tmp/academy-review.json';
+ fs.writeFileSync(file,JSON.stringify({lessons:L,courses:Courses,refs:[...refs].map(([url,locations])=>({url,locations}))},null,2));
+ console.log('REVIEW INVENTORY:',L.length,'lesson records,',refs.size,'unique URLs across lesson and supplementary resources');
+}
