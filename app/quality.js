@@ -54,6 +54,12 @@ const AcademyQuality=(()=>{
   const fmt=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
   return {prefix,network:fmt(network),mask:fmt(mask),broadcast:prefix>=31?null:fmt(last),first:fmt(prefix>=31?network:network+1),last:fmt(prefix>=31?last:last-1),total,usable:prefix>=31?total:total-2};
  }
+ const normalizeCommand=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ').replace(/;$/,'').replace(/^sudo (?=[^-])/,'');
+ function commandOutput(outputs,raw,goal){const exact=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');for(const cmd of [raw,goal].filter(Boolean)){const norm=normalizeCommand(cmd);const result=outputs[exact(cmd)]||outputs[norm]||outputs[norm+';'];if(result)return result}return null}
+ function ipv4Mask(mask){
+  const parts=String(mask).split('.');if(parts.length!==4||parts.some(x=>!/^\d{1,3}$/.test(x)||!int(Number(x),0,255)))return null;
+  const bits=parts.map(x=>Number(x).toString(2).padStart(8,'0')).join('');return /^1*0*$/.test(bits)?bits.indexOf('0')===-1?32:bits.indexOf('0'):null;
+ }
  function signIn({user,device,location,app,risk,ca,registered,completed}){
   const blocked=[],pending=[],facts=[];
   if(user==='disabled')blocked.push('Account is disabled.');
@@ -66,5 +72,5 @@ const AcademyQuality=(()=>{
   return {state:blocked.length?'blocked':pending.length?'pending':'allowed',blocked,pending,facts};
  }
  const percent=(done,total)=>total?Math.min(100,Math.round(done/total*1000)/10):0;
- return {PREFIX,VERSION,keys,progress,preferences,validate,snapshot,parseBackup,replace,reset,subnet,signIn,percent};
+ return {PREFIX,VERSION,keys,progress,preferences,validate,snapshot,parseBackup,replace,reset,subnet,ipv4Mask,normalizeCommand,commandOutput,signIn,percent};
 })();

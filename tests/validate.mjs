@@ -2,6 +2,7 @@ import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:asser
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const ctx=vm.createContext({});
+vm.runInContext(fs.readFileSync('app/quality.js','utf8')+'\n globalThis.quality=AcademyQuality;',ctx);
 const lessons=fs.readFileSync('courses/core/lessons.js','utf8'),curriculum=fs.readFileSync('courses/core/curriculum.js','utf8'),app=fs.readFileSync('app/app.js','utf8'),experience=fs.readFileSync('app/experience.js','utf8');
 const expansion=['courses/core/accuracy.js','courses/specialist/expansion.js','courses/specialist/pack-foundations.js','courses/specialist/pack-windows.js','courses/specialist/pack-network.js','courses/specialist/pack-security.js','courses/specialist/pack-platforms.js','courses/specialist/expansion-integrate.js','courses/practice/practice.js','courses/practice/practice-integrate.js','courses/college.js','app/v20-data.js','app/v23.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 const term=app.slice(app.indexOf('const TERM_OUTPUT='),app.indexOf('function renderCmdGuide'));
@@ -340,8 +341,9 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
   if(!l.quiz.q?.trim()||!l.quiz.why?.trim()||new Set(l.quiz.opts.map(x=>x.trim().toLowerCase())).size!==l.quiz.opts.length)fail('question/options/explanation');
   if(!l.steps.every(s=>s.label?.trim()&&s.detail?.trim()))fail('diagram step');
   if(!l.lab.goal.length||!l.lab.prompt?.trim())fail('lab goal/prompt');
+  for(const [i,goal] of l.lab.goal.entries()){if(!(l.lab.outputs?.[i]||l.lab.output||ctx.quality.commandOutput(C,goal,goal)))fail('missing simulated command output: '+goal)}
   try{if(new URL(l.source).protocol!=='https:')fail('reference protocol')}catch{fail('reference URL')}
  }
  assert.deepEqual(bad,[],'All lesson records must pass: '+JSON.stringify(bad.slice(0,20)));
- console.log('PASS: each of all '+L.length+' lesson records has a stable ID, valid duration, nonblank learning/evidence fields, unique quiz options and explanation, labelled diagram steps, lab goal and HTTPS reference.');
+ console.log('PASS: each of all '+L.length+' lesson records has a stable ID, valid duration, nonblank learning/evidence fields, unique quiz options and explanation, labelled diagram steps, lab goal with real runtime output mapping and HTTPS reference.');
 }

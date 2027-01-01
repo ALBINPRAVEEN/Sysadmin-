@@ -368,7 +368,7 @@ function resetLab(){const l=LESSONS[state.lesson];state.labIndex=state.labDone.h
  $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':l.lab.title==='cisco'?'Switch>':l.lab.title==='terraform'?'terraform>':'$';
  $('#termOut').textContent=`Sysadmin Academy lab — safe simulation, nothing runs on your machine.\nGoal: run the ${l.lab.goal.length} command${l.lab.goal.length>1?'s':''} from “Commands you'll use” above, in order.\nType "help" anytime.\n`;
  $('#labStatus').textContent=state.labDone.has(l.id)?'Lab complete ✓ +30 XP (star kept if you practise again)':''}
-const normCmd=s=>s.trim().toLowerCase().replace(/\s+/g,' ').replace(/;$/,'').replace(/^sudo /,'');
+const normCmd=AcademyQuality.normalizeCommand;
 function cmdMatches(typed,goal){const t=normCmd(typed),g=normCmd(goal);if(t===g)return true;
  if(g.startsWith('ping -c 4 ')&&t==='ping '+g.slice(10))return true;
  if(g==='ls -l'&&(t==='ls -la'||t==='ls -al'))return true;
@@ -379,9 +379,9 @@ function runCommand(raw){const l=LESSONS[state.lesson];const cmd=normCmd(raw);if
  if(cmd==='clear'){$('#termOut').textContent='';return}
  const goal=l.lab.goal[state.labIndex];
  const isGoal=goal&&cmdMatches(cmd,goal);
- const known=isGoal&&l.lab.outputs?l.lab.outputs[state.labIndex]:isGoal&&l.lab.output?l.lab.output:TERM_OUTPUT[cmd]||(isGoal?TERM_OUTPUT[normCmd(goal)]:null);
+ const known=(isGoal&&(l.lab.outputs?.[state.labIndex]||l.lab.output))||AcademyQuality.commandOutput(TERM_OUTPUT,raw,isGoal?goal:null);
  termPrint(known||`'${cmd}' is not part of this lab. Try: help — or the hint button.`);
- if(isGoal){state.labIndex++;state.labHint=0;termPrint(`✓ Step ${state.labIndex}/${l.lab.goal.length} done`);
+ if(isGoal&&known){state.labIndex++;state.labHint=0;termPrint(`✓ Step ${state.labIndex}/${l.lab.goal.length} done`);
   if(state.labIndex>=l.lab.goal.length){if(!state.labDone.has(l.id)){state.labDone.add(l.id);save();toast('Lab complete 🧪 +30 XP')}else toast('Practise complete ✓ star kept');syncComplete(l.id);renderProgress();renderList();$('#labStatus').textContent='Lab complete ✓ +30 XP';$('#labResetBtn').textContent='Practise again'}}
 }
 function openLesson(id){stopPlay();state.view='network';state.animToastShown=false;hideToast();const _ex=$('#dev-explain');if(_ex&&state.lesson!==id)_ex.hidden=true;state.lesson=id;const l=LESSONS[id];save();

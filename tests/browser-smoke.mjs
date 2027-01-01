@@ -22,10 +22,22 @@ try{
  await page.locator('#quizOpts button').nth(1).click();
  assert.match(await page.locator('#xpPill').textContent(),/50 XP/);
  assert.match(await page.locator('#progressPct').textContent(),/0.1%/);
+ await page.locator('[data-feedback=lesson]').click();
+ await page.locator('#feedbackDetails').fill('Example correction for the first lesson.');
+ assert.match(await page.locator('#feedbackPreview').textContent(),/Lesson 41.*Computers/);
+ assert.match(await page.locator('#feedbackPreview').textContent(),/Example correction/);
+ await page.locator('#feedbackDetails').fill('é'.repeat(500));
+ assert.equal(await page.locator('#feedbackSubmit').isDisabled(),true);
+ await page.locator('#feedbackClose').click();
  await page.locator('#bookmarkBtn').click();
  await page.locator('#themeBtn').click();await page.reload();
  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light')),true);
  assert.match(await page.locator('#xpPill').textContent(),/50 XP/);
+ // Require a successfully installed service worker, then reload offline.
+ await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+ await context.setOffline(true);await page.reload();
+ assert.match(await page.locator('#lessonTitle').textContent(),/Computers, operating systems/);
+ await context.setOffline(false);
  // Deep links and all pages, search, curriculum links.
  for(const route of ['home','courses','lessons','practice','pro','cheat','labs','interviews']){
   await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);

@@ -137,7 +137,7 @@ function validateCfg(){
   if(!/hostname\s+\S+/.test(txt))out.push('⚠ No hostname set.');
   if(/enable password/.test(txt)&&!/enable secret/.test(txt))out.push('⚠ Use enable secret, not enable password (weak/reversible).');
   if(!/service password-encryption/.test(txt))out.push('ℹ Check how line credentials are stored. Cisco type 7 is reversible obfuscation, not strong password protection.');
-  if(/ip address (\d+\.\d+\.\d+\.\d+) (\d+\.\d+\.\d+\.\d+)/.test(txt))out.push('Interface IP/mask pattern found — validate octets, mask and VLAN plan; syntax is not verified.');
+  for(const m of txt.matchAll(/^\s*ip address\s+(\d+\.\d+\.\d+\.\d+)\s+(\d+\.\d+\.\d+\.\d+)\b/gmi)){const prefix=AcademyQuality.ipv4Mask(m[2]);const r=prefix===null?null:AcademyQuality.subnet(m[1],prefix);if(!r){out.push('❌ Invalid interface address or non-contiguous subnet mask: '+m[1]+' '+m[2]);continue}out.push('IP/mask octets and contiguous /'+prefix+' mask match the basic IPv4 format. Verify address assignment and the rest of the configuration separately.');if(prefix<31&&(m[1]===r.network||m[1]===r.broadcast))out.push('⚠ Address is the network or directed-broadcast address of an ordinary subnet; do not assign it to an ordinary host interface.');}
   if(!/no shutdown/.test(txt))out.push('⚠ No “no shutdown” found; check the actual interface type, platform defaults and administrative status.');
  }
  if(type==='powershell'){
