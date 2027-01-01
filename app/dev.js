@@ -239,6 +239,63 @@ var CMDS={
  'ip route':['default via 192.168.1.1 dev eth0','Linux gateway check: where packets for other networks go.'],
  'route print':['0.0.0.0  0.0.0.0  192.168.1.1  192.168.1.42','Windows routing table: default route via the gateway.']
 };
+/* Generated command variations: hosts, services and tools — total 100+ commands */
+(function(){
+ var hosts=['192.168.1.1','192.168.1.10','8.8.8.8','1.1.1.1','example.com','portal.company.example','mail.company.example','files.company.example','vpn.company.example','wiki.company.example'];
+ hosts.forEach(function(h){
+  CMDS['ping '+h]=['Reply from '+h+': time=2ms (simulated)','Ping proves reachability to '+h+'. No reply can mean filtering, not always down.'];
+  CMDS['nslookup '+h]=['Server: 192.168.1.10\nName: '+h+'\nAddress: 203.0.113.10 (documentation example)','DNS proof for '+h+': which server answered.'];
+  CMDS['dig '+h]=[h+'. 300 IN A 203.0.113.10 ;; Query time: 9 msec (simulated)','Linux DNS proof with TTL for '+h+'.'];
+  CMDS['tracert '+h]=['1  1 ms  192.168.1.1\n2  4 ms  (simulated path to '+h+')','Windows path check toward '+h+'. First hop = gateway.'];
+  CMDS['traceroute '+h]=['1  192.168.1.1  0.8 ms\n2  (simulated path to '+h+')','Linux path check toward '+h+'. Stars can mean filtering.'];
+ });
+ ['ssh','nginx','docker','cron','rsyslog','NetworkManager','systemd-resolved','cups','smbd','winbind'].forEach(function(s){
+  CMDS['systemctl status '+s]=['● '+s+'.service — active (running) since boot (simulated)','Service state for '+s+'. Failed? journalctl -u '+s+' next.'];
+  CMDS['journalctl -u '+s]=['-- Logs for '+s+' (simulated) --\nStarted '+s+'.service successfully','Read the first error after the last change, not the last line.'];
+ });
+ ['Spooler','Dhcp','Dnscache','WinRM','BITS','W32Time','LanmanServer','TermService'].forEach(function(s){
+  CMDS['get-service '+s.toLowerCase()]=['Status  Name\nRunning '+s+' (simulated)','PowerShell: is '+s+' running? Stopped + Automatic = investigate.'];
+ });
+ var extra={
+ 'arp -a':['192.168.1.1  aa-bb-cc-00-11-22  dynamic','Local IP-to-MAC table. Wrong MAC for gateway = possible spoofing/conflict.'],
+ 'netstat -ano':['TCP 192.168.1.42:49152  203.0.113.10:443  ESTABLISHED (simulated)','Windows connections + owning PID.'],
+ 'ss -tlnp':['LISTEN 0 128 0.0.0.0:22 (simulated)','Linux listening ports. Unexpected listener = investigate.'],
+ 'df -h':['/dev/sda1  50G  31G  17G  65% / (simulated)','Disk space first check. 100% breaks logs, updates, logins.'],
+ 'free -h':['Mem: 7.8Gi total, 3.1Gi used, 4.0Gi available (simulated)','Memory pressure check before blaming the app.'],
+ 'ps aux':['USER PID %CPU %MEM COMMAND (simulated snapshot)','Find runaway processes; note PID before killing anything.'],
+ 'uname -a':['Linux academy-lab-01 6.x x86_64 (simulated)','Kernel + architecture. Needed for drivers/packages.'],
+ 'cat /etc/os-release':['NAME="Ubuntu" VERSION_ID="24.04" (simulated)','Exact distro/version before following a guide.'],
+ 'id':['uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo) (simulated)','Who am I and what groups — check before permission work.'],
+ 'groups':['learner sudo (simulated)','Group membership drives most access decisions.'],
+ 'pwd':['/home/learner','Where am I? Confirm before rm/mv.'],
+ 'ls -la':['drwxr-xr-x learner learner . (simulated listing)','Hidden files + permissions in one view.'],
+ 'get-netipaddress':['IPAddress 192.168.1.42 PrefixLength 24 (simulated)','PowerShell address check, scriptable.'],
+ 'get-netroute':['0.0.0.0/0 via 192.168.1.1 (simulated)','PowerShell default route check.'],
+ 'resolve-dnsname example.com':['Name example.com Type A IPAddress 203.0.113.10 (simulated)','PowerShell DNS proof.'],
+ 'test-netconnection example.com -port 443':['TcpTestSucceeded : True (simulated)','Port reachability, better than ping for services.'],
+ 'curl -i https://example.com':['HTTP/2 200 (simulated headers)','HTTP status + headers without a browser.'],
+ 'ipconfig /release':['(simulated) IPv4 released — in real life you would lose connectivity','Teach first: release drops your lease. Lab only.'],
+ 'ipconfig /renew':['IPv4 Address. . . : 192.168.1.42 (simulated)','Ask DHCP for a lease again after fixing the cause.'],
+ 'ipconfig /flushdns':['Successfully flushed the DNS Resolver Cache (simulated)','Clear stale DNS after record changes.'],
+ 'gpresult /r':['Applied Group Policy Objects: Default Domain Policy (simulated)','Which GPOs actually applied to this user/computer.'],
+ 'gpupdate /force':['Computer Policy update has completed successfully (simulated)','Force policy refresh, then verify with gpresult.'],
+ 'whoami /groups':['BUILTIN\\Users, DOMAIN\\IT-Helpdesk (simulated)','Windows group membership for access checks.'],
+ 'systeminfo':['Host Name: ACADEMY-LAB-01 OS: Windows 11 (simulated)','OS, patch level, boot time in one screen.'],
+ 'dcdiag':['Testing server: DC01 — passed (simulated)','Domain controller health: replication, DNS, services.'],
+ 'repadmin /replsummary':['Replication summary: 0 failures (simulated)','AD replication failures cause stale passwords/GPO.'],
+ 'nltest /dsgetdc:company.example':['DC: \\\\DC01.company.example (simulated)','Which DC authenticated this machine.'],
+ 'klist':['Cached Tickets: krbtgt/COMPANY.EXAMPLE (simulated)','Kerberos tickets; stale tickets = access weirdness.'],
+ 'mount':['/dev/sda1 on / type ext4 (simulated)','What is mounted where; check before disk work.'],
+ 'lsblk':['sda 50G disk, sda1 49G part / (simulated)','Block devices before partitioning — destructive area, verify twice.'],
+ 'ip link':['2: eth0: <UP,LOWER_UP> mtu 1500 (simulated)','Link state first: DOWN = cable/port/driver.'],
+ 'resolvectl status':['DNS Servers: 192.168.1.10 (simulated)','Which resolver Linux actually uses.'],
+ 'timedatectl':['System clock synchronized: yes (simulated)','Clock drift breaks Kerberos and certificates.'],
+ 'uptime':['up 6 days, load average: 0.42 (simulated)','How long up + load trend context.'],
+ 'history':['(simulated) last commands for this shell','What did I/they run? Evidence before guessing.'],
+ 'clear':['','Clear the playground.'],
+ 'help commands':['Type help for starter commands. 100+ simulated commands are loaded — try ping, dig, systemctl status ssh, df -h.','Explore safely: nothing here touches your real machine.']};
+ Object.keys(extra).forEach(function(k){CMDS[k]=extra[k]});
+})();
 function runPlayground(raw){
  var out=$('#dev-term-out');if(!out)return;
  var cmd=String(raw||'').trim().replace(/\s+/g,' ');
@@ -258,8 +315,13 @@ function renderBuilder(){
   return '<button type="button" class="dev-node'+(built[n]?' on':'')+'" data-node="'+n+'" aria-pressed="'+!!built[n]+'"><b>'+(i+1)+'</b> '+n+'<small>'+(built[n]?'placed':'missing')+'</small></button>'+(i<NODES.length-1?'<span class="dev-link'+(built[n]&&built[NODES[i+1]]?' on':'')+'">—</span>':'');
  }).join('')+'</div><div class="dev-track"><span id="dev-packet">📦 PACKET</span></div>'+
  '<p id="dev-builder-msg" aria-live="polite">Tap a device to remove/add it. Then send the packet — it must travel Client → Switch → Router → Firewall → Internet → Server, no skipped hops.</p>'+
- '<button id="dev-send">▶ Send packet</button> <button id="dev-reset-build">Reset full path</button>';
+ '<button id="dev-send">▶ Send packet</button> <button id="dev-reset-build">Reset full path</button>'+
+ '<p><b>100 builder challenges</b> (generated missing-hop patterns). Solved: <b>'+Object.keys(buildSolved).length+'</b> / 100</p>'+
+ '<label>Challenge <select id="dev-build-picker">'+BUILD_CHALLENGES.map(function(c,i){return '<option value="'+i+'">'+esc(c.title)+'</option>'}).join('')+'</select></label>'+
+ '<button id="dev-build-load">Load challenge</button> <button id="dev-build-random">🎲 Random challenge</button>';
  $$('[data-node]',host).forEach(function(b){b.onclick=function(){built[b.dataset.node]=!built[b.dataset.node];renderBuilder()}});
+ var bl=$('#dev-build-load',host);if(bl)bl.onclick=function(){loadChallenge(+$('#dev-build-picker',host).value)};
+ var br=$('#dev-build-random',host);if(br)br.onclick=function(){loadChallenge(Math.floor(Math.random()*BUILD_CHALLENGES.length))};
  $('#dev-reset-build',host).onclick=function(){NODES.forEach(function(n){built[n]=true});renderBuilder()};
  $('#dev-send',host).onclick=function(){
   var missing=NODES.filter(function(n){return !built[n]});
@@ -269,7 +331,27 @@ function renderBuilder(){
   var stops=[0,18,38,58,78,92],i=0;packet.style.left='0';
   var timer=setInterval(function(){i++;if(i>=stops.length){clearInterval(timer);msg.innerHTML='✔ Arrived at Server. Reply travels back in reverse: Server → Internet → Firewall → Router → Switch → Client.';return}
    packet.style.left=stops[i]+'%';msg.textContent='📦 Packet travelling… now at '+NODES[i]+' ('+(i+1)+' of 6 hops)';},900);
+  var sel=$('#dev-build-picker',host);if(sel)buildSolved[sel.value]=true;
  };
+}
+
+/* 100 builder challenges: generated missing-hop patterns x contexts */
+var BUILD_CHALLENGES=[];
+(function(){
+ var ctx=['office','branch','home lab','school','clinic','warehouse','retail store','remote site','data closet','training room'];
+ for(var i=0;i<100;i++){
+  var missing=[];NODES.forEach(function(n,j){if(((i>>j)&1)&&j>0&&j<5)missing.push(n)});
+  if(!missing.length)missing=[NODES[1+(i%4)]];
+  BUILD_CHALLENGES.push({title:'Challenge '+(i+1)+' · '+ctx[i%10]+' — missing: '+missing.join(', '),missing:missing});
+ }
+})();
+var buildSolved={};
+function loadChallenge(idx){
+ var c=BUILD_CHALLENGES[idx];if(!c)return;
+ NODES.forEach(function(n){built[n]=c.missing.indexOf(n)<0});
+ renderBuilder();
+ var msg=$('#dev-builder-msg');if(msg)msg.innerHTML='🧩 <b>'+esc(c.title)+'</b><br>Place every missing hop, then send the packet Client → Switch → Router → Firewall → Internet → Server.';
+ var sel=$('#dev-build-picker');if(sel)sel.value=idx;
 }
 
 /* 5. Subnet visual calculator */
@@ -307,7 +389,7 @@ function mockQuestion(){
 }
 function renderMock(){
  var host=$('#dev-mock');if(!host)return;
- if(!mock.q){host.innerHTML='<p>One question, <b>90 seconds</b> to answer out loud. Then reveal the model answer and score yourself honestly.</p><p>Score so far: <b>'+mock.score+'</b> from '+mock.asked+' question(s).</p><button id="dev-mock-start">▶ Start mock question</button>';
+ if(!mock.q){host.innerHTML='<p><b>8,000 interview questions</b> in the bank. One question, <b>90 seconds</b> to answer out loud. Then reveal the model answer and score yourself honestly.</p><p>Score so far: <b>'+mock.score+'</b> from '+mock.asked+' question(s).</p><button id="dev-mock-start">▶ Start mock question</button>';
   $('#dev-mock-start',host).onclick=function(){mock.q=mockQuestion();mock.left=90;renderMock();
    clearInterval(mock.timer);mock.timer=setInterval(function(){mock.left--;var el=$('#dev-mock-time');if(el)el.textContent=mock.left+'s';if(mock.left<=0){clearInterval(mock.timer);var m=$('#dev-mock-msg');if(m)m.textContent='⏰ Time. Reveal the answer and score yourself.'}},1000)};
   return}
@@ -347,7 +429,7 @@ function render(){
  host.innerHTML='<h2>🧭 Practice tools — learn by doing</h2><p class="dev-note">Original, free, simulated safely in your browser. Nothing touches your real machine.</p><div class="dev-grid">'+
  '<section class="dev-card"><h3>🧒 Explain like a beginner</h3><p>Every lesson now has an <b>Explain like a beginner</b> button beside Bookmark — simple words, real-life analogy, steps in order, beginner trap.</p><button id="dev-explain-jump">Try it on the current lesson</button></section>'+
  '<section class="dev-card"><h3>🎫 Troubleshooting simulator</h3><div id="dev-sim"></div></section>'+
- '<section class="dev-card dev-wide"><h3>⌨️ Command playground</h3><p>Type a command. Safe simulation with instant feedback — try <code>help</code>.</p><pre id="dev-term-out" aria-live="polite">Sysadmin Academy playground — type help</pre><form id="dev-term-form"><label>Command <input id="dev-term-in" autocomplete="off" placeholder="ping 192.168.1.1"></label><button>Run</button></form></section>'+
+ '<section class="dev-card dev-wide"><h3>⌨️ Command playground</h3><p><b>100+ simulated commands</b> loaded. Type a command — safe simulation with instant feedback, try <code>help</code>.</p><pre id="dev-term-out" aria-live="polite">Sysadmin Academy playground — type help</pre><form id="dev-term-form"><label>Command <input id="dev-term-in" autocomplete="off" placeholder="ping 192.168.1.1"></label><button>Run</button></form></section>'+
  '<section class="dev-card dev-wide"><h3>🧱 Network builder</h3><div id="dev-builder"></div></section>'+
  '<section class="dev-card"><h3>🧮 Subnet visual calculator</h3><label>IP address <input id="dev-ip" value="192.168.10.130"></label><label>Prefix / <input id="dev-prefix" type="number" min="0" max="32" value="26"></label><button id="dev-subnet">Calculate + show visually</button><div id="dev-subnet-out" aria-live="polite"></div></section>'+
  '<section class="dev-card"><h3>🎤 Interview mock mode</h3><div id="dev-mock"></div></section>'+

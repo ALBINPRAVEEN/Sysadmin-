@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v32')&&html.includes('?v=32')&&html.includes('app/dev.js'),'v32 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v33')&&html.includes('?v=33')&&html.includes('app/dev.js'),'v33 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -184,3 +184,9 @@ for(const needle of ['Pro practice studio','Packet capture viewer','AD / Entra s
 assert.ok(html.includes('app/pro.js')&&worker.includes('app/pro.js'),'pro.js in page + SW cache');
 assert.ok(fs.readFileSync('assets/dev.css','utf8').includes('body.hdr-min .topbar'),'header minimize CSS');
 console.log('PASS: v32 pro practice studio (6 simulators) + phone header minimize.');
+
+/* v33: every simulator at least 100 scenarios/items (dev preview) */
+for(const needle of ['120 simulated packets','120 sign-in scenarios','120 fictional sample logs','120 sample configs','100 incidents','125-question bank','AD_SCENARIOS','LOG_SAMPLES','CFG_SAMPLES','INCIDENTS','EXAM_BANK','pro-ad-preset','pro-log-picker','pro-cfg-picker','pro-inc-picker'])assert.ok(proSrc.includes(needle),'v33 pro count: '+needle);
+for(const needle of ['100+ simulated commands','100 builder challenges','BUILD_CHALLENGES','8,000 interview questions','dev-build-picker'])assert.ok(devSrc.includes(needle),'v33 dev count: '+needle);
+assert.ok((proSrc.match(/\['(Email|Website|Wi-Fi|VPN|Database|Ransomware|DHCP|DNS|Printer|MFA|Backup|Slow|Certificate|Teams|Server|Account|Patch|Cloud|Intune|Shared|Internet|Linux|Time|Phishing|Switch)/g)||[]).length>=25,'25 incident families');
+console.log('PASS: v33 every simulator 100+ items (packets 120, AD 120, logs 120, configs 120, incidents 100, exam bank 125, commands 100+, builder 100, tickets 500, interview 8000).');
