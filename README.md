@@ -7,7 +7,7 @@ No build process or dependencies are needed. From the repository root:
 ```sh
 python3 -m http.server 8000
 ```
-Open http://localhost:8000. Progress and bookmarks are device-local. The 400 focused lessons and 1,000 applied exercises use an explicitly labeled academy-only inspect command to display fictional practice evidence, rather than pretending to run a live shell. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
+Open http://localhost:8000. Progress and bookmarks are device-local. Terminal labs use real-shaped commands with simulated, clearly labelled output rather than pretending to run a live shell. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
 
 ## Repository layout
 
@@ -31,10 +31,10 @@ tests/                      Curriculum validation and independent answer checks
 The application uses classic scripts without a build step. Preserve their dependency order in `index.html`; mirror the static paths in `sw.js` for offline use. Lesson IDs and progress keys are stable across structural changes.
 
 ## Curriculum
-1,483 lessons (83 core, 400 focused evidence cases, and 1,000 independently calculated exercises across 50 skill series), 22 self-study courses over seven academic-style levels, 18 certification study paths, six external lab setup guides, seven tracks, 20 specialist modules, prerequisite links, a recommended journey, 1,451 interactive illustrated concept/evidence maps and device-aware animated topologies, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
+1,527 items (127 animated lessons including an advanced practical lab for every specialist module, enterprise job lessons, scripting lessons and a super-hard solo capstone; 400 focused evidence cases; and 1,000 independently calculated exercises across 50 skill series), 22 self-study courses over seven academic-style levels, 18 certification study paths, six external lab setup guides, seven tracks, 20 specialist modules, prerequisite links, a recommended journey, 1,493 interactive illustrated concept/evidence maps and device-aware animated topologies, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
 
 ## Full-time pathway
-A 140-week guided schedule (seven levels, about 5–7 hours per week, roughly 630–1,070 guided hours including weekly labs) connects every item to an ordered reading assignment. Items are labelled honestly: 90 animated lessons, 400 specialist evidence cards and 1,000 practice drills. Each week includes an original practical lab/project brief and evidence acceptance target. The final 20 weeks build and defend an enterprise capstone, with 32 original scenario-based interview questions and practical tasks. The timetable is a planning estimate, not hours of delivered lecture content; extensive independent lab work, vendor documentation and real-world supervised experience are required. No accredited credit or hiring guarantee is provided. Weekly evidence and interview checklists are device-local and self-reported.
+A 140-week guided schedule (seven levels, about 5–7 hours per week, roughly 630–1,070 guided hours including weekly labs) connects every item to an ordered reading assignment. Items are labelled honestly: 127 animated lessons, 400 specialist evidence cards and 1,000 practice drills. Every diagram animates continuously: the packet/marker travels visibly along the drawn lines at a slow learning pace, pauses at every hop, and shows a direction arrow and trail. Certification paths include original hands-on labs mapped to official training objective areas (no copyrighted exam content). Each week includes an original practical lab/project brief and evidence acceptance target. The final 20 weeks build and defend an enterprise capstone, with 32 original scenario-based interview questions and practical tasks. The timetable is a planning estimate, not hours of delivered lecture content; extensive independent lab work, vendor documentation and real-world supervised experience are required. No accredited credit or hiring guarantee is provided. Weekly evidence and interview checklists are device-local and self-reported.
 
 ## Privacy and study time
 Learning progress, preferences, and simulated activity are stored in browser local storage, not a shared learner database. Static assets are cached for offline access; clearing site data including local storage resets progress, whereas cookies alone may not. Different origins, browsers and devices have separate progress. The HTML restricts scripts and connections to the same origin. Cloudflare still processes normal hosting and security request metadata, and external resources and voluntary GitHub issue submissions have separate privacy practices.
@@ -45,7 +45,7 @@ Individual item durations are estimated in minutes. Course, level, weekly readin
 Use the **Report a correction** button on any lesson or the footer feedback link to open a prefilled public GitHub issue. Learners review and submit on GitHub; no feedback data is stored by the Academy. Include the affected lesson, proposed correction and supporting official reference. Never submit credentials or private information.
 
 ## Deploy
-This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the static application assets listed in sw.js, including the expansion module packs and integration script. Do not publish repository metadata or credentials.
+The Cloudflare Pages project is Git-connected to this repository's main branch and auto-deploys on push. Do not publish repository metadata or credentials.
 
 ## Technical references
 - [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791)

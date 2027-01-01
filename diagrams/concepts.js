@@ -425,3 +425,9 @@ Object.assign(CONCEPT_MODELS,{
   relation('Same checks everywhere'),
   row(box('Identity','Entra ID sign-in + MFA'),box('Compliance','Encryption and OS updates'),box('Data','Company data separated from personal')))
 });
+
+// Enterprise lessons (v20): concept map from their own workflow nodes.
+for(const l of LESSONS.filter(l=>l.id>=1490&&l.nodes&&!CONCEPT_MODELS[l.id])){
+ CONCEPT_MODELS[l.id]=model(l.title+' — workflow map','Follow the work in order. The animated diagram above shows the same path travelling step by step.',
+  ...l.nodes.flatMap((n,i)=>i?[relation('Then'),row(box(n[0],n[1]||'',l.steps[Math.min(i-1,l.steps.length-1)]?.detail||n[1]||''))]:[row(box(n[0],n[1]||'',l.summary))]));
+}

@@ -12,9 +12,9 @@ function xp(){return state.quizDone.size*20+state.labDone.size*30+state.roomDone
 const REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scrollBehavior=()=>REDUCED?'auto':'smooth';
 let reviewQueue=store.get('review',{});const REVIEW_DAYS=[1,3,7,14,30];
-function scheduleReview(id,correct){const now=Date.now(),cur=reviewQueue[id];const stage=correct?Math.min(REVIEW_DAYS.length-1,(cur?.stage||0)+1):0;reviewQueue[id]={stage,due:now+REVIEW_DAYS[stage]*86400000};store.set('review',reviewQueue)}
+function scheduleReview(id,correct){const now=Date.now(),cur=reviewQueue[id];if(correct&&cur&&cur.stage>=REVIEW_DAYS.length-1){delete reviewQueue[id];store.set('review',reviewQueue);toast('Review graduated 🎓 you remembered it at the longest gap');return}const stage=correct?Math.min(REVIEW_DAYS.length-1,(cur?.stage||0)+1):0;reviewQueue[id]={stage,due:now+REVIEW_DAYS[stage]*86400000};store.set('review',reviewQueue)}
 const reviewDue=id=>reviewQueue[id]&&reviewQueue[id].due<=Date.now();
-function syncComplete(id){if(state.quizDone.has(id)&&state.labDone.has(id)&&!state.done.has(id)){state.done.add(id);save();toast('Lesson complete 🎉 quiz + lab done')}}
+function syncComplete(id){if(state.quizDone.has(id)&&state.labDone.has(id)&&!state.done.has(id)){state.done.add(id);save();toast('Lesson complete 🎉 quiz + lab done')}if(id===state.lesson&&typeof openLessonRefreshButtons==='function')openLessonRefreshButtons(LESSONS[id]);renderStars()}
 function lessonStars(id){return (state.done.has(id)?1:0)+(state.quizDone.has(id)?1:0)+(state.labDone.has(id)?1:0)}
 function renderStars(){const id=state.lesson;const parts=[['Complete',state.done.has(id)],['Quiz',state.quizDone.has(id)],['Lab',state.labDone.has(id)]];
  $('#lessonStars').innerHTML=parts.map(([n,on])=>`<span class="star-chip ${on?'on':''}">${on?'★':'☆'} ${n}</span>`).join('')+`<span class="star-total">${lessonStars(id)}/3 stars</span>`}
@@ -116,7 +116,7 @@ function drawPacket(pos){const stage=$('#stage'),p=$('#packet');if(!pos)return;c
  p.style.transition='none';p.style.left=pos[0]*stage.clientWidth/g.w+'px';p.style.top=pos[1]*stage.clientHeight/g.h+'px';p.style.opacity=1;
  p.dataset.x=Math.round(pos[0]);p.dataset.y=Math.round(pos[1]);state.packetPos=[...pos]}
 /* Slow learning pace by default. Values = ms of reading pause after a step. */
-const PACE={9000:{travel:1900,dwell:1400,read:4700,label:'Very slow'},3000:{travel:640,dwell:370,read:1250,label:'Quick'},6500:{travel:1250,dwell:950,read:3200,label:'Learning'},4000:{travel:850,dwell:550,read:1900,label:'Normal'},2000:{travel:480,dwell:220,read:800,label:'Fast'}};
+const PACE={9000:{travel:2600,dwell:1600,read:5200,label:'Very slow'},3000:{travel:640,dwell:370,read:1250,label:'Quick'},6500:{travel:1800,dwell:1150,read:3600,label:'Learning'},4000:{travel:1150,dwell:700,read:2200,label:'Normal'},2000:{travel:480,dwell:220,read:800,label:'Fast'}};
 const HOP_WHY={networking:['Client: your device creates the packet.','Switch: delivers inside your local network by MAC address.','Router: your gateway — sends packets to other networks.','Firewall: checks policy before anything leaves or enters.','Internet: ISP and backbone routers carry it hop by hop.','Server: the destination answers, then the reply travels back.'],
  security:['User: the person asking for access.','Firewall: filters what may pass.','Identity: proves who you are (password + MFA).','Server: the protected system.','Logs: evidence recorded for detection.'],
  linux:['Shell: where you type commands.','Kernel: core of Linux, enforces rules.','Service: background program managed by systemd.','Files: config and data on disk.','Network: sockets and connections.'],
@@ -129,41 +129,74 @@ function showHop(node,final){const el=$('#hopLine');if(!el)return;const l=LESSON
 function lHasCustom(){return !!LESSONS[state.lesson].nodes}
 function movePacket(from,to){
  cancelAnimationFrame(state.packetRaf);
- // Continuous route: start where packet actually is, travel node-to-node to target.
- const startNode=from;state.packetNode=null;state.packetPos=null;
- const l=LESSONS[state.lesson];const route=(l.track==='networking'||l.topology)?diagramRoute(l,from,to,lessonNodes(l).length):[from,to];if(!route.length)return;
- const pts=route.map(n=>packetXY(n));
- if(state.packetPos&&state.packetNode!=null)pts[0]=[...state.packetPos];
- // Highlight full route, brighter as packet traverses each segment
+ const l=LESSONS[state.lesson];
+ const route=(l.track==='networking'||l.topology)?diagramRoute(l,from,to,lessonNodes(l).length):[from,to];
+ if(!route.length)return;
+ /* Continuous travel: NEVER teleport. Start exactly where the packet is now
+    (end of the previous step) and travel along the drawn lines, hop by hop,
+    pausing at every intermediate device. Direction arrow + trail show where
+    it is going and where it has been. */
+ let pts=route.map(n=>packetXY(n));
+ const cur=state.packetPos?[...state.packetPos]:null;
+ const selfStep=from===to;
+ if(selfStep){const [x,y]=pts[0];pts=[[x,y],[x+52,y-44],[x,y-58],[x-52,y-44],[x,y]]}
+ else if(cur&&Math.hypot(cur[0]-pts[0][0],cur[1]-pts[0][1])>2){
+   // Join smoothly from current position to this step's start.
+   // Sequence view: travel down the lifeline first, then across the arrow.
+   if(state.view==='sequence')pts=[cur,[cur[0],pts[0][1]],...pts];
+   else pts=[cur,...pts];
+ }
  const routeEdges=new Set();for(let i=0;i<route.length-1;i++)routeEdges.add(pairKey(route[i],route[i+1]));
  $$('#stageSvg .edge').forEach(e=>e.classList.toggle('route',routeEdges.has(e.dataset.pair)));
- const segs=[];let total=0;
- for(let i=0;i<pts.length-1;i++){const len=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);segs.push(len);total+=len}
- if(total<1){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;return}
- // Learning pace: travel slowly hop by hop, PAUSE at every hop so the
- // explanation can be read, then continue. Never rush a beginner.
  const pace=PACE[+$('#speedSel').value]||PACE[6500];
  if(REDUCED){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;showHop(to,true);return}
- const hopCount=Math.max(1,pts.length-1);
- const travelPerHop=pace.travel,dwell=pace.dwell;
- const duration=hopCount*travelPerHop+Math.max(0,hopCount-1)*dwell;
- state.animMs=duration;
+ // Segments: travel time scales with distance (slow, readable), dwell at hops.
+ const segs=[];let duration=0;
+ for(let i=0;i<pts.length-1;i++){
+   const len=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
+   if(len<1)continue;
+   const travel=Math.max(700,Math.min(pace.travel*1.25,pace.travel*(0.5+len/420)));
+   const isLast=i===pts.length-2;
+   const dwell=isLast?0:pace.dwell;
+   segs.push({a:pts[i],b:pts[i+1],len,travel,dwell,start:duration,
+     nodeAfter:selfStep?null:(route[Math.min(i+1,route.length-1)]??null),
+     edge:(route[i]!=null&&route[i+1]!=null)?pairKey(route[i],route[i+1]):null});
+   duration+=travel+dwell;
+ }
+ if(!segs.length){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;return}
+ state.animMs=duration;state.packetNode=null;
+ // Trail + direction arrow inside the SVG, above the lines.
+ const svg=$('#stageSvg');const NS='http://www.w3.org/2000/svg';
+ let trail=svg.querySelector('#packetTrail'),arrow=svg.querySelector('#packetArrow');
+ if(!trail){trail=document.createElementNS(NS,'path');trail.id='packetTrail';trail.setAttribute('class','packet-trail');svg.appendChild(trail)}
+ if(!arrow){arrow=document.createElementNS(NS,'polygon');arrow.id='packetArrow';arrow.setAttribute('class','packet-arrow');svg.appendChild(arrow)}
+ const dirs=['▶','↘','▼','↙','◀','↖','▲','↗'];
  const t0=performance.now();let lastHop=-1;
- const frame=now=>{const elapsed=now-t0;
-  let i=0,local=elapsed;
-  while(i<hopCount-1&&local>travelPerHop+dwell){local-=travelPerHop+dwell;i++}
-  const inDwell=local>travelPerHop;
-  const raw=inDwell?1:Math.min(1,local/travelPerHop);
-  const eased=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2; // smooth accel/decel, no jumps
-  const a=pts[i],b=pts[Math.min(i+1,pts.length-1)];
-  drawPacket([a[0]+(b[0]-a[0])*eased,a[1]+(b[1]-a[1])*eased]);
-  const segEdge=pairKey(route[i],route[Math.min(i+1,route.length-1)]);
-  $$('#stageSvg .edge').forEach(e=>e.classList.toggle('active',e.dataset.pair===segEdge&&elapsed<duration));
-  // announce arrival at each hop and pause there with its explanation
-  const arrived=inDwell?route[i+1]:null;
-  if(arrived!=null&&arrived!==lastHop){lastHop=arrived;showHop(arrived)}
+ const frame=now=>{
+  const elapsed=Math.min(now-t0,duration);
+  let seg=segs[segs.length-1],local=seg.travel;
+  for(const sg of segs){if(elapsed<=sg.start+sg.travel+sg.dwell){seg=sg;local=elapsed-sg.start;break}}
+  const inDwell=local>seg.travel;
+  const raw=inDwell?1:Math.max(0,Math.min(1,local/seg.travel));
+  const eased=raw*raw*(3-2*raw); // smoothstep: gentle start/stop, no jumps
+  const pos=[seg.a[0]+(seg.b[0]-seg.a[0])*eased,seg.a[1]+(seg.b[1]-seg.a[1])*eased];
+  drawPacket(pos);
+  // direction: arrowhead ahead of packet + chevron in the label
+  const ang=Math.atan2(seg.b[1]-seg.a[1],seg.b[0]-seg.a[0]);
+  const ahead=inDwell?0:30;
+  const ax=pos[0]+Math.cos(ang)*ahead,ay=pos[1]+Math.sin(ang)*ahead;
+  const px=Math.cos(ang+Math.PI/2)*9,py=Math.sin(ang+Math.PI/2)*9;
+  arrow.setAttribute('points',`${ax+Math.cos(ang)*14},${ay+Math.sin(ang)*14} ${ax+px},${ay+py} ${ax-px},${ay-py}`);
+  arrow.style.opacity=inDwell?0:1;
+  $('#packet').dataset.dir=inDwell?'⏸':dirs[Math.round(((ang*180/Math.PI)+360)%360/45)%8];
+  // trail: every point already travelled this step
+  const done=segs.filter(sg=>sg.start<seg.start).map(sg=>sg.a);
+  trail.setAttribute('d','M '+[...done,seg.a,pos].map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L '));
+  $$('#stageSvg .edge').forEach(e=>e.classList.toggle('active',!!seg.edge&&e.dataset.pair===seg.edge&&!inDwell));
+  if(inDwell&&seg.nodeAfter!=null&&seg.nodeAfter!==lastHop){lastHop=seg.nodeAfter;showHop(seg.nodeAfter)}
   if(elapsed<duration)state.packetRaf=requestAnimationFrame(frame);
-  else{state.packetNode=to;drawPacket(pts[pts.length-1]);showHop(to,true)}};
+  else{state.packetNode=to;drawPacket(pts[pts.length-1]);$('#packet').dataset.dir='✔';arrow.style.opacity=0;showHop(to,true)}
+ };
  state.packetRaf=requestAnimationFrame(frame);
 }
 function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){state.step=-1;$('#stepCount').textContent='';return}state.step=Math.max(-1,Math.min(l.steps.length-1,i));$('#prevStepBtn').disabled=state.step<0;$('#nextStepBtn').disabled=state.step>=l.steps.length-1;$$('#stepDots button').forEach((b,j)=>b.setAttribute('aria-current',j===state.step?'step':'false'));
@@ -294,7 +327,7 @@ function renderCmdGuide(l){
 }
 function termPrint(text){const out=$('#termOut');out.textContent+=text+'\n';out.scrollTop=out.scrollHeight}
 function resetLab(){const l=LESSONS[state.lesson];state.labIndex=state.labDone.has(l.id)?l.lab.goal.length:0;state.labHint=0;$('#labResetBtn').textContent=state.labDone.has(l.id)?'Practise again':'Reset lab';
- $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':l.lab.title==='cisco'?'Switch>':l.lab.title==='terraform'?'terraform>':l.conceptOnly?'case>':'$';
+ $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':l.lab.title==='cisco'?'Switch>':l.lab.title==='terraform'?'terraform>':'$';
  $('#termOut').textContent=`Sysadmin Academy lab — safe simulation, nothing runs on your machine.\nGoal: run the ${l.lab.goal.length} command${l.lab.goal.length>1?'s':''} from “Commands you'll use” above, in order.\nType "help" anytime.\n`;
  $('#labStatus').textContent=state.labDone.has(l.id)?'Lab complete ✓ +30 XP (star kept if you practise again)':''}
 const normCmd=s=>s.trim().toLowerCase().replace(/\s+/g,' ').replace(/;$/,'').replace(/^sudo /,'');
@@ -308,13 +341,13 @@ function runCommand(raw){const l=LESSONS[state.lesson];const cmd=normCmd(raw);if
  if(cmd==='clear'){$('#termOut').textContent='';return}
  const goal=l.lab.goal[state.labIndex];
  const isGoal=goal&&cmdMatches(cmd,goal);
- const known=isGoal&&l.lab.output?l.lab.output:TERM_OUTPUT[cmd]||(isGoal?TERM_OUTPUT[normCmd(goal)]:null);
+ const known=isGoal&&l.lab.outputs?l.lab.outputs[state.labIndex]:isGoal&&l.lab.output?l.lab.output:TERM_OUTPUT[cmd]||(isGoal?TERM_OUTPUT[normCmd(goal)]:null);
  termPrint(known||`'${cmd}' is not part of this lab. Try: help — or the hint button.`);
  if(isGoal){state.labIndex++;state.labHint=0;termPrint(`✓ Step ${state.labIndex}/${l.lab.goal.length} done`);
   if(state.labIndex>=l.lab.goal.length){if(!state.labDone.has(l.id)){state.labDone.add(l.id);save();toast('Lab complete 🧪 +30 XP')}else toast('Practise complete ✓ star kept');syncComplete(l.id);renderProgress();renderList();$('#labStatus').textContent='Lab complete ✓ +30 XP';$('#labResetBtn').textContent='Practise again'}}
 }
 function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
- $('#heroEyebrow').textContent=`${trackOf(l).name.replace(/^\S+\s/,'').toUpperCase()} · ${l.level.toUpperCase()} · LESSON ${id+1}/${LESSONS.length}`;
+ $('#heroEyebrow').textContent=`${trackOf(l).name.replace(/^\S+\s/,'').toUpperCase()} · ${l.level.toUpperCase()} · ITEM ${LEARNING_ORDER.indexOf(id)+1}/${LESSONS.length}`;
  $('#lessonTitle').textContent=l.title;$('#lessonSummary').textContent=l.summary;
  $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent='📈 '+l.level;
  $('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';$('#bookmarkBtn').setAttribute('aria-pressed',state.bookmarks.has(id));
@@ -330,18 +363,19 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#flowTitle').textContent=isNet?'Packet flow':'Step flow';
  $('#overviewEyebrow').textContent=isNet?'PROTOCOL OVERVIEW':'LESSON OVERVIEW';
  $('#packet').classList.toggle('concept',!isNet);
- state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);if(!l.conceptOnly&&!l.staticDiagram){renderStage(l);renderPacketInspector(l,-1);setStep(-1)}else{state.step=-1;$('#stepCount').textContent='';$('#stepDots').innerHTML='';$('#stepList').innerHTML='';$('#flowBody').innerHTML='';$('#flowProgress').style.width='0%';$('#packet').style.opacity=0;$('#stepDetail').innerHTML='<h3>Concept lesson</h3><p>Read the key ideas, then do the lab and quick check below.</p>';renderPacketInspector(l,-1)}resetLab();renderList();renderProgress();
+ state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);if(l.steps&&l.steps.length){renderStage(l);renderPacketInspector(l,-1);setStep(-1)}else{state.step=-1;$('#stepCount').textContent='';$('#stepDots').innerHTML='';$('#stepList').innerHTML='';$('#flowBody').innerHTML='';$('#flowProgress').style.width='0%';$('#packet').style.opacity=0;$('#stepDetail').innerHTML='<h3>Concept lesson</h3><p>Read the key ideas, then do the lab and quick check below.</p>';renderPacketInspector(l,-1)}resetLab();renderList();renderProgress();
  $('#prevLessonBtn').disabled=true;$('#nextLessonBtn').disabled=true;
  document.title=l.title+' · Sysadmin Academy';
 }
 function answerQuiz(i,btn){const l=LESSONS[state.lesson];const right=i===l.quiz.a;
- if(state.quizDone.has(l.id)&&!reviewDue(l.id))return;
+ if(state.quizDone.has(l.id)&&!reviewDue(l.id)&&!(window.__quizRetry&&window.__quizRetry.has(l.id)))return;
+ window.__quizAttempts=window.__quizAttempts||{};window.__quizAttempts[l.id]=(window.__quizAttempts[l.id]||0)+1;
  $$('#quizOpts button').forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.classList.toggle('right',right&&j===i);b.classList.toggle('wrong',!right&&j===i)});
  if(right){$('#quizFeedback').textContent='✅ Correct! '+l.quiz.why;scheduleReview(l.id,true);
   if(!state.quizDone.has(l.id)){state.quizDone.add(l.id);save();toast('Quiz correct ✅ +20 XP')}syncComplete(l.id);renderProgress();renderList();openLessonRefreshButtons(l)}
- else{$('#quizFeedback').textContent='❌ Not quite. Re-read the key ideas above and try again — this question was added to your review queue.';scheduleReview(l.id,false)}}
+ else{window.__quizRetry=window.__quizRetry||new Set();window.__quizRetry.add(l.id);$('#quizFeedback').textContent=(window.__quizAttempts[l.id]>=3?'❌ Three tries used. Re-read the key ideas above, then try again — guessing earns no XP.':'❌ Not quite. Re-read the key ideas above and try again — this question was added to your review queue.');scheduleReview(l.id,false)}}
 function openLessonRefreshButtons(l){const gated=!state.done.has(l.id)&&!state.quizDone.has(l.id)&&!state.labDone.has(l.id);$('#completeBtn').textContent=state.done.has(l.id)?'✓ Completed':gated?'Mark complete (quiz or lab first)':'Mark complete'}
-function completeLesson(){const id=state.lesson;if(state.done.has(id)){state.done.delete(id)}else if(!state.quizDone.has(id)&&!state.labDone.has(id)){toast('Do the quick check or the lab first — then this can be marked complete.');return}else{state.done.add(id);toast('Lesson complete 🎉')}save();openLessonRefreshButtons(LESSONS[id]);renderProgress();renderList()}
+function completeLesson(){const id=state.lesson;if(state.done.has(id)){if(!confirm('Mark this lesson as not complete? Quiz/lab stars and XP stay earned.'))return;state.done.delete(id);toast('Marked not complete — stars and XP kept')}else if(!state.quizDone.has(id)&&!state.labDone.has(id)){toast('Do the quick check or the lab first — then this can be marked complete.');return}else{state.done.add(id);toast('Lesson complete 🎉')}save();openLessonRefreshButtons(LESSONS[id]);renderProgress();renderList()}
 function openSidebar(){$('#sidebar').classList.add('open');$('#scrim').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true');const c=$('#sidebarClose');if(c)c.focus()}
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
 function renderRoadmap(){const cur=lessonById(state.lesson);$('#roadmapBody').innerHTML=COURSES.map(c=>`<details class="road-track" data-course="${c.code}" ${cur&&cur.course===c.code?'open':''}><summary>${c.code} · ${c.title} (${c.ids.filter(id=>state.done.has(id)).length}/${c.ids.length})</summary><div class="road-items"></div></details>`).join('');
@@ -453,7 +487,7 @@ $('#prevStepBtn').onclick=()=>{stopPlay();setStep(state.step-1)};
 $('#nextStepBtn').onclick=()=>{stopPlay();setStep(state.step+1)};
 $('#speedSel').onchange=e=>toast('Pace: '+((PACE[+e.target.value]||{}).label||'Learning')+' — pauses at every hop');
 $('#completeBtn').onclick=completeLesson;
-$('#bookmarkBtn').onclick=()=>{const id=state.lesson;state.bookmarks.has(id)?state.bookmarks.delete(id):state.bookmarks.add(id);save();$('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';renderList();toast(state.bookmarks.has(id)?'Bookmarked ★':'Bookmark removed')};
+$('#bookmarkBtn').onclick=()=>{const id=state.lesson;state.bookmarks.has(id)?state.bookmarks.delete(id):state.bookmarks.add(id);save();$('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';$('#bookmarkBtn').setAttribute('aria-pressed',state.bookmarks.has(id));renderList();toast(state.bookmarks.has(id)?'Bookmarked ★':'Bookmark removed')};
 $('#prevLessonBtn').onclick=()=>{if(state.lesson>0){openLesson(state.lesson-1);window.scrollTo({top:0,behavior:'smooth'})}};
 $('#nextLessonBtn').onclick=()=>{if(state.lesson<LESSONS.length-1){openLesson(state.lesson+1);window.scrollTo({top:0,behavior:'smooth'})}else toast('🎓 Course complete — revisit any track from the Roadmap')};
 $('#searchInput').addEventListener('input',()=>{listCap=60;renderList()});
@@ -461,7 +495,7 @@ $('#menuBtn').onclick=openSidebar;const sbClose=$('#sidebarClose');if(sbClose)sb
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sidebar').classList.contains('open')){closeSidebar();$('#menuBtn').focus()}});
 $('#scrim').onclick=closeSidebar;
 $('#brandHome').onclick=e=>{e.preventDefault();state.track='networking';state.level='All';$('#searchInput').value='';renderTabs();openLesson(0);window.scrollTo({top:0,behavior:scrollBehavior()})};
-$('#resetBtn').onclick=()=>{if(confirm('Reset all progress, XP, bookmarks, labs, assessments, reviews and checklists?')){state.done.clear();state.bookmarks.clear();state.quizDone.clear();state.labDone.clear();state.roomDone.clear();for(const k of ['courseAssessment','capstoneChecks','caseProgress','interviewPractice','interviewScores','fulltimeEvidence','fulltimeEvidenceV2','certChecks','review','goal','paceMinutes','placement'])store.set(k,k==='courseAssessment'||k==='review'||k==='certChecks'||k==='interviewScores'?{}:k==='goal'?'':[]);reviewQueue={};if(typeof assessmentRecords!=='undefined')assessmentRecords={};save();renderRooms();openLesson(state.lesson);toast('Progress reset')}};
+$('#resetBtn').onclick=()=>{if(confirm('Reset all progress, XP, bookmarks, labs, assessments, reviews and checklists?')){state.done.clear();state.bookmarks.clear();state.quizDone.clear();state.labDone.clear();state.roomDone.clear();for(const k of ['courseAssessment','capstoneChecks','caseProgress','interviewPractice','interviewScores','fulltimeEvidence','fulltimeEvidenceV2','certChecks','review','goal','paceMinutes','placement'])store.set(k,k==='courseAssessment'||k==='review'||k==='certChecks'||k==='interviewScores'?{}:k==='goal'?'':k==='paceMinutes'?30:k==='placement'?null:[]);reviewQueue={};if(typeof assessmentRecords!=='undefined')assessmentRecords={};save();renderRooms();openLesson(state.lesson);toast('Progress reset')}};
 $('#themeBtn').onclick=()=>{const light=document.body.classList.toggle('light');store.set('theme',light?'light':'dark');$('#themeBtn').textContent=light?'🌙 Dark':'☀ Light';$('#themeBtn').setAttribute('aria-pressed',light)};
 $('#roadmapBtn').onclick=()=>{renderRoadmap();$('#roadmapDialog').showModal()};
 $('#roadmapClose').onclick=()=>$('#roadmapDialog').close();
@@ -471,14 +505,14 @@ $('#subnetBtn').onclick=calcSubnet;$('#subnetIp').addEventListener('keydown',e=>
 $('#termForm').onsubmit=e=>{e.preventDefault();runCommand($('#termInput').value);$('#termInput').value=''};
 $$('.mobile-nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.nav;
  if(n==='lessons')openSidebar()
- if(n==='watch')($(LESSONS[state.lesson].conceptOnly?'#conceptVisual':'.stage-card')).scrollIntoView({behavior:scrollBehavior()});
+ if(n==='watch')($('.stage-card')).scrollIntoView({behavior:scrollBehavior()});
  if(n==='lab'){$('.terminal').scrollIntoView({behavior:scrollBehavior()});setTimeout(()=>$('#termInput').focus(),REDUCED?0:450)}
  if(n==='quiz')$('.quiz-card').scrollIntoView({behavior:scrollBehavior()})});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button,a,[tabindex]')||$('#roadmapDialog').open||document.body.classList.contains('home-mode'))return;
  if(e.key==='/'){e.preventDefault();$('#searchInput').focus()}
- if(e.key===' '&&!LESSONS[state.lesson].conceptOnly&&!LESSONS[state.lesson].staticDiagram){e.preventDefault();play()}
- if(e.key==='ArrowRight'&&!LESSONS[state.lesson].conceptOnly&&!LESSONS[state.lesson].staticDiagram){stopPlay();setStep(state.step+1)}
- if(e.key==='ArrowLeft'&&!LESSONS[state.lesson].conceptOnly&&!LESSONS[state.lesson].staticDiagram){stopPlay();setStep(state.step-1)}
+ if(e.key===' '&&LESSONS[state.lesson].steps&&LESSONS[state.lesson].steps.length){e.preventDefault();play()}
+ if(e.key==='ArrowRight'&&LESSONS[state.lesson].steps&&LESSONS[state.lesson].steps.length){stopPlay();setStep(state.step+1)}
+ if(e.key==='ArrowLeft'&&LESSONS[state.lesson].steps&&LESSONS[state.lesson].steps.length){stopPlay();setStep(state.step-1)}
  if(e.key.toLowerCase()==='t')$('#themeBtn').click()});
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#installBtn').hidden=false});
@@ -488,6 +522,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 let lastPhoneStage=isPhoneStage(),resizeTimer=null;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
  const now=isPhoneStage();
- if(now!==lastPhoneStage){lastPhoneStage=now;if(LESSONS[state.lesson].conceptOnly||LESSONS[state.lesson].staticDiagram)return;state.packetNode=null;state.packetPos=null;renderStage(LESSONS[state.lesson]);setStep(state.step)}
+ if(now!==lastPhoneStage){lastPhoneStage=now;if(!LESSONS[state.lesson].steps||!LESSONS[state.lesson].steps.length)return;state.packetNode=null;state.packetPos=null;renderStage(LESSONS[state.lesson]);setStep(state.step)}
  else if(state.packetPos)drawPacket(state.packetPos);renderProgress()},160)});
 renderTabs();openLesson(state.lesson);renderRooms();

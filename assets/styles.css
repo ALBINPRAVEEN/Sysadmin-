@@ -444,3 +444,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .meta,small{font-size:max(13px,.85em)}
 @media (max-width:380px){.brand small{display:none}.brand{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* v20: link contrast (white on dark, dark blue on light), touch targets, quick nav */
+a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+a:visited{color:#e9e4ff}
+.link-btn{color:#fff}
+body.light a{color:#1d4ed8}
+body.light a:visited{color:#5b21b6}
+body.light .link-btn{color:#1d4ed8}
+.quick-nav{position:sticky;top:64px;z-index:30;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:var(--bg)}
+.quick-nav a{border:1px solid var(--line);border-radius:999px;padding:10px 14px;text-decoration:none;background:var(--panel);min-height:44px;display:inline-flex;align-items:center}
+button,.chip-btn,.catalog-item,.room-chip{min-height:44px}
+.lesson-h1{font-size:clamp(30px,3vw,45px);line-height:1.08;margin:8px 0}
+.cert-labs{border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;background:var(--panel2)}
+.cert-labs li{margin:8px 0;line-height:1.5}
+@media(max-width:380px){.welcome h1{font-size:34px}.welcome-actions .play-btn{width:100%;white-space:normal}.topbar{gap:6px}.brand small{display:none}}
+
+/* Continuous packet travel: trail + direction arrow, visible on every diagram */
+.packet-trail{fill:none;stroke:var(--accent2);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.55;pointer-events:none}
+.packet-arrow{fill:var(--accent2);stroke:#fff;stroke-width:1.5;pointer-events:none;transition:opacity .2s}
+.packet::after{content:attr(data-dir);margin-left:6px;font-size:12px}
+.packet{transition:opacity .25s!important;z-index:3}
+.edge.route{stroke:var(--accent2);stroke-width:3.5;opacity:.85}
+.edge.active{stroke:var(--accent2);stroke-width:5;opacity:1;filter:drop-shadow(0 0 6px var(--accent2))}
+/* Concept-map travelling marker */
+.concept-visual{position:relative}
+.concept-dot{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--accent2) 60%,var(--accent));box-shadow:0 0 18px var(--accent2);transform:translate(-50%,-50%);pointer-events:none;z-index:5;display:grid;place-items:center;font-size:11px;color:#10131f;font-weight:900}
+.concept-node.travelling{border-color:var(--accent2)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 45%,transparent)}
+@media(max-width:680px){.mobile-nav{grid-template-columns:repeat(5,1fr)}.mobile-nav button{font-size:17px;min-width:0}.mobile-nav span{font-size:10px}}

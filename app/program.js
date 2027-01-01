@@ -47,16 +47,18 @@ function renderCourse(c){
  const interviewTopics={'SA101':'Desktop support','SA201':'Networking','SA202':'Windows','SA402':'Linux','SA204':'Automation','SA203':'Security','SA501':'Storage','SA503':'Reliability','SA601':'Cloud','SA602':'Containers','SA404':'Database','SA302':'Professional practice'};
  const myInterviews=INTERVIEW_CASES.filter(x=>x[0]===interviewTopics[c.code]);
  if(myInterviews.length)$('#courseDetail').insertAdjacentHTML('beforeend','<h4>Interview practice for this course</h4>'+myInterviews.map(x=>'<details class="interview-case"><summary>'+E(x[1])+'</summary><p><b>Practical task:</b> '+E(x[3])+'</p><details><summary>Reveal answer and reasoning</summary><p>'+E(x[2])+'</p></details></details>').join(''));
- if(activeAssessment&&activeAssessment.code===c.code)renderAssessment();else{$('#assessmentPanel').hidden=true;$('#assessmentPanel').innerHTML=''}
+ if(activeAssessment&&(activeAssessment.code===c.code||String(activeAssessment.code).startsWith('CERT:')))renderAssessment();else{$('#assessmentPanel').hidden=true;$('#assessmentPanel').innerHTML=''}
 }
 function shuffled(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function beginAssessment(c){
+ if(activeAssessment&&activeAssessment.code===c.code&&!activeAssessment.submitted){renderAssessment();$('#assessmentPanel').scrollIntoView({block:'start'});toast('Resumed your in-progress assessment — questions do not reroll.');return}
  const prior=assessmentRecords[c.code];
- if(prior&&prior.lastAt&&!passed(c)&&Date.now()-prior.lastAt<10*60*1000){toast('Please review your mistakes first. You can retake in '+Math.ceil((10*60*1000-(Date.now()-prior.lastAt))/60000)+' minute(s). New questions will be picked.');return;}
+ if(prior&&prior.lastAt&&Date.now()-prior.lastAt<10*60*1000){toast('Please review your mistakes first. You can retake in '+Math.ceil((10*60*1000-(Date.now()-prior.lastAt))/60000)+' minute(s). New questions will be picked.');return;}
  const prevIds=new Set(prior?.lastIds||[]);const fresh=ids=>shuffled(ids).sort((a,b)=>prevIds.has(a)-prevIds.has(b));
  const nonPractice=fresh(c.ids.filter(id=>!lessonById(id).practiceOnly));
  const practical=fresh(c.ids.filter(id=>lessonById(id).practiceOnly));
- const picked=shuffled([...nonPractice.slice(0,Math.min(6,nonPractice.length)),...practical.slice(0,Math.min(6,practical.length))]);
+ const seenSeries=new Set();const dedupe=ids=>ids.filter(id=>{const l=lessonById(id),k=l.practiceKey||l.module||('core'+id);if(seenSeries.has(k))return false;seenSeries.add(k);return true});
+ const picked=shuffled([...dedupe(nonPractice).slice(0,Math.min(6,nonPractice.length)),...dedupe(practical).slice(0,Math.min(6,practical.length))]);
  for(const id of shuffled(c.ids))if(picked.length<Math.min(12,c.ids.length)&&!picked.includes(id))picked.push(id);
  const questions=shuffled(picked).map(id=>{let l=lessonById(id);return {id,question:l.quiz.q,evidence:l.practiceOnly?l.evidence+' Rule you may use: '+l.principle:(!l.conceptOnly?'Topic: '+l.title:''),options:shuffled(l.quiz.opts.map((o,i)=>({text:o,right:i===l.quiz.a}))),explanation:l.quiz.why};});
  activeAssessment={code:c.code,course:c,questions,answers:Array(questions.length).fill(-1),submitted:false};renderAssessment();$('#assessmentPanel').scrollIntoView({block:'start'});
