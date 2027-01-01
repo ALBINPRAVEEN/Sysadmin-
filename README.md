@@ -114,7 +114,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v37**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v40**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -142,7 +142,7 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Subpages (v39, dev preview)
+## Subpages (v40, live)
 
 Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
 
@@ -158,7 +158,8 @@ A separate **Pro practice studio** section, every simulator with 100+ original i
 - Cert exam simulator — 125-question original bank, 20 timed per session, domain scores
 
 Plus clean one-row section finder, jump chips, and a solid phone header
-(no blur see-through) that auto-minimizes while scrolling. Dev preview:
+(no blur see-through) that auto-minimizes while scrolling. Live:
+https://sysadmin.albinpraveen.com/ · Dev preview:
 https://dev.sysadmin-academy-3ar.pages.dev/
 
 ## Copyright and trademarks

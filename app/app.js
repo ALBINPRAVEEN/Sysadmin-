@@ -44,6 +44,7 @@ function nodePos(i){return stageGeom().positions[i]}
 function seqXs(count){const g=stageGeom();const pad=g.phone?52:90;const span=g.w-pad*2;
  return Array.from({length:count},(_,i)=>pad+i*(span/Math.max(1,count-1)))}
 const NODE_ADDR={networking:['192.168.1.42','192.168.1.2','192.168.1.1','192.168.1.254','ISP transit','203.0.113.10'],security:['10.0.0.42','10.0.0.1','idp.example','10.0.2.10','siem.local'],linux:['shell','kernel','systemd','/etc · /var','sockets'],windows:['10.0.0.42','dc01.local','policy','srv01.local','event log'],workflow:['requester','triage','change','verify','knowledge base']};
+function isPacketLesson(l){if(!l)return false;if(l.track==='networking'||l.topology)return true;const nodes=(l.nodes||[]).map(n=>n[0]).join(' ');return /\b(dhcp|dns|switch|router|firewall|gateway|vlan|subnet|arp|tcp|udp|packet|ethernet|wi-?fi)\b/i.test(l.title+' '+nodes)}
 function renderStage(l){
  const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);const g=stageGeom();
  $('#stageSvg').setAttribute('viewBox',`0 0 ${g.w} ${g.h}`);
@@ -52,7 +53,7 @@ function renderStage(l){
   let svg=nodes.map((n,i)=>`<g class="seq-actor" data-node="${i}"><rect x="${xs[i]-boxW/2}" y="18" width="${boxW}" height="${boxH}" rx="12"/>${diagramText(n[0],xs[i],38,g.phone?10:17,'seq-label')}<line class="lifeline" x1="${xs[i]}" y1="${18+boxH}" x2="${xs[i]}" y2="${g.h-22}"/></g>`).join('');
   svg+=l.steps.map((st,i)=>{const y=(g.phone?140:128)+i*Math.min(g.phone?86:54,(g.h-(g.phone?190:160))/Math.max(1,l.steps.length));const x1=xs[st.from],x2=xs[st.to];const dir=x2>=x1?1:-1;
    const self=st.from===st.to;
-   const route=(l.track==='networking'||l.topology)?diagramRoute(l,st.from,st.to,nodes.length):[st.from,st.to];
+   const route=isPacketLesson(l)?diagramRoute(l,st.from,st.to,nodes.length):[st.from,st.to];
    const path=self?`M ${x1} ${y} h 44 v 16 h -44`:'M '+route.map((n,k)=>`${xs[n]-(k===route.length-1?dir*8:0)} ${y}`).join(' L ');
    const hopDots=self?'':route.slice(1,-1).map(n=>`<circle class="seq-hop" cx="${xs[n]}" cy="${y}" r="4"/>`).join('');
    const head=self?`${x1+8},${y+16} ${x1},${y+11} ${x1},${y+21}`:`${x2},${y} ${x2-dir*10},${y-5} ${x2-dir*10},${y+5}`;
@@ -64,7 +65,7 @@ function renderStage(l){
   svg+=nodes.map((n,i)=>{const[x,y]=nodePos(i);return `<g class="node" data-node="${i}">${deviceSvg(deviceKind(n[0]),x,y-32,1.12)}<circle class="node-num" cx="${x-67}" cy="${y-79}" r="14"/><text class="node-num-text" x="${x-67}" y="${y-74}" text-anchor="middle">${i+1}</text>${diagramText(n[0],x,y+43,22,'device-label')}${diagramText(addr[i]||n[1],x,y+87,28,'sub')}</g>`}).join('');
   $('#stageSvg').innerHTML=svg;
  }
- $('#diagramLegend').textContent=state.view==='sequence'?(l.track==='networking'||l.topology)?'Sequence view: arrows pass through every hop on the path — dots mark the switch, router and firewall in between.':'Sequence shows logical message order, not physical cabling.':l.diagramNote||(l.topology?'Solid lines show a simplified physical topology.':!l.nodes&&l.track==='networking'?'Illustrative network path; not every step represents a real packet.':'Dashed lines show logical relationships; intermediate devices are omitted.');
+ $('#diagramLegend').textContent=state.view==='sequence'?isPacketLesson(l)?'Sequence view: arrows pass through every hop on the path — dots mark the switch, router and firewall in between.':'Sequence shows logical message order, not physical cabling.':l.diagramNote||(l.topology?'Solid lines show a simplified physical topology.':!l.nodes&&l.track==='networking'?'Illustrative network path; not every step represents a real packet.':'Dashed lines show logical relationships; intermediate devices are omitted.');
  $('#stage').classList.toggle('sequence',state.view==='sequence');
  $('#viewNetworkBtn').classList.toggle('on',state.view==='network');$('#viewSequenceBtn').classList.toggle('on',state.view==='sequence');
  $('#viewNetworkBtn').setAttribute('aria-pressed',state.view==='network');$('#viewSequenceBtn').setAttribute('aria-pressed',state.view==='sequence');
@@ -103,14 +104,14 @@ function renderOverview(l){
   :[['Track',trackOf(l).name.replace(/^\S+\s/,'')],['Level',l.level],['Time','≈ '+l.mins+' minutes'],['Format','Animated steps + lab + quiz'],['Defined in','Original Sysadmin Academy lesson']];
  $('#overviewTable').innerHTML=rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
 }
-const FLOW_KIND=s=>/dns|name/i.test(s.label)?['DNS','#4f8cff']:/(syn|ack|tcp|handshake|retransmit|fin|rst)/i.test(s.label)?['TCP','#2fbf71']:/(repl|response|answer|return|deliver|render|complete)/i.test(s.label)?['Response','#9b7cff']:/(request|ask|send|discover|query|hello)/i.test(s.label)?['Request','#f5b83d']:['Flow','#38bdf8'];
+const FLOW_KIND=(s,l)=>(l&&!isPacketLesson(l))?['Step','#38bdf8']:/dns|name/i.test(s.label)?['DNS','#4f8cff']:/(syn|ack|tcp|handshake|retransmit|fin|rst)/i.test(s.label)?['TCP','#2fbf71']:/(repl|response|answer|return|deliver|render|complete)/i.test(s.label)?['Response','#9b7cff']:/(request|ask|send|discover|query|hello)/i.test(s.label)?['Request','#f5b83d']:['Flow','#38bdf8'];
 function renderFlow(l){
  const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);let t=0;const kinds=new Map();
- $('#flowBody').innerHTML=l.steps.map((st,i)=>{t+=i===0?0:0.011+((i*7)%5)*0.006;const[k,c]=FLOW_KIND(st);kinds.set(k,c);
+ $('#flowBody').innerHTML=l.steps.map((st,i)=>{t+=i===0?0:0.011+((i*7)%5)*0.006;const[k,c]=FLOW_KIND(st,l);kinds.set(k,c);
   const address=n=>l.id===1&&n===0?(i===4?'192.168.1.42':'initially unassigned'):addr[n];
   const src=nodes[st.from][0]+(address(st.from)?' · '+address(st.from):''),dst=nodes[st.to][0]+(address(st.to)?' · '+address(st.to):'');
-  const hops=(l.track==='networking'||l.topology)?diagramRoute(l,st.from,st.to,nodes.length).map(n=>nodes[n][0]):[nodes[st.from][0],nodes[st.to][0]];
-  const specific=l.id===13?TCP_EXAMPLE[i]:null;return `<tr data-step="${i}" tabindex="0"><td><span class="flow-no" style="background:${c}">${i+1}</span></td><td class="mono">${t.toFixed(3)}s</td><td class="mono">${src}</td><td class="mono">${dst}</td><td>${st.label}${specific?' · '+specific[0]+' · '+specific[1]+' B*':''}<small class="flow-path">${src} → ${dst}<br>${hops.join(' → ')}</small></td></tr>`}).join('');
+  const hops=isPacketLesson(l)?diagramRoute(l,st.from,st.to,nodes.length).map(n=>nodes[n][0]):[nodes[st.from][0],nodes[st.to][0]];
+  const specific=l.id===13?TCP_EXAMPLE[i]:null;return `<tr data-step="${i}" tabindex="0"><td><span class="flow-no" style="background:${c}">${i+1}</span></td><td class="mono">${isPacketLesson(l)?t.toFixed(3)+'s':'Step '+(i+1)}</td><td class="mono">${src}</td><td class="mono">${dst}</td><td>${st.label}${specific?' · '+specific[0]+' · '+specific[1]+' B*':''}<small class="flow-path">${src} → ${dst}<br>${hops.join(' → ')}</small></td></tr>`}).join('');
  $('#flowLegend').innerHTML=[...kinds].map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('');
  $$('#flowBody tr').forEach(r=>{const go=()=>{stopPlay();setStep(+r.dataset.step)};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
@@ -131,13 +132,13 @@ const HOP_WHY={networking:['Client: your device creates the packet.','Switch: de
 function showHop(node,final){const el=$('#hopLine');if(!el)return;const l=LESSONS[state.lesson];
  const nodes=lessonNodes(l);const name=nodes[node]?nodes[node][0]:'';
  const why=l.nodes?('Now at: '+name+' — '+(nodes[node][1]||'')):((HOP_WHY[l.track]||[])[node]||('Now at: '+name));
- const net=l.track==='networking'||l.topology;el.textContent=(final?(net?'✔ Arrived — ':'✔ Step complete — '):(net?'⏸ Paused at this hop — ':'⏸ Paused here — '))+why;el.hidden=false}
+ const net=isPacketLesson(l);el.textContent=(final?(net?'✔ Arrived — ':'✔ Step complete — '):(net?'⏸ Paused at this hop — ':'⏸ Paused here — '))+why;el.hidden=false}
 function lHasCustom(){return !!LESSONS[state.lesson].nodes}
 function setTravelLabel(text){const el=$('#travelLabel');if(!el)return;el.textContent=text;el.hidden=!text}
 function movePacket(from,to){
  cancelAnimationFrame(state.packetRaf);
  const l=LESSONS[state.lesson];
- const route=(l.track==='networking'||l.topology)?diagramRoute(l,from,to,lessonNodes(l).length):[from,to];
+ const route=isPacketLesson(l)?diagramRoute(l,from,to,lessonNodes(l).length):[from,to];
  if(!route.length)return;
  /* Continuous travel: NEVER teleport. Start exactly where the packet is now
     (end of the previous step) and travel along the drawn lines, hop by hop,
@@ -179,7 +180,7 @@ function movePacket(from,to){
  if(!segs.length){state.animMs=0;drawPacket(pts[pts.length-1]);state.packetNode=to;return}
  state.animMs=duration;state.packetNode=null;
  const nodeNames=lessonNodes(l).map(n=>n[0]);
- const netStep=l.track==='networking'||l.topology;
+ const netStep=isPacketLesson(l);
  setTravelLabel((netStep?'📦 Packet travelling: ':'● Moving: ')+route.map(n=>nodeNames[n]).join(' → '));
  // Trail + direction arrow inside the SVG, above the lines.
  const svg=$('#stageSvg');const NS='http://www.w3.org/2000/svg';
@@ -228,14 +229,14 @@ function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){
  $$('#flowBody tr').forEach((r,j)=>r.classList.toggle('on',j===state.step));
  $('#flowProgress').style.width=((state.step+1)/l.steps.length*100)+'%';
  $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>n.classList.remove('active'));$$('#stageSvg .edge').forEach(e=>e.classList.remove('active','route'));$$('#stageSvg .seq-msg').forEach(e=>e.classList.remove('active'));
- if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;const net=l.track==='networking'||l.topology;$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>'+(net?'Press play. It moves slowly and pauses at every hop so you can read what happens there.':'Press play. It moves slowly, one step at a time, so you can read each explanation.')+'</p>';state.packetNode=null;state.packetPos=packetXY(l.steps[0].from,0);drawPacket(state.packetPos);$('#packet').style.opacity=.9;$('#packet').textContent=(l.track==='networking'||l.topology)?'📦 PACKET':'● READY';setTravelLabel('');return}
+ if(state.step<0){renderPacketInspector(l,-1);$('#stepCount').textContent=`Step 0 / ${l.steps.length}`;const net=isPacketLesson(l);$('#stepDetail').innerHTML='<h3>Ready when you are</h3><p>'+(net?'Press play. It moves slowly and pauses at every hop so you can read what happens there.':'Press play. It moves slowly, one step at a time, so you can read each explanation.')+'</p>';state.packetNode=null;state.packetPos=packetXY(l.steps[0].from,0);drawPacket(state.packetPos);$('#packet').style.opacity=.9;$('#packet').textContent=isPacketLesson(l)?'📦 PACKET':'● READY';setTravelLabel('');return}
  const s=l.steps[state.step];
  $('#stepCount').textContent=`Step ${state.step+1} / ${l.steps.length}`;
  $('#stepDetail').innerHTML=`<h3>${state.step+1}. ${s.label}</h3><p>${s.detail}</p><p class="hop-line" id="hopLine" hidden></p>`;
  $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
  $$('#stageSvg .seq-msg').forEach(e=>{if(+e.dataset.seq===state.step)e.classList.add('active')});
  const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');if(box.scrollHeight>box.clientHeight)box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:scrollBehavior()})}
- const isNetStep=l.track==='networking'||l.topology;$('#packet').textContent=isNetStep?'📦 PACKET':'● STEP '+(state.step+1);$('#packet').classList.toggle('step-marker',!isNetStep);movePacket(s.from,s.to);renderPacketInspector(l,state.step);
+ const isNetStep=isPacketLesson(l);$('#packet').textContent=isNetStep?'📦 PACKET':'● STEP '+(state.step+1);$('#packet').classList.toggle('step-marker',!isNetStep);movePacket(s.from,s.to);renderPacketInspector(l,state.step);
 }
 function stopPlay(){state.playing=false;clearTimeout(state.timer);cancelAnimationFrame(state.packetRaf);$('#playBtn').textContent='▶ PLAY'}
 function play(){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length)return;if(state.playing){stopPlay();return}
@@ -290,7 +291,20 @@ const TERM_OUTPUT={
  'arp -a':'192.168.1.1  aa-bb-cc-dd-ee-ff  dynamic',
  'ipconfig /release':'IP address released. Adapter now 0.0.0.0',
  'ipconfig /renew':'DHCP DORA complete. IPv4 192.168.1.42 leased ✓',
- 'git status':'On branch main\nnothing to commit, working tree clean ✓'
+ 'git status':'On branch main\nnothing to commit, working tree clean ✓',
+ 'ping 192.168.1.1':'Reply from 192.168.1.1: bytes=32 time=1ms TTL=64\nGateway reachable ✓',
+ 'get-winevent -logname security -maxevents 5':'TimeCreated  Id  Message\nToday        4624  An account was successfully logged on.\nToday        4625  An account failed to log on (×2, then success).',
+ 'dsregcmd /status':'AzureAdJoined: YES\nDomainJoined: YES\nDeviceId present · WorkplaceJoined: NO\nHybrid join healthy ✓',
+ 'openssl s_client -connect app.example.test:443 -servername app.example.test':'Protocol: TLSv1.3\nCipher: TLS_AES_256_GCM_SHA384\nVerify return code: 0 (ok) ✓ (simulated lab certificate)',
+ 'traceroute 1.1.1.1':'1 gateway 1ms\n2 isp 9ms\n3 backbone 15ms\n4 1.1.1.1 19ms ✓',
+ 'ip neigh':'192.168.1.1 dev eth0 lladdr aa:bb:cc:dd:ee:ff REACHABLE',
+ 'ps aux --sort=-%cpu':'USER  PID %CPU %MEM STAT COMMAND\nlearner 1234  2.1  1.0 S    app\nCPU healthy ✓',
+ 'get-hotfix':'KB5034441  Security Update  installed\nSystem patched ✓',
+ 'get-windowsfeature | where-object installed':'[X] AD-Domain-Services\n[X] DNS\n[X] DHCP\n[ ] Fax',
+ 'test-netconnection server01 -port 443':'ComputerName: server01\nRemotePort: 443\nTcpTestSucceeded: True ✓',
+ 'curl -i https://example.com':'HTTP/2 200\nserver: nginx\nTLS handshake OK ✓',
+ 'ss -tuln':'LISTEN 0 4096 0.0.0.0:22\nLISTEN 0 511 0.0.0.0:443',
+ 'gpresult /r':'Applied GPOs: Default Domain Policy, Security Baseline, Drive Maps\nNo policy errors ✓'
 };
 
 /* Teach commands before the lab: plain-English purpose for every goal command */
@@ -380,9 +394,9 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#quizQ').textContent=l.quiz.q;$('#quizFeedback').textContent=state.quizDone.has(id)?(reviewDue(id)?'Review due — answer again to check you still remember it.':'Already answered correctly ✓'):'';
  $('#quizOpts').innerHTML=l.quiz.opts.map((o,i)=>`<button data-i="${i}" aria-pressed="false">${String.fromCharCode(65+i)}. ${xml(o)}</button>`).join('');
  $$('#quizOpts button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i,b));
- const isNet=l.track==='networking'&&!l.conceptOnly&&!l.staticDiagram;
+ const isNet=isPacketLesson(l);
  $('#stageCaption').textContent=isNet?'Press play and follow the packet — slowly, pausing at every hop.':'Press play and follow each step — slowly, pausing to read.';
- $('#flowTitle').textContent=isNet?'Packet flow':'Step flow';
+ $('#flowTitle').textContent=isNet?'Packet flow':'Step flow';const fn=$('#flowNote');if(fn)fn.textContent=isNet?'Illustrative teaching sequence, not real captured timestamps. A row may represent multiple real messages, except where individual packet fields are shown.':'Steps in order for this topic — no packets here. Each row is one action or decision, explained in the step list below.';
  $('#overviewEyebrow').textContent=isNet?'PROTOCOL OVERVIEW':'LESSON OVERVIEW';
  $('#packet').classList.toggle('concept',!isNet);
  state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);if(l.steps&&l.steps.length){renderStage(l);renderPacketInspector(l,-1);setStep(-1)}else{state.step=-1;$('#stepCount').textContent='';$('#stepDots').innerHTML='';$('#stepList').innerHTML='';$('#flowBody').innerHTML='';$('#flowProgress').style.width='0%';$('#packet').style.opacity=0;$('#stepDetail').innerHTML='<h3>Concept lesson</h3><p>Read the key ideas, then do the lab and quick check below.</p>';renderPacketInspector(l,-1)}resetLab();renderList();renderProgress();
@@ -400,7 +414,7 @@ function openLessonRefreshButtons(l){const gated=!state.done.has(l.id)&&!state.q
 function completeLesson(){const id=state.lesson;if(state.done.has(id)){if(!confirm('Mark this lesson as not complete? Quiz/lab stars and XP stay earned.'))return;state.done.delete(id);toast('Marked not complete — stars and XP kept')}else if(!state.quizDone.has(id)&&!state.labDone.has(id)){toast('Do the quick check or the lab first — then this can be marked complete.');return}else{state.done.add(id);toast('Lesson complete 🎉')}save();openLessonRefreshButtons(LESSONS[id]);renderProgress();renderList()}
 function openSidebar(){$('#sidebar').classList.add('open');$('#scrim').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true');const c=$('#sidebarClose');if(c)c.focus()}
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
-function renderRoadmap(){const cur=lessonById(state.lesson);$('#roadmapBody').innerHTML=COURSES.map(c=>`<details class="road-track" data-course="${c.code}" ${cur&&cur.course===c.code?'open':''}><summary>${c.code} · ${c.title} (${c.ids.filter(id=>state.done.has(id)).length}/${c.ids.length})</summary><div class="road-items"></div></details>`).join('');
+function renderRoadmap(){const cur=lessonById(state.lesson);const ordered=[...COURSES].sort((a,b)=>a.term-b.term||a.code.localeCompare(b.code));$('#roadmapBody').innerHTML='<p class="muted">'+COURSES.length+' courses · '+COURSES.reduce((n,c)=>n+c.ids.length,0)+' items · 21 graded assessments + capstone checklist, in level order.</p>'+ordered.map(c=>`<details class="road-track" data-course="${c.code}" ${cur&&cur.course===c.code?'open':''}><summary>Level ${c.term} · ${c.code} · ${c.title} (${c.ids.filter(id=>state.done.has(id)).length}/${c.ids.length})</summary><div class="road-items"></div></details>`).join('');
  $$('#roadmapBody details').forEach(d=>{const fill=()=>{const c=COURSES.find(x=>x.code===d.dataset.course);d.querySelector('.road-items').innerHTML=c.ids.map(id=>{const l=lessonById(id);return `<button data-id="${l.id}" class="${state.done.has(l.id)?'done':''}">${state.done.has(l.id)?'✓ ':''}${itemKind(l)} · ${l.title}</button>`}).join('')};if(d.open)fill();d.addEventListener('toggle',()=>{if(d.open&&!d.querySelector('.road-items').children.length)fill()})})}
 
 /* Packet inspector: accurate header sizes for networking lessons */

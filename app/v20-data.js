@@ -51,7 +51,20 @@ const FIX_CMD={
  'find -name *':"find /srv -name '*.log' -mtime +30",
  'stat':'stat notes.txt','uniq':'sort access.log | uniq -c','systemctl':'systemctl status app.service',
  'ps state Z':'ps aux | awk \'$8 ~ /Z/\'',
- 'curl localhost':'curl -I http://localhost:8080/'
+ 'curl localhost':'curl -I http://localhost:8080/',
+ 'ping gateway':'ping 192.168.1.1',
+ 'eventlog':'Get-WinEvent -LogName Security -MaxEvents 5',
+ 'get-eventlog':'Get-WinEvent -LogName Security -MaxEvents 5',
+ 'dsregcmd':'dsregcmd /status',
+ 'openssl':'openssl s_client -connect app.example.test:443 -servername app.example.test',
+ 'traceroute':'traceroute 1.1.1.1',
+ 'arp':'ip neigh',
+ 'top':'ps aux --sort=-%cpu',
+ 'gpresult':'gpresult /r',
+ 'get-windowsfeature':'Get-WindowsFeature | Where-Object Installed',
+ 'test-netconnection':'Test-NetConnection server01 -Port 443',
+ 'curl':'curl -I https://example.com',
+ 'netstat':'ss -tuln'
 };
 const TOPIC_CMD=[
  [/ssh|key pair|known_hosts/i,'bash','ssh -v learner@lab01.example.test'],

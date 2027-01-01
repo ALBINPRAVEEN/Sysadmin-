@@ -12,7 +12,7 @@ function courseGrade(c){const g=assessmentRecords[c.code];if(!g)return'';const b
 function passed(c){const b=bestOf(assessmentRecords[c.code]);return !!b&&b.correct*100>=80*b.total;}
 function renderProgram(){
  const E=programEscape;const checked=COURSES.filter(passed).length;
- $('#programOverview').textContent=COURSES.length+' courses · '+SEMESTERS.length+' levels · '+checked+'/21 graded course assessments passed · '+capstoneChecks.size+'/'+CAPSTONE_TASKS.length+' capstone deliverables checked';
+ $('#programOverview').textContent=COURSES.length+' courses · '+SEMESTERS.length+' levels · '+checked+'/21 graded course assessments passed (22nd course is the capstone checklist) · '+capstoneChecks.size+'/'+CAPSTONE_TASKS.length+' capstone deliverables checked';
  $('#termNav').innerHTML=SEMESTERS.map((t,i)=>'<button class="term-tab '+(programTerm===i+1?'on':'')+'" type="button" data-term="'+(i+1)+'" aria-pressed="'+(programTerm===i+1)+'"><strong>Level '+(i+1)+'</strong><span>'+E(t.name)+'</span></button>').join('');
  $('#termNav').querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{programTerm=+b.dataset.term;selectedCourse=COURSES.find(c=>c.term===programTerm).code;store.set('programTerm',programTerm);store.set('selectedCourse',selectedCourse);activeAssessment=null;renderProgram()});
  const term=SEMESTERS[programTerm-1];$('#termHeading').textContent='Level '+programTerm+' · '+term.name;$('#termSummary').textContent=term.summary+' · '+FULLTIME_WEEKS.filter(w=>w.term===programTerm).length+' weeks at about 5–7 hours a week.';

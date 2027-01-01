@@ -74,7 +74,7 @@ function applyVisibility(){
  var head=$('#pageHead');
  if(head&&current!=='home'){
   $('#pageTitle').textContent=PAGES[current].label.replace(/^\S+\s/,'');
-  $('#pageDesc').textContent=PAGES[current].desc;
+  $('#pageDesc').textContent=PAGES[current].desc;var ss=$('#searchStatus');if(ss)ss.hidden=current!=='lessons';
   var g=GUIDES[current],gd=$('#pageGuide');
   if(g&&gd)gd.innerHTML='<div class="guide-col"><h3>What you will learn here</h3><ul>'+g.learn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="guide-col"><h3>Best order</h3><ol>'+g.order.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><p class="guide-outcome">🎯 '+esc(g.outcome)+'</p></div>';
  }
@@ -85,8 +85,15 @@ function applyVisibility(){
   var on=SECTION_PAGE[id]===current||id===current;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  });
 }
+function clearSearchLeak(){
+ var si=$('#searchInput'),cs=$('#catalogSearch'),st=$('#searchStatus'),f=$('#qnavFind');
+ if(si)si.value='';if(cs&&cs.value){cs.value='';cs.dispatchEvent(new Event('input',{bubbles:true}))}
+ if(st)st.textContent='';
+ if(f&&f.value){f.value='';Array.prototype.forEach.call(document.querySelectorAll('.qnav-row a'),function(x){x.hidden=false})}
+}
 function showPage(p,push){
  if(!PAGES[p])p='home';
+ if(p!=='lessons')clearSearchLeak();
  current=p;
  var home=$('#home');var fromLesson=home&&home.hidden;
  if(fromLesson){ /* coming from a lesson */
@@ -94,12 +101,12 @@ function showPage(p,push){
  }
  applyVisibility();
  if(push&&location.hash!=='#page/'+p){if(fromLesson)history.replaceState(null,'','#page/'+p);else history.pushState(null,'','#page/'+p)}
- window.scrollTo(0,0);
+ window.scrollTo({top:0,behavior:'instant'});
 }
 function routeFromHash(){
  var m=location.hash.match(/^#page\/(\w+)$/);
- if(m&&PAGES[m[1]]){current=m[1];applyVisibility();return true}
- if(location.hash.indexOf('#page/')===0){current='home';history.replaceState(null,'','#page/home');applyVisibility();return true}
+ if(m&&PAGES[m[1]]){if(m[1]!=='lessons')clearSearchLeak();current=m[1];applyVisibility();window.scrollTo({top:0,behavior:'instant'});return true}
+ if(location.hash.indexOf('#page/')===0){clearSearchLeak();current='home';history.replaceState(null,'','#page/home');applyVisibility();window.scrollTo({top:0,behavior:'instant'});return true}
  var id=location.hash.replace('#','');
  if(SECTION_PAGE[id]){current=SECTION_PAGE[id];applyVisibility();
   var t=document.getElementById(id);if(t)setTimeout(function(){t.scrollIntoView({block:'start'})},60);return true}
@@ -160,7 +167,7 @@ function init(){
    if(q&&current!=='lessons')showPage('lessons',true);
    setTimeout(function(){var st=$('#searchStatus');if(!st)return;
     if(!q){st.textContent='';return}
-    var n=document.querySelectorAll('#catalog [data-go]').length;
+    var cc=($('#catalogCount')||{}).textContent||'';var mm=cc.match(/of\s+([\d,]+)\s+items/);var n=mm?parseInt(mm[1].replace(/,/g,''),10):document.querySelectorAll('#catalog [data-go]').length;
     st.textContent=n?('🔎 '+n+' result'+(n===1?'':'s')+' for \u201c'+q+'\u201d below. Press Enter to jump to them.') : ('No lessons match \u201c'+q+'\u201d. Try a shorter word, like dns or linux.');
    },120);
   });

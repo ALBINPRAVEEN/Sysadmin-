@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v39')&&html.includes('?v=39')&&html.includes('app/dev.js'),'v39 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v40')&&html.includes('?v=40')&&html.includes('app/dev.js'),'v40 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -216,9 +216,24 @@ for(const needle of ['pageHub','pageHead','#page/','data-page-link','Back to hom
 for(const p of ['courses','lessons','practice','pro','cheat','labs','interviews'])assert.ok(pagesSrc.includes(p+':{'),'v38 page '+p);
 assert.ok(html.includes('app/pages.js')&&worker.includes('app/pages.js'),'pages.js in page + SW cache');
 assert.ok(devCss.includes('.hub-grid')&&devCss.includes('.page-head'),'v38 hub css');
-for(const needle of ['searchStatus','orderSections','dataset.page','measureSticky','--sticky-h'])assert.ok(pagesSrc.includes(needle),'v39 pages: '+needle);
-assert.ok(devCss.includes('var(--topbar-h')&&devCss.includes('simple-home:not([data-page="home"])'),'v39 nav overlap + simple leakage css');
+for(const needle of ['searchStatus','orderSections','dataset.page','measureSticky','--sticky-h'])assert.ok(pagesSrc.includes(needle),'v40 pages: '+needle);
+assert.ok(devCss.includes('var(--topbar-h')&&devCss.includes('simple-home:not([data-page="home"])'),'v40 nav overlap + simple leakage css');
 const v20=fs.readFileSync('app/v20-data.js','utf8'),concepts=fs.readFileSync('diagrams/concepts.js','utf8');
 assert.ok(!v20.includes("['Given'")&&!v20.includes("'Apply the rule'")&&v20.includes('TOPIC_ACTORS'),'no generic Given/Rule/Decide diagrams');
 assert.ok(!concepts.includes("box('Technical rule'")&&!concepts.includes("box('Observation'")&&concepts.includes('how it fits together'),'topic-correct concept maps');
-console.log('PASS: v38 subpages + v39 fixes + unique topic diagrams (no generic Given/Rule/Decide).');
+console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic Given/Rule/Decide).');
+
+/* v40 prod live bug fixes */
+{
+ const pages=fs.readFileSync('app/pages.js','utf8'),app2=fs.readFileSync('app/app.js','utf8'),css=fs.readFileSync('assets/dev.css','utf8'),html2=fs.readFileSync('index.html','utf8');
+ assert.ok(pages.includes('catalogCount')&&pages.includes('clearSearchLeak'),'search total count + leak clear');
+ assert.ok((pages.match(/window\.scrollTo\(\{top:0,behavior:'instant'\}\)/g)||[]).length>=3,'direct hash scroll reset');
+ assert.ok(css.includes('.step-dots button::after')&&css.includes('flex:0 1 240px'),'diagram controls fixed');
+ assert.ok(app2.includes('function isPacketLesson'),'packet label on networking cards');
+ assert.ok(app2.includes('no packets here'),'non-network flow copy');
+ const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
+ for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
+ assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
+ assert.ok(html2.includes('?v=40')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v40'),'v40 cache');
+ console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
+}
