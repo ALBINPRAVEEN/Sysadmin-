@@ -39,7 +39,7 @@ for(const s of PRACTICE_SERIES){
 for(const l of LESSONS.filter(x=>!x.module&&!x.practiceOnly)){
  const answer=l.quiz.opts[l.quiz.a];
  let ds=l.quiz.opts.filter((_,i)=>i!==l.quiz.a);
- ds=ds.map(d=>d.length<answer.length*0.55?d.replace(/\.?$/,'')+' — in every case, without checking the evidence first.':d);
+ /* No length padding: padded distractors leaked the answer (only the correct option was plain). */
  setOptions(l,ds);
 }
 /* ---- 2. Lab commands: fix broken, diversify, topic-match ---- */

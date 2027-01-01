@@ -142,7 +142,7 @@ function installPageNav(){
  row.innerHTML=Object.keys(PAGES).map(function(p){
   return '<a href="#page/'+p+'" data-page-link="'+p+'" data-find="'+esc((PAGES[p].label+' '+kw[p]).toLowerCase())+'">'+esc(PAGES[p].label)+'</a>'}).join('');
  var find=$('#qnavFind');
- if(find){find.placeholder='Find a page… packet, ticket, cheat';
+ if(find){find.placeholder='Find a page…';
   find.oninput=function(){var toks=find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
    Array.prototype.forEach.call(row.querySelectorAll('a'),function(a){a.hidden=toks.length&&!toks.every(function(t){return a.dataset.find.indexOf(t)>=0})})};
   find.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();

@@ -153,7 +153,7 @@
   });
   const cheatSearch=cheat.querySelector('#cheatSearch'),cheatCount=cheat.querySelector('#cheatCount');
   if(cheatSearch)cheatSearch.oninput=()=>{const q=cheatSearch.value.trim().toLowerCase();let shown=0;
-   cheat.querySelectorAll('.cheat-card').forEach(card=>{const hit=!q||card.dataset.cheat.includes(q);card.hidden=!hit;if(hit)shown++});
+   cheat.querySelectorAll('.cheat-card').forEach(card=>{const hit=!q||q.split(/\s+/).every(w=>card.dataset.cheat.includes(w));card.hidden=!hit;if(hit)shown++});
    if(cheatCount)cheatCount.textContent=q?(shown?shown+' of '+sheets.length+' sheets match':'No cheat sheets match “'+cheatSearch.value.trim()+'” — try a shorter word like dns, port or linux.'):'';};
   const dl=cheat.querySelector('#cheatDownload');
   if(dl)dl.onclick=()=>{const md='# Sysadmin Academy cheat sheets\n\nOriginal reference. ⚠ = changes something; understand before running.\n\n'+sheets.map(([t,rows])=>'## '+t+'\n\n'+rows.map(([c,d])=>'- `'+c+'` — '+d).join('\n')).join('\n\n')+'\n';

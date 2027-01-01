@@ -115,7 +115,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v45**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v46**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -143,7 +143,7 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Subpages (v45, live)
+## Subpages (v46, live)
 
 Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
 
@@ -189,6 +189,14 @@ ask first.
 | Practice drills | 1,000 | 50 series × 20 generated cases in `courses/practice/practice.js`, built by `courses/practice/practice-integrate.js` |
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
+
+v46: explain-before-animation on every lesson (full topic concept
+brief, real-life similarity, parts in order, what will happen, watch-for),
+topic-specific difficulty-scaled Explain (no generic analogy), numbered
+packet marker (PACKET n/total), sequence actor boxes no longer overlap,
+quiz distractor cue removed, search/header placeholders honest, state
+leaks reset on lesson change, lab sample buttons labelled, cheat-sheet
+multi-word search.
 
 v45: routing/diagram audit fixes — Home button really goes home,
 lesson title no longer clobbered, Back history preserved, legacy and

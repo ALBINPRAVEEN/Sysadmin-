@@ -49,8 +49,8 @@ function renderStage(l){
  const nodes=lessonNodes(l),addr=l.nodes?nodes.map(n=>n[1]):(NODE_ADDR[l.track]||[]);const g=stageGeom();
  $('#stageSvg').setAttribute('viewBox',`0 0 ${g.w} ${g.h}`);
  if(state.view==='sequence'){
-  const xs=seqXs(nodes.length);const boxW=g.phone?88:144,boxH=g.phone?66:62;
-  let svg=nodes.map((n,i)=>`<g class="seq-actor" data-node="${i}"><rect x="${xs[i]-boxW/2}" y="18" width="${boxW}" height="${boxH}" rx="12"/>${diagramText(n[0],xs[i],38,g.phone?10:17,'seq-label')}<line class="lifeline" x1="${xs[i]}" y1="${18+boxH}" x2="${xs[i]}" y2="${g.h-22}"/></g>`).join('');
+  const xs=seqXs(nodes.length);const gap=nodes.length>1?xs[1]-xs[0]:g.w;const boxW=Math.max(56,Math.min(g.phone?88:144,gap-10)),boxH=g.phone?66:62;
+  let svg=nodes.map((n,i)=>`<g class="seq-actor" data-node="${i}"><rect x="${xs[i]-boxW/2}" y="18" width="${boxW}" height="${boxH}" rx="12"/>${diagramText(n[0],xs[i],38,g.phone||nodes.length>5?10:17,'seq-label')}<line class="lifeline" x1="${xs[i]}" y1="${18+boxH}" x2="${xs[i]}" y2="${g.h-22}"/></g>`).join('');
   svg+=l.steps.map((st,i)=>{const y=(g.phone?140:128)+i*Math.min(g.phone?86:54,(g.h-(g.phone?190:160))/Math.max(1,l.steps.length));const x1=xs[st.from],x2=xs[st.to];const dir=x2>=x1?1:-1;
    const self=st.from===st.to;
    const route=isPacketLesson(l)?diagramRoute(l,st.from,st.to,nodes.length):[st.from,st.to];
@@ -117,7 +117,7 @@ function renderFlow(l){
 }
 function packetXY(i,step){const g=stageGeom();const l=LESSONS[state.lesson];
  if(state.view==='sequence'){const xs=seqXs(lessonNodes(l).length);
-  return[xs[i],(g.phone?140:128)+(step??state.step)*Math.min(g.phone?86:54,(g.h-(g.phone?190:160))/Math.max(1,l.steps.length))]}
+  return[xs[i],(g.phone?140:128)+(step??state.step)*Math.min(g.phone?86:54,(g.h-(g.phone?190:160))/Math.max(1,l.steps.length))+30]}
  return[nodePos(i)[0],nodePos(i)[1]-32]}
 function drawPacket(pos){const stage=$('#stage'),p=$('#packet');if(!pos)return;const g=stageGeom();
  p.style.transition='none';p.style.left=pos[0]*stage.clientWidth/g.w+'px';p.style.top=pos[1]*stage.clientHeight/g.h+'px';p.style.opacity=1;
@@ -236,7 +236,7 @@ function setStep(i){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length){
  $$('#stageSvg .node,#stageSvg .seq-actor').forEach(n=>{if(+n.dataset.node===s.from||+n.dataset.node===s.to)n.classList.add('active')});
  $$('#stageSvg .seq-msg').forEach(e=>{if(+e.dataset.seq===state.step)e.classList.add('active')});
  const row=$(`#flowBody tr[data-step="${state.step}"]`);if(row){const box=row.closest('.flow-scroll');if(box.scrollHeight>box.clientHeight)box.scrollTo({top:row.offsetTop-box.clientHeight/2+40,behavior:scrollBehavior()})}
- const isNetStep=isPacketLesson(l);$('#packet').textContent=isNetStep?'📦 PACKET':'● STEP '+(state.step+1);$('#packet').classList.toggle('step-marker',!isNetStep);movePacket(s.from,s.to);renderPacketInspector(l,state.step);
+ const isNetStep=isPacketLesson(l);$('#packet').textContent=isNetStep?'📦 PACKET '+(state.step+1)+'/'+l.steps.length:'● STEP '+(state.step+1)+'/'+l.steps.length;$('#packet').classList.toggle('step-marker',!isNetStep);movePacket(s.from,s.to);renderPacketInspector(l,state.step);
 }
 function stopPlay(){state.playing=false;clearTimeout(state.timer);cancelAnimationFrame(state.packetRaf);$('#playBtn').textContent='▶ PLAY'}
 function play(){const l=LESSONS[state.lesson];if(!l.steps||!l.steps.length)return;if(state.playing){stopPlay();return}
@@ -382,7 +382,7 @@ function runCommand(raw){const l=LESSONS[state.lesson];const cmd=normCmd(raw);if
  if(isGoal){state.labIndex++;state.labHint=0;termPrint(`✓ Step ${state.labIndex}/${l.lab.goal.length} done`);
   if(state.labIndex>=l.lab.goal.length){if(!state.labDone.has(l.id)){state.labDone.add(l.id);save();toast('Lab complete 🧪 +30 XP')}else toast('Practise complete ✓ star kept');syncComplete(l.id);renderProgress();renderList();$('#labStatus').textContent='Lab complete ✓ +30 XP';$('#labResetBtn').textContent='Practise again'}}
 }
-function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
+function openLesson(id){stopPlay();state.view='network';const _t=$('#toast');if(_t)_t.classList.remove('show');const _ex=$('#dev-explain');if(_ex&&state.lesson!==id)_ex.hidden=true;state.lesson=id;const l=LESSONS[id];save();
  $('#heroEyebrow').textContent=`${trackOf(l).name.replace(/^\S+\s/,'').toUpperCase()} · ${l.level.toUpperCase()} · ITEM ${LEARNING_ORDER.indexOf(id)+1}/${LESSONS.length}`;
  $('#lessonTitle').textContent=l.title;$('#lessonSummary').textContent=l.summary;
  $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent=({Beginner:'🌱 Beginner — no experience needed',Intermediate:'🌿 Intermediate — builds on earlier lessons',Advanced:'🌳 Advanced — professional depth'}[l.level]||'📈 '+l.level);$('#lessonLevel').title='Difficulty: '+l.level+'. Read the difficulty card in “Read this first” below.';
@@ -395,6 +395,31 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#quizOpts').innerHTML=l.quiz.opts.map((o,i)=>`<button data-i="${i}" aria-pressed="false">${String.fromCharCode(65+i)}. ${xml(o)}</button>`).join('');
  $$('#quizOpts button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i,b));
  const isNet=isPacketLesson(l);
+ const _ba=$('#beforeAnimation');if(_ba){const _nodes=lessonNodes(l).map(n=>n[0]);
+  const _lvl=l.level==='Advanced'?'Precise words: name the mechanism, the evidence, and how you would verify it.'
+   :l.level==='Intermediate'?'Watch how each step creates the evidence the next step needs.'
+   :'Straightforward words: just follow who does what, in order. Nothing skips a step.';
+  const _sim=(()=>{const s=(l.title+' '+_nodes.join(' ')).toLowerCase();
+   const M=[[/dns|name resolution/,'Like your phone contacts: you tap a name, the phone finds the number, then calls the number — you never dial from memory.'],
+   [/dhcp/,'Like a hotel front desk: you arrive with no room, ask, get offered a room, accept it, and the desk confirms it is yours for a set time.'],
+   [/subnet|ip address|vlan/,'Like streets in a town: the street name says which neighbourhood, the house number says which home. A gateway is the road out of the neighbourhood.'],
+   [/firewall|conditional access|mfa|identity|password/,'Like a building door with a guard: show ID, prove it is really you, and only the doors your job needs will open.'],
+   [/backup|restore|snapshot/,'Like photocopying important papers and storing the copy in another building — a copy in the same drawer does not help in a fire.'],
+   [/ticket|triage|incident|troubleshoot/,'Like a doctor: ask what changed, check the obvious first, prove the cause with tests, treat, then confirm the patient feels better.'],
+   [/linux|shell|bash|powershell|script/,'Like a workshop: you give short, exact instructions, the tools do one job each, and the result of one tool can feed the next.'],
+   [/switch|router|gateway|packet|tcp|udp/,'Like a parcel journey: each stop reads the address and hands it to the next stop. Nothing skips a stop, and the reply travels back.'],
+   [/certificate|tls|https|encryption/,'Like a sealed, signed letter: anyone can see the envelope travelled, but only the real recipient can open it, and tampering shows.'],
+   [/group policy|intune|policy|compliance/,'Like a school rule book applied to every classroom at once: change the rule once, every room follows it, and you can check who has not yet.']];
+   const hit=M.find(m=>m[0].test(s));return hit?hit[1]:
+    'Like a relay team for “'+l.title+'”: '+(_nodes.length?_nodes.join(' hands over to '):'each step hands over to the next')+' — every handover must happen in order, and you can check each one.'})();
+  _ba.innerHTML='<h3>📖 Before you press play — read this first</h3>'
+   +'<p><b>Full concept brief:</b> '+xml(l.summary)+' '+(l.concepts||[]).map(c=>xml(c)).join(' ')+'</p>'
+   +'<p><b>Real-life similarity:</b> '+xml(_sim)+'</p>'
+   +'<p><b>What this animation shows:</b> the exact order below, one step at a time, with a pause to read at every step.</p>'
+   +(_nodes.length?'<p><b>The parts, in order:</b> '+_nodes.map((n,i)=>(i+1)+'. '+xml(n)).join(' → ')+'</p>':'')
+   +'<p><b>What will happen:</b> '+(l.steps||[]).map((s,i)=>(i+1)+') '+xml(s.label)).join(' · ')+'</p>'
+   +'<p><b>Watch for:</b> '+xml((l.concepts&&l.concepts[0])||l.mistake||'each pause explains one hop.')+' '+_lvl+'</p>'
+   +'<p>Then press <b>▶ PLAY</b>. It moves slowly and pauses at every step so you can read. Use <b>STEP</b> to move one step at a time.</p>'}
  $('#stageCaption').textContent=isNet?'Press play and follow the packet — slowly, pausing at every hop.':'Press play and follow each step — slowly, pausing to read.';
  $('#flowTitle').textContent=isNet?'Packet flow':'Step flow';const fn=$('#flowNote');if(fn)fn.textContent=isNet?'Illustrative teaching sequence, not real captured timestamps. A row may represent multiple real messages, except where individual packet fields are shown.':'Steps in order for this topic — no packets here. Each row is one action or decision, explained in the step list below.';
  $('#overviewEyebrow').textContent=isNet?'PROTOCOL OVERVIEW':'LESSON OVERVIEW';

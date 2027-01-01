@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v45')&&html.includes('?v=45')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v46')&&html.includes('?v=46')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -234,7 +234,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=45')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v45'),'v45 cache');
+ assert.ok(html2.includes('?v=46')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v46'),'v45 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -295,4 +295,20 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  assert.ok(exp.includes('KNOWN_SECTIONS')&&exp.includes('inShell'),'v45 legacy + in-lesson anchors');
  assert.ok(app4.includes('l.conceptOnly||l.practiceOnly')&&app4.includes('Parts not shown are not claimed'),'v45 honest packet legend');
  console.log('PASS: v45 home/title/history/anchors/honest legend fixes.');
+}
+
+/* v46 live bug fixes + explain before animation */
+{
+ const app5=fs.readFileSync('app/app.js','utf8'),dev5=fs.readFileSync('app/dev.js','utf8'),
+  v20=fs.readFileSync('app/v20-data.js','utf8'),html5=fs.readFileSync('index.html','utf8'),
+  pro5=fs.readFileSync('app/pro.js','utf8'),v23=fs.readFileSync('app/v23.js','utf8'),pages5=fs.readFileSync('app/pages.js','utf8');
+ assert.ok(html5.includes('beforeAnimation')&&app5.includes('Before you press play'),'v46 explain before animation');
+ assert.ok(app5.includes("PACKET '+(state.step+1)+'/'+l.steps.length"),'v46 packet numbering');
+ assert.ok(app5.includes("state.view='network'")&&app5.includes("classList.remove('show')"),'v46 leak resets');
+ assert.ok(!v20.includes('in every case, without checking'),'v46 quiz cue removed');
+ assert.ok(dev5.includes('Picture these parts in a line')&&dev5.includes('Full explanation (Advanced'),'v46 topic explain, difficulty scaled');
+ assert.ok(html5.includes('Search lessons')&&pages5.includes("find.placeholder='Find a page…';"),'v46 header/search placeholders');
+ assert.ok(pro5.includes('Load log sample')&&pro5.includes('Load config sample'),'v46 lab sample labels');
+ assert.ok(v23.includes("q.split(/\\s+/)"),'v46 cheat multi-word search');
+ console.log('PASS: v46 explain-before-animation, packet numbering, leaks, sequence, quiz cue, search/header, grammar, labs, cheat.');
 }

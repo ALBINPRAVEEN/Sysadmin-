@@ -17,13 +17,28 @@ windows:'Think of it like an office: identity says who you are, policy is the ru
 workflow:'Think of it like a repair job: understand the problem, prove the cause, fix safely, test it, then write down what you did.'};
 function explainHTML(l){
  if(!l)return '<p>Open a lesson first.</p>';
- var steps=(l.steps||[]).slice(0,6).map(function(s,i){return '<li><b>Step '+(i+1)+' — '+esc(s.label)+':</b> '+esc(s.detail)+'</li>'}).join('');
- var ideas=(l.concepts||[]).slice(0,3).map(function(c){return '<li>'+esc(c)+'</li>'}).join('');
- return '<p><b>In simple words:</b> '+esc(l.summary)+'</p><p>'+esc(ANALOGY[l.track]||ANALOGY.workflow)+'</p>'+
-  (ideas?'<p><b>Remember these 3 things:</b></p><ul>'+ideas+'</ul>':'')+
-  (steps?'<p><b>What happens, in order:</b></p><ol>'+steps+'</ol>':'')+
-  (l.mistake?'<p><b>Beginner trap:</b> '+esc(l.mistake)+'</p>':'')+
-  '<p><b>Now do this:</b> watch the animation slowly, say each step out loud, read the commands, then try the lab and quiz.</p>';
+ var lvl=String(l.level||'Beginner');
+ var nodes=(l.nodes||[]).map(function(n){return n[0]});
+ var steps=(l.steps||[]).map(function(s,i){return '<li><b>Step '+(i+1)+' — '+esc(s.label)+':</b> '+esc(s.detail)+'</li>'}).join('');
+ var ideas=(l.concepts||[]).slice(0,4).map(function(c){return '<li>'+esc(c)+'</li>'}).join('');
+ /* Topic-specific picture from THIS lesson's own parts — never a generic track analogy. */
+ var picture=nodes.length>=2
+  ? 'Picture these parts in a line: <b>'+nodes.map(esc).join(' → ')+'</b>. The animation moves through them in that order. Nothing jumps over a part, and each part only does its own job.'
+  : 'Picture the job from start to finish: '+(l.steps&&l.steps[0]?esc(l.steps[0].label):'start')+' first, then each step below in order, until '+(l.steps&&l.steps.length?esc(l.steps[l.steps.length-1].label):'the result')+'.';
+ var head,extra='';
+ if(/advanced/i.test(lvl)){
+  head='Full explanation (Advanced — precise words, failure modes, verification)';
+  extra='<p><b>How it can fail:</b> '+(l.mistake?esc(l.mistake):'a step is skipped or assumed.')+' Prove each step with evidence before changing anything, and verify the result from the user side, not only from the server side.</p>';
+ }else if(/intermediate/i.test(lvl)){
+  head='Clear explanation (Intermediate — mechanism and evidence)';
+  extra='<p><b>Why the order matters:</b> each step produces the evidence the next step needs. If a result looks wrong, go back one step and check what it actually proved — do not guess ahead.</p>'+(l.mistake?'<p><b>Common trap:</b> '+esc(l.mistake)+'</p>':'');
+ }else{
+  head='Simple explanation (Beginner — straightforward words)';
+  extra=(l.mistake?'<p><b>Beginner trap:</b> '+esc(l.mistake)+'</p>':'')+'<p><b>Now do this:</b> watch the animation slowly, say each step out loud in your own words, read the commands, then try the lab and quiz.</p>';
+ }
+ return '<p><b>'+head+':</b> '+esc(l.summary)+'</p> <p>'+picture+'</p> '+
+  (ideas?'<p><b>Remember these:</b></p><ul>'+ideas+'</ul> ':'')+
+  (steps?'<p><b>What happens, in order:</b></p><ol>'+steps+'</ol> ':'')+extra;
 }
 function installExplain(){
  var meta=$('.hero-meta');if(!meta||$('#dev-explain-btn'))return;
