@@ -723,6 +723,60 @@ const TERM_OUTPUT={
  'ipconfig /renew':'DHCP DORA complete. IPv4 192.168.1.42 leased ✓',
  'git status':'On branch main\nnothing to commit, working tree clean ✓'
 };
+
+/* Teach commands before the lab: plain-English purpose for every goal command */
+const CMD_TEACH={
+ 'ping gateway':'Tests if your router/gateway answers — proves local network + gateway are alive.',
+ 'ping 8.8.8.8':'Tests internet reachability by IP, skipping DNS. Works = connection fine.',
+ 'ping 1.1.1.1':'Same IP test to Cloudflare DNS — separates connection faults from DNS faults.',
+ 'ping example.com':'Tests DNS + connectivity together: name must resolve, then replies must return.',
+ 'tracert':'Shows every router hop to the destination (Windows). Finds where the path breaks.',
+ 'traceroute':'Shows every router hop to the destination (Linux/macOS).',
+ 'ipconfig':'Shows your IPv4 address, subnet mask and default gateway (Windows).',
+ 'ipconfig /all':'Full Windows network detail: DHCP, DNS servers, MAC address, lease times.',
+ 'ipconfig /release':'Gives up your DHCP address (Windows). You will be offline until renew.',
+ 'ipconfig /renew':'Asks DHCP for a fresh address — runs the full DORA exchange again.',
+ 'nslookup example.com':'Asks DNS directly what IP a name resolves to, and which server answered.',
+ 'netstat':'Lists listening ports and active connections — which services are exposed.',
+ 'test-netconnection':'PowerShell test: can this PC open a TCP connection to a host/port?',
+ 'ip addr':'Shows Linux interfaces and IP addresses (modern replacement for ifconfig).',
+ 'ip route':'Shows the Linux routing table — default gateway and local routes.',
+ 'arp':'Shows the ARP cache: IP → MAC mappings your device has learned.',
+ 'arp -a':'Windows view of the ARP cache (IP → MAC).',
+ 'whoami':'Prints the account you are currently logged in as.',
+ 'net user':'Lists local Windows user accounts.',
+ 'eventlog':'Reviews recent Windows security events: logons, failures, lockouts.',
+ 'get-eventlog':'PowerShell: reads Windows event logs for errors and logon activity.',
+ 'ufw status':'Shows Linux firewall (UFW) state and allowed ports.',
+ 'ss':'Lists Linux listening sockets and connections (modern netstat).',
+ 'journalctl':'Reads systemd journal logs — service starts, errors, logins.',
+ 'curl':'Fetches a URL from terminal: status code, headers, TLS result.',
+ 'openssl':'Inspects a TLS certificate: protocol, cipher, expiry, trust.',
+ 'get-hotfix':'Lists installed Windows updates — proves patch level.',
+ 'get-mpcomputerstatus':'Shows Defender antivirus/real-time protection status.',
+ 'dsregcmd':'Shows device join state: Entra ID joined, domain joined, hybrid health.',
+ 'pwd':'Prints your current folder path (Linux).',
+ 'ls':'Lists files in the current folder.',
+ 'ls -l':'Long listing: permissions, owner, size, dates.',
+ 'cat /etc/os-release':'Shows Linux distribution and version.',
+ 'id':'Shows your user ID, group ID and group memberships (incl. sudo).',
+ 'systemctl status':'Shows whether a systemd service is running, failed, or stopped.',
+ 'df -h':'Disk free space per filesystem, human-readable sizes.',
+ 'free -h':'Memory (RAM) total, used and available.',
+ 'top':'Live CPU/memory/process view — finds what is eating resources.',
+ 'last':'Shows recent logins and session history.',
+ 'get-aduser':'PowerShell/AD: looks up a domain user account and group memberships.',
+ 'gpresult':'Shows which Group Policies applied to this PC/user and any errors.',
+ 'get-service':'Lists Windows services and whether each is running.',
+ 'get-process':'Lists running Windows processes with CPU use.',
+ 'get-windowsfeature':'Shows installed Windows Server roles/features (AD, DNS, DHCP…).',
+ 'hostname':'Prints this machine\u2019s name.',
+ 'git status':'Shows Git working-tree state: branch, changed files, clean or not.'
+};
+function renderCmdGuide(l){
+ $('#cmdGuide').innerHTML=l.lab.goal.map((c,i)=>`<li><button class="cmd-chip" data-cmd="${c}"><code>${c}</code></button><span>${CMD_TEACH[c.toLowerCase()]||'Run this step of the lab and read the output carefully.'}</span></li>`).join('');
+ $$('#cmdGuide .cmd-chip').forEach(b=>b.onclick=()=>{const i=$('#termInput');i.value=b.dataset.cmd;i.focus();toast('Command filled — press Enter to run ▶')});
+}
 function termPrint(text){const out=$('#termOut');out.textContent+=text+'\n';out.scrollTop=out.scrollHeight}
 function resetLab(){const l=LESSONS[state.lesson];state.labIndex=state.labDone.has(l.id)?l.lab.goal.length:0;
  $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':'$';
@@ -745,7 +799,7 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#completeBtn').textContent=state.done.has(id)?'✓ Completed':'Mark complete';
  $('#concepts').innerHTML=l.concepts.map(c=>`<li>${c}</li>`).join('');
  $('#onJob').textContent=l.onJob;$('#mistake').textContent=l.mistake;
- $('#labPrompt').textContent=l.lab.prompt;
+ $('#labPrompt').textContent=l.lab.prompt;renderCmdGuide(l);
  $('#quizQ').textContent=l.quiz.q;$('#quizFeedback').textContent=state.quizDone.has(id)?'Already answered correctly ✓':'';
  $('#quizOpts').innerHTML=l.quiz.opts.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
  $$('#quizOpts button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i,b));

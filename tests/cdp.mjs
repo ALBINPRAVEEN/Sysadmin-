@@ -50,6 +50,9 @@ check('route highlighted',await ev(`document.querySelectorAll('#stageSvg .edge.r
 check('speed select',await ev(`(()=>{const s=document.querySelector('#speedSel');s.value='600';s.dispatchEvent(new Event('change'));return s.value==='600'})()`));
 // lab: goal ping gateway, ping 8.8.8.8, tracert
 for(const c of ['ping gateway','ping 8.8.8.8','tracert']){await ev(`(()=>{const i=document.querySelector('#termInput');i.value=${JSON.stringify(c)};document.querySelector('#termForm').requestSubmit()})()`);await sleep(150)}
+check('commands taught before lab',await ev(`document.querySelectorAll('#cmdGuide li').length===3&&document.querySelector('#cmdGuide').textContent.includes('ping gateway')&&document.querySelector('#cmdGuide').textContent.includes('router/gateway')`));
+await ev(`document.querySelector('#cmdGuide .cmd-chip').click()`);
+check('cmd chip fills terminal',await ev(`document.querySelector('#termInput').value==='ping gateway'`));
 check('lab completes',await ev(`document.querySelector('#labStatus').textContent.includes('complete')`));
 check('terminal output',await ev(`document.querySelector('#termOut').textContent.includes('Gateway reachable')`));
 await ev(`document.querySelector('#hintBtn').click();document.querySelector('#labResetBtn').click()`);

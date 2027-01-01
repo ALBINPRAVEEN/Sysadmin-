@@ -127,3 +127,10 @@ body.light .spec-table th{color:#1746b8}
 .step-detail{padding:18px 20px}.step-detail h3{font-size:25px}.step-detail p{font-size:18px;line-height:1.6;color:var(--text)}
 .edge{stroke-width:3.5}.edge.route{stroke-width:6}.edge.active{stroke-width:7}
 @media(max-width:680px){.stage-card{padding:14px}.node text{font-size:21px}.step-detail h3{font-size:22px}.step-detail p{font-size:17px}}
+.cmd-guide{background:color-mix(in srgb,var(--accent2) 8%,var(--panel2));border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin:12px 0}
+.cmd-guide h3{margin:0 0 10px;font-size:17px}
+.cmd-guide ol{margin:0;padding-left:22px;display:grid;gap:11px}
+.cmd-guide li{color:var(--muted);line-height:1.5}
+.cmd-chip{background:#0b0c12;border:1px solid var(--accent2);color:#7ef0d4;border-radius:9px;padding:5px 11px;margin-right:9px;font-family:ui-monospace,Consolas,monospace;font-size:14.5px;transition:.2s}
+.cmd-chip:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(45,212,191,.3)}
+.cmd-note{font-size:13.5px;margin:11px 0 0}
