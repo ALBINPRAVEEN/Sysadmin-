@@ -50,6 +50,7 @@ what happens there. Nothing is skipped, nothing teleports.
 | **500** ticket scenarios | Troubleshooting simulator with search, category filters and random tickets |
 | **34** cheat sheets · **353** entries | Search, copy, download all (.md) and print |
 | **7** practice tools | Explain like a beginner, ticket simulator, command playground, network builder, subnet visual calculator, interview mock mode, weak-topic detector |
+| **6** Pro studio simulators | Packet capture viewer, AD/Entra sign-in, log analyzer, config validator, incident timeline, cert exam — 100+ original items each |
 
 Plus: real-world checklists, glossary, placement check,
 spaced-repetition review queue, XP/stars progress, dark/light themes,
@@ -57,7 +58,7 @@ installable PWA with offline support, and a clean phone layout.
 
 ![Practice tools — simulator, playground, builder and more](docs/screenshots/practice-tools.svg)
 
-![Official vendor labs](docs/screenshots/official-labs.svg)
+![Pro practice studio — packet capture viewer and more](docs/screenshots/pro-studio.svg)
 
 ## How learning works here
 
@@ -113,7 +114,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v31**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v37**)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -141,7 +142,7 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Pro practice studio (v32–v36)
+## Pro practice studio
 
 A separate **Pro practice studio** section, every simulator with 100+ original items, simulated locally:
 
@@ -152,8 +153,8 @@ A separate **Pro practice studio** section, every simulator with 100+ original i
 - Incident timeline game — 100 major-incident scenarios
 - Cert exam simulator — 125-question original bank, 20 timed per session, domain scores
 
-Plus clean one-row section finder, jump chips, and a phone header that
-auto-minimizes while scrolling. Dev preview:
+Plus clean one-row section finder, jump chips, and a solid phone header
+(no blur see-through) that auto-minimizes while scrolling. Dev preview:
 https://dev.sysadmin-academy-3ar.pages.dev/
 
 ## Copyright and trademarks

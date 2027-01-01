@@ -83,3 +83,23 @@
 .dev-card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 16px;width:100%;box-sizing:border-box}
 .dev-wide{column-span:all}
 @media(max-width:760px){.dev-grid{columns:1}}
+
+/* v37 phone header: solid, no blur see-through while scrolling; clean chip row */
+.qnav-row{scrollbar-width:none}
+.qnav-row::-webkit-scrollbar{display:none}
+@media(max-width:760px){
+ .topbar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .quick-nav{background:var(--bg)}
+ .hdr-min-btn{font-size:13px;padding:6px 10px;white-space:nowrap}
+ .topbar .brand{font-size:15px;white-space:nowrap}
+}
+/* v37 UI bug sweep: themed form controls (were white in dark mode), dark scrollbars */
+.dev-card input,.dev-card select,.dev-card textarea,.interview-controls input,.interview-controls select{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.dev-card input::placeholder,.dev-card textarea::placeholder,.interview-controls input::placeholder{color:var(--muted)}
+.dev-card input[type=checkbox]{accent-color:var(--accent2)}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+::-webkit-scrollbar-track{background:transparent}
+.qnav-find input{min-width:0}
+@media(max-width:760px){#backTop{padding:8px 12px;min-height:42px;font-size:14px}}

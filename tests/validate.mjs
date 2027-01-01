@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v36')&&html.includes('?v=36')&&html.includes('app/dev.js'),'v36 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v37')&&html.includes('?v=37')&&html.includes('app/dev.js'),'v37 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -207,3 +207,5 @@ assert.ok(devCss.includes('columns:2')&&devCss.includes('column-span:all')&&devC
 const devSrc36=fs.readFileSync('app/dev.js','utf8');
 assert.ok(devSrc36.indexOf('<h3>🧮 Subnet')<devSrc36.indexOf('<h3>🎫 Troubleshooting'),'v36 short cards pack beside tall ticket card');
 console.log('PASS: v36 compact practice-tools layout, no empty column.');
+assert.ok(devCss.includes('backdrop-filter:none')&&devCss.includes('.qnav-row::-webkit-scrollbar'),'v37 solid phone header, no blur, clean chip row');
+console.log('PASS: v37 phone header solid (no blur see-through).');
