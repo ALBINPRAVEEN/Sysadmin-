@@ -444,7 +444,7 @@ function calcSubnet(){
 }
 
 
-/* TryHackMe-style guided rooms: tasks, hints, flags, points. Original content. */
+/* Guided rooms: tasks, hints, flags, points. Original content. */
 const ROOMS=[
  {id:'net-detective',icon:'🕵️',name:'Network Detective',level:'Beginner',mins:10,flag:'ACADEMY{packet_path_master}',
   intro:'A user says "the internet is down". Walk the exact path and prove where it breaks.',
