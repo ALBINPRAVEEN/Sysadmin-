@@ -140,6 +140,22 @@ addresses, and certification practice questions are original study
 questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
+
+## Pro practice studio (v32–v36)
+
+A separate **Pro practice studio** section, every simulator with 100+ original items, simulated locally:
+
+- Packet capture viewer — 120 packets, Wireshark-style filters, layer breakdown
+- AD / Entra sign-in simulator — 120 scenarios, Conditional Access verdicts
+- Log analyzer — 120 fictional sample logs, paste your own (never paste secrets)
+- Config validator — 120 sample Cisco / PowerShell / YAML configs
+- Incident timeline game — 100 major-incident scenarios
+- Cert exam simulator — 125-question original bank, 20 timed per session, domain scores
+
+Plus clean one-row section finder, jump chips, and a phone header that
+auto-minimizes while scrolling. Dev preview:
+https://dev.sysadmin-academy-3ar.pages.dev/
+
 ## Copyright and trademarks
 
 © 2026–2027 Albin Praveen. Lessons, diagrams, animations, labs, quizzes
