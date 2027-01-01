@@ -4,8 +4,8 @@
 
 **Learn it. Practice it. Understand it.**
 
-A free, interactive path from non-technical beginner to industry-ready
-system administrator — networking, Windows, Linux, Microsoft 365,
+A free, interactive path from non-technical beginner to the foundations of
+system administration — networking, Windows, Linux, Microsoft 365,
 security, cloud and real enterprise workflows.
 
 ### ▶ [Start learning — sysadmin.albinpraveen.com](https://sysadmin.albinpraveen.com/)
@@ -20,9 +20,9 @@ No account · No installation · No tracking · Progress stays in your browser
 
 Most courses tell you *what* to type. Sysadmin Academy shows you *how it
 works*: every diagram animates at a slow learning pace, with the packet
-travelling visibly along the exact line — Client → Switch → Router →
+travelling visibly along the illustrated example line — Client → Switch → Router →
 Firewall → Internet → Server, and back — pausing at every hop to explain
-what happens there. Nothing is skipped, nothing teleports.
+what happens there. The animation follows the chosen example; actual network topology and return paths can differ.
 
 - **Beginner first** — plain-English explanations, a detailed read-first
   section on every lesson, commands taught before every lab, one clear
@@ -44,7 +44,7 @@ what happens there. Nothing is skipped, nothing teleports.
 | **400** specialist evidence cards | Focused real-world cases with evidence, interpretation and a lab |
 | **1,000** practice drills | Independently verified calculation and command exercises |
 | **22** courses | One beginner → advanced journey, prerequisites always in order |
-| **140-week** guided plan | About 5–7 hours a week, with weekly labs and evidence targets |
+| **140-week** guided plan | Flexible part-time schedule with weekly labs and evidence targets |
 | **18** certification paths | Original labs mapped to official objective areas, realistic prep times |
 | **8,000** interview questions | 1,000 per role across 8 roles, with answers, plus 60 curated cases |
 | **12** official vendor labs | Cisco Packet Tracer, Microsoft Learn, AWS, Google Cloud and more |
@@ -106,6 +106,7 @@ tests/                Curriculum validation and answer checks
 ```sh
 node tests/validate.mjs
 python3 tests/verify-practice.py
+node tests/quality.mjs
 ```
 
 The second test independently recomputes all 1,000 practice answers.
@@ -115,7 +116,7 @@ The second test independently recomputes all 1,000 practice answers.
 The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
-- **Live:** <https://sysadmin.albinpraveen.com/> (current release **v47**)
+- **Live:** <https://sysadmin.albinpraveen.com/> (production release follows main)
 - Mirror: <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
@@ -143,9 +144,9 @@ questions — not real exam content. Real equipment, vendor documentation
 and supervised experience still matter.
 
 
-## Subpages (v47, live)
+## Subpages
 
-Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Pro studio**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
+Home stays clean — welcome, start-here and a hub. Everything else lives on its own interconnected page: **Courses**, **Lessons**, **Practice**, **Advanced practice**, **Cheat sheets**, **Labs** and **Interviews** (`#page/courses`, `#page/practice`, …). Old section links (e.g. `#cheatSection`) still work and open the right page.
 
 ## Pro practice studio
 
@@ -191,7 +192,17 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix
+## Quality release (v48)
+
+- Strict shared IPv4 calculations; corrected /31 and /32 broadcast labels.
+- Network builder challenge identity and completion persistence; distinct MFA registration, challenge and permission states.
+- Versioned progress backups, validated replacement, complete reset and safer offline precaching. Existing lesson IDs and all content remain intact.
+- Shorter lesson flow, daily study focus, clearer glossary, computed study budgets and current CloudOps certification terminology.
+- Expanded all-lesson validation plus browser integration coverage. For local browser testing, install Playwright 1.57.0 and Chromium, then run `node tests/browser-smoke.mjs`.
+
+Structural validation is not independent expert certification of every explanation; verify vendor-specific details against the linked official references.
+
+## Previous fix
 
 v47: animation toast fires once at the end and clears on navigation,
 end controls show ↺ REPLAY (STEP disabled, ▶ RESUME mid-animation),
@@ -202,3 +213,4 @@ glossary below the sticky bars.
 **[Start learning from zero →](https://sysadmin.albinpraveen.com/)**
 
 </div>
+

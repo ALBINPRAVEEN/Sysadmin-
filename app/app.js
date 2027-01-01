@@ -1,7 +1,9 @@
 'use strict';
 /* Sysadmin Academy app logic — data in lessons.js */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('sysadmin-academy-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sysadmin-academy-'+k,JSON.stringify(v))}catch{}}};
+function navigateToSection(target,options){if(window.__saGoSection)window.__saGoSection(target,options);else target?.scrollIntoView(options)}
+let storageWarning=false;
+const store={get(k,d){try{const raw=localStorage.getItem(AcademyQuality.PREFIX+k);return raw===null?d:AcademyQuality.validate(k,JSON.parse(raw))??d}catch{storageWarning=true;return d}},set(k,v){try{localStorage.setItem(AcademyQuality.PREFIX+k,JSON.stringify(v));return true}catch{storageWarning=true;const status=document.querySelector('#storageWarning');if(status)status.hidden=false;return false}}};
 let state={track:'all',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),roomDone:new Set(store.get('rooms',[])),step:-1,playing:false,timer:null,labIndex:0,view:'network',packetNode:null,packetPos:null,packetRaf:null};
 if(!LESSONS[state.lesson])state.lesson=0;
 const trackOf=l=>TRACKS.find(t=>t.id===l.track);
@@ -12,12 +14,8 @@ function syncPlayControls(){const l=LESSONS[state.lesson],btn=$('#playBtn');if(!
 function save(){store.set('done',[...state.done]);store.set('bookmarks',[...state.bookmarks]);store.set('quiz',[...state.quizDone]);store.set('lab',[...state.labDone]);store.set('rooms',[...state.roomDone]);store.set('lesson',state.lesson)}
 function xp(){return state.quizDone.size*20+state.labDone.size*30+state.roomDone.size*15}
 const REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* Packet travel is the lesson itself and only runs when the learner presses
-   PLAY or STEP, so it is ON by default even if the OS asks for reduced
-   motion (that setting used to teleport the packet node-to-node with no
-   trail or label). Learners can turn it off with the Motion button;
-   reduced-motion still disables decorative pulse + smooth scrolling. */
-const packetMotionOn=()=>store.get('packetMotion',true)!==false;
+/* Motion is optional. Respect the system preference unless the learner opts in. */
+const packetMotionOn=()=>store.get('packetMotion',!window.matchMedia('(prefers-reduced-motion: reduce)').matches)!==false;
 const scrollBehavior=()=>REDUCED?'auto':'smooth';
 let reviewQueue=store.get('review',{});const REVIEW_DAYS=[1,3,7,14,30];
 function scheduleReview(id,correct){const now=Date.now(),cur=reviewQueue[id];if(correct&&cur&&cur.stage>=REVIEW_DAYS.length-1){delete reviewQueue[id];store.set('review',reviewQueue);toast('Review graduated 🎓 you remembered it at the longest gap');return}const stage=correct?Math.min(REVIEW_DAYS.length-1,(cur?.stage||0)+1):0;reviewQueue[id]={stage,due:now+REVIEW_DAYS[stage]*86400000};store.set('review',reviewQueue)}
@@ -26,7 +24,7 @@ function syncComplete(id){if(state.quizDone.has(id)&&state.labDone.has(id)&&!sta
 function lessonStars(id){return (state.done.has(id)?1:0)+(state.quizDone.has(id)?1:0)+(state.labDone.has(id)?1:0)}
 function renderStars(){const id=state.lesson;const parts=[['Complete',state.done.has(id)],['Quiz',state.quizDone.has(id)],['Lab',state.labDone.has(id)]];
  $('#lessonStars').innerHTML=parts.map(([n,on])=>`<span class="star-chip ${on?'on':''}">${on?'★':'☆'} ${n}</span>`).join('')}
-function renderProgress(){const pct=Math.round(state.done.size/LESSONS.length*100);$('#progressPct').textContent=pct+'%';const bar=$('#progressBar');bar.style.width=pct+'%';bar.parentElement.setAttribute('role','progressbar');bar.parentElement.setAttribute('aria-valuenow',pct);bar.parentElement.setAttribute('aria-valuemin','0');bar.parentElement.setAttribute('aria-valuemax','100');bar.parentElement.setAttribute('aria-label','Course progress');const kindDone=k=>LESSONS.filter(l=>itemKind(l)===k&&state.done.has(l.id)).length;$('#progressText').textContent=`${state.done.size} of ${LESSONS.length} items complete — ${kindDone('animated lesson')} animated lessons, ${kindDone('evidence card')} evidence cards, ${kindDone('practice drill')} practice drills`;const x=xp();const lvl=1+Math.floor(Math.sqrt(x/200));const titles=['Beginner','Explorer','Operator','Administrator','Senior Administrator','Architect','Principal Architect','Master Sysadmin'];$('#xpText').textContent=x+' XP';$('#levelText').textContent='Level '+lvl+' · '+titles[Math.min(titles.length-1,Math.floor((lvl-1)/3))];$('#xpPill').textContent=window.matchMedia('(max-width:680px)').matches?`⭐ ${x} XP · ${pct}%`:`⭐ ${x} XP · Lv ${lvl} · ${pct}%`;if($('#lessonStars'))renderStars()}
+function renderProgress(){const pct=AcademyQuality.percent(state.done.size,LESSONS.length);$('#progressPct').textContent=pct+'%';const bar=$('#progressBar');bar.style.width=pct+'%';bar.parentElement.setAttribute('role','progressbar');bar.parentElement.setAttribute('aria-valuenow',pct);bar.parentElement.setAttribute('aria-valuemin','0');bar.parentElement.setAttribute('aria-valuemax','100');bar.parentElement.setAttribute('aria-label','Overall curriculum progress');const kindDone=k=>LESSONS.filter(l=>itemKind(l)===k&&state.done.has(l.id)).length;$('#progressText').textContent=`${state.done.size} of ${LESSONS.length} items complete — ${kindDone('animated lesson')} animated lesson${kindDone('animated lesson')===1?'':'s'}, ${kindDone('evidence card')} evidence cards, ${kindDone('practice drill')} practice drills`;const x=xp();const lvl=1+Math.floor(Math.sqrt(x/200));const titles=['Beginner','Explorer','Operator','Administrator','Senior Administrator','Architect','Principal Architect','Master Sysadmin'];$('#xpText').textContent=x+' XP';$('#levelText').textContent='Level '+lvl+' · '+titles[Math.min(titles.length-1,Math.floor((lvl-1)/3))];$('#xpPill').textContent=window.matchMedia('(max-width:680px)').matches?`⭐ ${x} XP · ${pct}%`:`⭐ ${x} XP · Lv ${lvl} · ${pct}%`;if($('#lessonStars'))renderStars()}
 function renderTabs(){
  $('#trackTabs').innerHTML=[{id:'all',name:'✨ All tracks'},...TRACKS].map(t=>`<button data-track="${t.id}" class="${state.track===t.id?'on':''}">${t.name}</button>`).join('');
  $$('#trackTabs button').forEach(b=>{b.setAttribute('aria-pressed',b.classList.contains('on'));b.onclick=()=>{state.track=b.dataset.track;listCap=60;renderTabs();renderList()}});
@@ -127,7 +125,7 @@ function drawPacket(pos){const stage=$('#stage'),p=$('#packet');if(!pos)return;c
 /* Slow learning pace by default. Values = ms of reading pause after a step. */
 const PACE={9000:{travel:3800,dwell:1800,read:5200,label:'Very slow'},3000:{travel:900,dwell:450,read:1250,label:'Quick'},6500:{travel:2600,dwell:1400,read:3600,label:'Learning'},4000:{travel:1150,dwell:700,read:2200,label:'Normal'},2000:{travel:480,dwell:220,read:800,label:'Fast'}};
 const HOP_WHY={networking:['Client: your device creates the packet.','Switch: delivers inside your local network by MAC address.','Router: your gateway — sends packets to other networks.','Firewall: checks policy before anything leaves or enters.','Internet: ISP and backbone routers carry it hop by hop.','Server: the destination answers, then the reply travels back.'],
- security:['User: the person asking for access.','Firewall: filters what may pass.','Identity: proves who you are (password + MFA).','Server: the protected system.','Logs: evidence recorded for detection.'],
+ security:['User: the person asking for access.','Firewall: filters what may pass.','Identity: proves who you are (authentication factors, including MFA where required).','Server: the protected system.','Logs: evidence recorded for detection.'],
  linux:['Shell: where you type commands.','Kernel: core of Linux, enforces rules.','Service: background program managed by systemd.','Files: config and data on disk.','Network: sockets and connections.'],
  windows:['User: signed-in person.','AD / Entra: identity directory.','GPO / Intune: policy that configures devices.','Server: provides roles and apps.','Event Logs: evidence of what happened.'],
  workflow:['Ticket: the request, captured clearly.','Triage: impact and urgency set priority.','Fix: the change itself.','Verify: user confirms it works.','Document: root cause saved for next time.']};
@@ -370,7 +368,7 @@ function resetLab(){const l=LESSONS[state.lesson];state.labIndex=state.labDone.h
  $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':l.lab.title==='cisco'?'Switch>':l.lab.title==='terraform'?'terraform>':'$';
  $('#termOut').textContent=`Sysadmin Academy lab — safe simulation, nothing runs on your machine.\nGoal: run the ${l.lab.goal.length} command${l.lab.goal.length>1?'s':''} from “Commands you'll use” above, in order.\nType "help" anytime.\n`;
  $('#labStatus').textContent=state.labDone.has(l.id)?'Lab complete ✓ +30 XP (star kept if you practise again)':''}
-const normCmd=s=>s.trim().toLowerCase().replace(/\s+/g,' ').replace(/;$/,'').replace(/^sudo /,'');
+const normCmd=AcademyQuality.normalizeCommand;
 function cmdMatches(typed,goal){const t=normCmd(typed),g=normCmd(goal);if(t===g)return true;
  if(g.startsWith('ping -c 4 ')&&t==='ping '+g.slice(10))return true;
  if(g==='ls -l'&&(t==='ls -la'||t==='ls -al'))return true;
@@ -381,9 +379,9 @@ function runCommand(raw){const l=LESSONS[state.lesson];const cmd=normCmd(raw);if
  if(cmd==='clear'){$('#termOut').textContent='';return}
  const goal=l.lab.goal[state.labIndex];
  const isGoal=goal&&cmdMatches(cmd,goal);
- const known=isGoal&&l.lab.outputs?l.lab.outputs[state.labIndex]:isGoal&&l.lab.output?l.lab.output:TERM_OUTPUT[cmd]||(isGoal?TERM_OUTPUT[normCmd(goal)]:null);
+ const known=(isGoal&&(l.lab.outputs?.[state.labIndex]||l.lab.output))||AcademyQuality.commandOutput(TERM_OUTPUT,raw,isGoal?goal:null);
  termPrint(known||`'${cmd}' is not part of this lab. Try: help — or the hint button.`);
- if(isGoal){state.labIndex++;state.labHint=0;termPrint(`✓ Step ${state.labIndex}/${l.lab.goal.length} done`);
+ if(isGoal&&known){state.labIndex++;state.labHint=0;termPrint(`✓ Step ${state.labIndex}/${l.lab.goal.length} done`);
   if(state.labIndex>=l.lab.goal.length){if(!state.labDone.has(l.id)){state.labDone.add(l.id);save();toast('Lab complete 🧪 +30 XP')}else toast('Practise complete ✓ star kept');syncComplete(l.id);renderProgress();renderList();$('#labStatus').textContent='Lab complete ✓ +30 XP';$('#labResetBtn').textContent='Practise again'}}
 }
 function openLesson(id){stopPlay();state.view='network';state.animToastShown=false;hideToast();const _ex=$('#dev-explain');if(_ex&&state.lesson!==id)_ex.hidden=true;state.lesson=id;const l=LESSONS[id];save();
@@ -391,7 +389,7 @@ function openLesson(id){stopPlay();state.view='network';state.animToastShown=fal
  $('#lessonTitle').textContent=l.title;$('#lessonSummary').textContent=l.summary;
  $('#lessonMins').textContent='⏱ '+l.mins+' min';$('#lessonLevel').textContent=({Beginner:'🌱 Beginner',Intermediate:'🌿 Intermediate',Advanced:'🌳 Advanced'}[l.level]||'📈 '+l.level);$('#lessonLevel').title='Difficulty: '+l.level+'. Read the difficulty card in “Read this first” below.';
  $('#bookmarkBtn').textContent=state.bookmarks.has(id)?'★ Bookmarked':'☆ Bookmark';$('#bookmarkBtn').setAttribute('aria-pressed',state.bookmarks.has(id));
- const gated=!state.done.has(id)&&!state.quizDone.has(id)&&!state.labDone.has(id);$('#completeBtn').textContent=state.done.has(id)?'✓ Completed':gated?'Mark complete (quiz or lab first)':'Mark complete';$('#completeBtn').setAttribute('aria-pressed',state.done.has(id));
+ const gated=!state.done.has(id)&&!state.quizDone.has(id)&&!state.labDone.has(id);$('#completeBtn').textContent=state.done.has(id)?'✓ Completed':gated?'Mark reviewed (quiz or lab first)':'Mark reviewed';$('#completeBtn').setAttribute('aria-pressed',state.done.has(id));
  $('#concepts').innerHTML=l.concepts.map(c=>`<li>${xml(c)}</li>`).join('');
  $('#onJob').textContent=l.onJob;$('#mistake').textContent=l.mistake;
  $('#labPrompt').textContent=l.lab.prompt;renderCmdGuide(l);
@@ -402,7 +400,7 @@ function openLesson(id){stopPlay();state.view='network';state.animToastShown=fal
  const _ba=$('#beforeAnimation');if(_ba){const _nodes=lessonNodes(l).map(n=>n[0]);
   const _lvl=l.level==='Advanced'?'Precise words: name the mechanism, the evidence, and how you would verify it.'
    :l.level==='Intermediate'?'Watch how each step creates the evidence the next step needs.'
-   :'Straightforward words: just follow who does what, in order. Nothing skips a step.';
+   :'Straightforward words: just follow who does what, in order. Follow the illustrated steps; the diagram may simplify real operations.';
   const _sim=(()=>{const s=(l.title+' '+_nodes.join(' ')).toLowerCase();
    const M=[[/dns|name resolution/,'Like your phone contacts: you tap a name, the phone finds the number, then calls the number — you never dial from memory.'],
    [/dhcp/,'Like a hotel front desk: you arrive with no room, ask, get offered a room, accept it, and the desk confirms it is yours for a set time.'],
@@ -411,19 +409,20 @@ function openLesson(id){stopPlay();state.view='network';state.animToastShown=fal
    [/backup|restore|snapshot/,'Like photocopying important papers and storing the copy in another building — a copy in the same drawer does not help in a fire.'],
    [/ticket|triage|incident|troubleshoot/,'Like a doctor: ask what changed, check the obvious first, prove the cause with tests, treat, then confirm the patient feels better.'],
    [/linux|shell|bash|powershell|script/,'Like a workshop: you give short, exact instructions, the tools do one job each, and the result of one tool can feed the next.'],
-   [/switch|router|gateway|packet|tcp|udp/,'Like a parcel journey: each stop reads the address and hands it to the next stop. Nothing skips a stop, and the reply travels back.'],
+   [/switch|router|gateway|packet|tcp|udp/,'Like a parcel journey: each stop reads the address and hands it to the next stop. This example follows a chosen route; real routes and return paths can differ.'],
    [/certificate|tls|https|encryption/,'Like a sealed, signed letter: anyone can see the envelope travelled, but only the real recipient can open it, and tampering shows.'],
    [/group policy|intune|policy|compliance/,'Like a school rule book applied to every classroom at once: change the rule once, every room follows it, and you can check who has not yet.']];
    const hit=M.find(m=>m[0].test(s));return hit?hit[1]:
     'Like a relay team for “'+l.title+'”: '+(_nodes.length?_nodes.join(' hands over to '):'each step hands over to the next')+' — every handover must happen in order, and you can check each one.'})();
-  _ba.innerHTML='<h3>📖 Before you press play — read this first</h3>'
+  _ba.innerHTML='<details class="lesson-extra"><summary>Before you press play — optional context</summary>'
    +'<p><b>Full concept brief:</b> '+xml(l.summary)+' '+(l.concepts||[]).map(c=>xml(c)).join(' ')+'</p>'
    +'<p><b>Real-life similarity:</b> '+xml(_sim)+'</p>'
    +'<p><b>What this animation shows:</b> the exact order below, one step at a time, with a pause to read at every step.</p>'
    +(_nodes.length?'<p><b>The parts, in order:</b> '+_nodes.map((n,i)=>(i+1)+'. '+xml(n)).join(' → ')+'</p>':'')
    +'<p><b>What will happen:</b> '+(l.steps||[]).map((s,i)=>(i+1)+') '+xml(s.label)).join(' · ')+'</p>'
    +'<p><b>Watch for:</b> '+xml((l.concepts&&l.concepts[0])||l.mistake||'each pause explains one hop.')+' '+_lvl+'</p>'
-   +'<p>Then press <b>▶ PLAY</b>. It moves slowly and pauses at every step so you can read. Use <b>STEP</b> to move one step at a time.</p>'}
+   +'<p>Then press <b>▶ PLAY</b>. It moves slowly and pauses at every step so you can read. Use <b>STEP</b> to move one step at a time.</p></details>'}
+ $('#viewNetworkBtn').textContent=isNet?'▦ Network':'▦ Diagram';$('#overviewCard')?.setAttribute('aria-label',isNet?'Protocol overview':'Lesson overview');
  $('#stageCaption').textContent=isNet?'Press play and follow the packet — slowly, pausing at every hop.':'Press play and follow each step — slowly, pausing to read.';
  $('#flowTitle').textContent=isNet?'Packet flow':'Step flow';const fn=$('#flowNote');if(fn)fn.textContent=isNet?'Illustrative teaching sequence, not real captured timestamps. A row may represent multiple real messages, except where individual packet fields are shown.':'Steps in order for this topic — no packets here. Each row is one action or decision, explained in the step list below.';
  $('#overviewEyebrow').textContent=isNet?'PROTOCOL OVERVIEW':'LESSON OVERVIEW';
@@ -439,8 +438,8 @@ function answerQuiz(i,btn){const l=LESSONS[state.lesson];const right=i===l.quiz.
  if(right){if(window.__quizRetry)window.__quizRetry.delete(l.id);if(window.__quizAttempts)delete window.__quizAttempts[l.id];$('#quizFeedback').textContent='✅ Correct! '+l.quiz.why;scheduleReview(l.id,true);
   if(!state.quizDone.has(l.id)){state.quizDone.add(l.id);save();toast('Quiz correct ✅ +20 XP')}syncComplete(l.id);renderProgress();renderList();openLessonRefreshButtons(l)}
  else{window.__quizRetry=window.__quizRetry||new Set();window.__quizRetry.add(l.id);$('#quizFeedback').textContent=(window.__quizAttempts[l.id]>=3?'❌ Three tries used. Re-read the key ideas above, then try again — guessing earns no XP.':'❌ Not quite. Re-read the key ideas above and try again — this question was added to your review queue.');scheduleReview(l.id,false)}}
-function openLessonRefreshButtons(l){const gated=!state.done.has(l.id)&&!state.quizDone.has(l.id)&&!state.labDone.has(l.id);$('#completeBtn').textContent=state.done.has(l.id)?'✓ Completed':gated?'Mark complete (quiz or lab first)':'Mark complete'}
-function completeLesson(){const id=state.lesson;if(state.done.has(id)){if(!confirm('Mark this lesson as not complete? Quiz/lab stars and XP stay earned.'))return;state.done.delete(id);toast('Marked not complete — stars and XP kept')}else if(!state.quizDone.has(id)&&!state.labDone.has(id)){toast('Do the quick check or the lab first — then this can be marked complete.');return}else{state.done.add(id);toast('Lesson complete 🎉')}save();openLessonRefreshButtons(LESSONS[id]);renderProgress();renderList()}
+function openLessonRefreshButtons(l){const gated=!state.done.has(l.id)&&!state.quizDone.has(l.id)&&!state.labDone.has(l.id);$('#completeBtn').textContent=state.done.has(l.id)?'✓ Completed':gated?'Mark reviewed (quiz or lab first)':'Mark reviewed';$('#completeBtn').setAttribute('aria-pressed',state.done.has(l.id))}
+function completeLesson(){const id=state.lesson;if(state.done.has(id)){if(!confirm('Mark this lesson as not complete? Quiz/lab stars and XP stay earned.'))return;state.done.delete(id);toast('Marked not complete — stars and XP kept')}else if(!state.quizDone.has(id)&&!state.labDone.has(id)){toast('Do the quick check or the lab first — then this can be marked complete.');return}else{state.done.add(id);toast('Marked reviewed — complete both quiz and lab for mastery.')}save();openLessonRefreshButtons(LESSONS[id]);renderProgress();renderList()}
 function openSidebar(){$('#sidebar').classList.add('open');$('#scrim').hidden=false;$('#menuBtn').setAttribute('aria-expanded','true');const c=$('#sidebarClose');if(c)c.focus()}
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').hidden=true;$('#menuBtn').setAttribute('aria-expanded','false')}
 function renderRoadmap(){const cur=lessonById(state.lesson);const ordered=[...COURSES].sort((a,b)=>a.term-b.term||a.code.localeCompare(b.code));$('#roadmapBody').innerHTML='<p class="muted">'+COURSES.length+' courses · '+COURSES.reduce((n,c)=>n+c.ids.length,0)+' items · 21 graded assessments + capstone checklist, in level order.</p>'+ordered.map(c=>`<details class="road-track" data-course="${c.code}" ${cur&&cur.course===c.code?'open':''}><summary>Level ${c.term} · ${c.code} · ${c.title} (${c.ids.filter(id=>state.done.has(id)).length}/${c.ids.length})</summary><div class="road-items"></div></details>`).join('');
@@ -475,24 +474,18 @@ function renderPacketInspector(l,step){
 }
 /* Subnet calculator */
 function calcSubnet(){
- const ip=$('#subnetIp').value.trim(),prefix=parseInt($('#subnetPrefix').value,10),out=$('#subnetOut');
- const parts=ip.split('.').map(Number);
- if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||!/^\d{1,2}$/.test($('#subnetPrefix').value)||parts.length!==4||parts.some(n=>!Number.isInteger(n)||n<0||n>255)||!(prefix>=0&&prefix<=32)){out.textContent='Enter a valid IPv4 address and prefix 0–32. Example: 192.168.1.42 / 26';return}
- const ipNum=parts.reduce((a,n)=>a*256+n,0)>>>0;
- const mask=prefix===0?0:(0xffffffff<<(32-prefix))>>>0;
- const net=(ipNum&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
- const fmt=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
- const total=Math.pow(2,32-prefix),usable=prefix>=31?total:total-2;
- out.innerHTML=`<b>Network:</b> ${fmt(net)}/${prefix} &nbsp; <b>Mask:</b> ${fmt(mask)}<br><b>Broadcast:</b> ${prefix>=31?'Not applicable':fmt(bcast)} &nbsp; <b>Usable:</b> ${prefix>=31?fmt(net)+' – '+fmt(bcast):fmt(net+1)+' – '+fmt(bcast-1)}<br><b>Addresses:</b> ${total.toLocaleString()} total ·  ${usable.toLocaleString()} usable${prefix===31?' (point-to-point only)':prefix===32?' (single host route)':''}`;
+ const out=$('#subnetOut'),r=AcademyQuality.subnet($('#subnetIp').value,$('#subnetPrefix').value);
+ if(!r){out.textContent='Enter a valid IPv4 address and whole-number prefix 0–32. Example: 192.168.1.42 / 26';return}
+ out.innerHTML=`<b>Network:</b> ${r.network}/${r.prefix} &nbsp; <b>Mask:</b> ${r.mask}<br><b>Broadcast:</b> ${r.broadcast||'Not applicable'} &nbsp; <b>Usable:</b> ${r.first} – ${r.last}<br><b>Addresses:</b> ${r.total.toLocaleString()} total · ${r.usable.toLocaleString()} usable${r.prefix===31?' (point-to-point only)':r.prefix===32?' (single host route)':''}`;
 }
 
 
 /* Guided rooms: tasks, hints, flags, points. Original content. */
 const ROOMS=[
  {id:'net-detective',icon:'🕵️',name:'Network Detective',level:'Beginner',mins:10,flag:'ACADEMY{packet_path_master}',
-  intro:'A user says "the internet is down". Walk the exact path and prove where it breaks.',
+  intro:'A user says "the internet is down". Trace this example topology and use evidence to find the fault.',
   tasks:[
-   {q:'Type the full path a packet takes, in order, separated by > (example: A > B > C).',a:['client>switch>router>firewall>internet>server'],hint:'Six stops. Use the six devices in this illustrative topology; real network paths vary.',why:'Client > Switch > Router > Firewall > Internet > Server.'},
+   {q:'Type the path in this illustrated topology, in order, separated by > (example: A > B > C).',a:['client>switch>router>firewall>internet>server'],hint:'Six stops. Use the six devices in this illustrative topology; real network paths vary.',why:'Client > Switch > Router > Firewall > Internet > Server.'},
    {q:'Which device forwards packets between different networks?',a:['router','the router','default gateway','gateway'],hint:'It is also called the default gateway.',why:'Routers forward between networks; switches stay inside one LAN.'},
    {q:'DNS is broken but ping 8.8.8.8 works. Which port does DNS normally use?',a:['53','port 53','udp 53'],hint:'Two digits, UDP and TCP.',why:'DNS uses port 53 (UDP, TCP for large answers).'}]},
  {id:'linux-basics',icon:'🐧',name:'Linux Basics Room',level:'Beginner',mins:10,flag:'ACADEMY{shell_explorer}',
@@ -563,7 +556,7 @@ $('#menuBtn').onclick=openSidebar;const sbClose=$('#sidebarClose');if(sbClose)sb
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sidebar').classList.contains('open')){closeSidebar();$('#menuBtn').focus()}});
 $('#scrim').onclick=closeSidebar;
 $('#brandHome').onclick=e=>{e.preventDefault();state.track='networking';state.level='All';$('#searchInput').value='';renderTabs();openLesson(0);window.scrollTo({top:0,behavior:scrollBehavior()})};
-$('#resetBtn').onclick=()=>{if(confirm('Reset all progress, XP, bookmarks, labs, assessments, reviews and checklists?')){state.done.clear();state.bookmarks.clear();state.quizDone.clear();state.labDone.clear();state.roomDone.clear();for(const k of ['courseAssessment','capstoneChecks','caseProgress','interviewPractice','interviewScores','fulltimeEvidence','fulltimeEvidenceV2','certChecks','review','goal','paceMinutes','placement'])store.set(k,k==='courseAssessment'||k==='review'||k==='certChecks'||k==='interviewScores'?{}:k==='goal'?'':k==='paceMinutes'?30:k==='placement'?null:[]);reviewQueue={};if(typeof assessmentRecords!=='undefined')assessmentRecords={};save();renderRooms();openLesson(state.lesson);toast('Progress reset')}};
+$('#resetBtn').onclick=()=>{if(confirm('Reset all learning progress, XP, bookmarks, labs, assessments, reviews and checklists? Your theme and display preferences stay. Export a backup first if needed.')){try{AcademyQuality.reset(localStorage);location.reload()}catch{toast('Could not reset browser storage. Export a backup before retrying.')}}};
 $('#themeBtn').onclick=()=>{const light=document.body.classList.toggle('light');store.set('theme',light?'light':'dark');$('#themeBtn').textContent=light?'🌙 Dark':'☀ Light';$('#themeBtn').setAttribute('aria-pressed',light)};
 $('#roadmapBtn').onclick=()=>{renderRoadmap();$('#roadmapDialog').showModal()};
 $('#roadmapClose').onclick=()=>$('#roadmapDialog').close();
@@ -594,3 +587,4 @@ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setT
  if(now!==lastPhoneStage){lastPhoneStage=now;if(!LESSONS[state.lesson].steps||!LESSONS[state.lesson].steps.length)return;state.packetNode=null;state.packetPos=null;renderStage(LESSONS[state.lesson]);setStep(state.step)}
  else if(state.packetPos)drawPacket(state.packetPos);renderProgress()},160)});
 renderTabs();openLesson(state.lesson);renderRooms();
+

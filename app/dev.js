@@ -10,7 +10,7 @@ function lessons(){try{return typeof LESSONS!=='undefined'?LESSONS:[]}catch(e){r
 function currentLesson(){var id=read('lesson',0);return lessons()[id]||lessons()[0]||null}
 
 /* 1. Explain like a beginner — on every lesson */
-var ANALOGY={networking:'Think of it like posting a parcel: every device on the route reads the address, then hands it to the next stop. Nothing skips a stop.',
+var ANALOGY={networking:'Think of it like posting a parcel: every device on the route reads the address, then hands it to the next stop. This example uses a specific route; real networks may have different devices and paths.',
 security:'Think of it like a building: prove who you are, only open the doors you need, and keep a camera log of what happened.',
 linux:'Think of it like a workshop: the shell is your hands, services are machines running in the background, and files are the labelled drawers.',
 windows:'Think of it like an office: identity says who you are, policy is the rule book, servers provide the shared services, and logs are the sign-in book.',
@@ -324,30 +324,43 @@ function runPlayground(raw){
 /* 4. Network builder — packet travels only through hops you place */
 var NODES=['Client','Switch','Router','Firewall','Internet','Server'];
 var built={Client:true,Switch:true,Router:true,Firewall:true,Internet:true,Server:true};
+var activeChallenge=null, builderTimer=null;
+function cancelBuilder(){if(builderTimer!==null)clearInterval(builderTimer);builderTimer=null}
+function builderStatus(){return Object.keys(buildSolved).length}
+
 function renderBuilder(){
  var host=$('#dev-builder');if(!host)return;
+ cancelBuilder();
  host.innerHTML='<div class="dev-nodes">'+NODES.map(function(n,i){
   return '<button type="button" class="dev-node'+(built[n]?' on':'')+'" data-node="'+n+'" aria-pressed="'+!!built[n]+'"><b>'+(i+1)+'</b> '+n+'<small>'+(built[n]?'placed':'missing')+'</small></button>'+(i<NODES.length-1?'<span class="dev-link'+(built[n]&&built[NODES[i+1]]?' on':'')+'">—</span>':'');
  }).join('')+'</div><div class="dev-track"><span id="dev-packet">📦 PACKET</span></div>'+
- '<p id="dev-builder-msg" aria-live="polite">Tap a device to remove/add it. Then send the packet — it must travel Client → Switch → Router → Firewall → Internet → Server, no skipped hops.</p>'+
+ '<p id="dev-builder-msg" aria-live="polite">This is one example topology: Client → Switch → Router → Firewall → Internet → Server. Load a challenge, restore missing devices, then send the packet. Real paths can differ.</p>'+
  '<button id="dev-send">▶ Send packet</button> <button id="dev-reset-build">Reset full path</button>'+
- '<p><b>100 builder challenges</b> (generated missing-hop patterns). Solved: <b>'+Object.keys(buildSolved).length+'</b> / 100</p>'+
- '<label>Challenge <select id="dev-build-picker">'+BUILD_CHALLENGES.map(function(c,i){return '<option value="'+i+'">'+esc(c.title)+'</option>'}).join('')+'</select></label>'+
+ '<p><b>100 builder challenges</b> (generated missing-hop patterns). Solved: <b id="dev-build-count">'+builderStatus()+'</b> / 100</p>'+
+ '<label>Challenge <select id="dev-build-picker"><option value="">Free practice — select a challenge</option>'+BUILD_CHALLENGES.map(function(c,i){return '<option value="'+i+'">'+esc(c.title)+'</option>'}).join('')+'</select></label>'+
  '<button id="dev-build-load">Load challenge</button> <button id="dev-build-random">🎲 Random challenge</button>';
  $$('[data-node]',host).forEach(function(b){b.onclick=function(){built[b.dataset.node]=!built[b.dataset.node];renderBuilder()}});
- var bl=$('#dev-build-load',host);if(bl)bl.onclick=function(){loadChallenge(+$('#dev-build-picker',host).value)};
+ var picker=$('#dev-build-picker',host);picker.value=activeChallenge===null?'':String(activeChallenge);
+ var bl=$('#dev-build-load',host);if(bl)bl.onclick=function(){if(picker.value!=='')loadChallenge(Number(picker.value))};
  var br=$('#dev-build-random',host);if(br)br.onclick=function(){loadChallenge(Math.floor(Math.random()*BUILD_CHALLENGES.length))};
- $('#dev-reset-build',host).onclick=function(){NODES.forEach(function(n){built[n]=true});renderBuilder()};
+ $('#dev-reset-build',host).onclick=function(){activeChallenge=null;store.set('builderChallenge',null);NODES.forEach(function(n){built[n]=true});renderBuilder()};
  $('#dev-send',host).onclick=function(){
-  var missing=NODES.filter(function(n){return !built[n]});
-  var msg=$('#dev-builder-msg',host),packet=$('#dev-packet',host);
-  if(missing.length){msg.innerHTML='❌ Packet stopped. Missing hop: <b>'+esc(missing.join(', '))+'</b>. In a real network the packet cannot skip it — add it back and send again.';packet.style.left='0';return}
-  msg.textContent='📦 Packet travelling: Client → Switch → Router → Firewall → Internet → Server…';
+  cancelBuilder();
+  var missing=NODES.filter(function(n){return !built[n];});
+  var msg=$('#dev-builder-msg',host),packet=$('#dev-packet',host),challenge=activeChallenge;
+  if(missing.length){msg.textContent='Packet stopped in this example. Missing: '+missing.join(', ')+'. Restore each required device.';packet.style.left='0';return}
+  function finish(){
+   cancelBuilder();
+   if(challenge!==null&&challenge===activeChallenge){buildSolved[challenge]=true;store.set('builderSolved',Object.keys(buildSolved).map(Number));$('#dev-build-count',host).textContent=builderStatus();}
+   msg.textContent='Arrived at Server. This example reply uses the reverse path; real networks can use different return routes.';
+  }
+  if(!packetMotionOn()){packet.style.left='92%';finish();return}
+  msg.textContent='Packet travelling through the illustrated topology…';
   var stops=[0,18,38,58,78,92],i=0;packet.style.left='0';
-  var timer=setInterval(function(){i++;if(i>=stops.length){clearInterval(timer);msg.innerHTML='✔ Arrived at Server. Reply travels back in reverse: Server → Internet → Firewall → Router → Switch → Client.';return}
-   packet.style.left=stops[i]+'%';msg.textContent='📦 Packet travelling… now at '+NODES[i]+' ('+(i+1)+' of 6 hops)';},900);
-  var sel=$('#dev-build-picker',host);if(sel)buildSolved[sel.value]=true;
+  builderTimer=setInterval(function(){i++;if(i>=stops.length){finish();return}
+   packet.style.left=stops[i]+'%';msg.textContent='Packet travelling… now at '+NODES[i]+' ('+(i+1)+' of 6 example hops)';},900);
  };
+
 }
 
 /* 100 builder challenges: generated missing-hop patterns x contexts */
@@ -360,33 +373,27 @@ var BUILD_CHALLENGES=[];
   BUILD_CHALLENGES.push({title:'Challenge '+(i+1)+' · '+ctx[i%10]+' — missing: '+missing.join(', '),missing:missing});
  }
 })();
-var buildSolved={};
+var buildSolved=Object.fromEntries(store.get('builderSolved',[]).map(id=>[id,true]));
 function loadChallenge(idx){
  var c=BUILD_CHALLENGES[idx];if(!c)return;
+ activeChallenge=idx;store.set('builderChallenge',idx);
  NODES.forEach(function(n){built[n]=c.missing.indexOf(n)<0});
  renderBuilder();
- var msg=$('#dev-builder-msg');if(msg)msg.innerHTML='🧩 <b>'+esc(c.title)+'</b><br>Place every missing hop, then send the packet Client → Switch → Router → Firewall → Internet → Server.';
+ var msg=$('#dev-builder-msg');if(msg)msg.innerHTML='🧩 <b>'+esc(c.title)+'</b><br>Restore every missing device in this example, then send the packet.';
  var sel=$('#dev-build-picker');if(sel)sel.value=idx;
 }
 
 /* 5. Subnet visual calculator */
-function ipToInt(ip){var p=ip.split('.');if(p.length!==4)return null;var n=0;for(var i=0;i<4;i++){if(!/^\d+$/.test(p[i]))return null;var v=+p[i];if(v<0||v>255)return null;n=n*256+v}return n>>>0}
-function intToIp(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.')}
 function calcSubnet(){
- var ipEl=$('#dev-ip'),pfEl=$('#dev-prefix'),out=$('#dev-subnet-out');if(!out)return;
- var ip=ipToInt(ipEl.value.trim()),prefix=+pfEl.value;
- if(ip===null||!(prefix>=0&&prefix<=32)){out.innerHTML='❌ Enter a valid IPv4 address and prefix 0–32. Example: 192.168.10.130 and 26.';return}
- var mask=prefix===0?0:(0xffffffff<<(32-prefix))>>>0;
- var network=(ip&mask)>>>0,broadcast=(network|(~mask>>>0))>>>0;
- var total=Math.pow(2,32-prefix);
- var usable=prefix>=31?total:total-2;
- var first=prefix>=31?network:network+1,last=prefix>=31?broadcast:broadcast-1;
- var pct=Math.max(2,Math.min(100,total/256*100));
+ var out=$('#dev-subnet-out');if(!out)return;
+ var r=AcademyQuality.subnet($('#dev-ip').value,$('#dev-prefix').value);
+ if(!r){out.textContent='Enter a valid IPv4 address and a whole-number prefix 0–32. Example: 192.168.10.130 and 26.';return}
+ var pct=Math.max(2,Math.min(100,r.total/256*100));
  out.innerHTML='<div class="dev-subnet-bar" role="img" aria-label="Subnet size visual"><i style="width:'+pct+'%"></i></div>'+
-  '<ul><li><b>Network:</b> '+intToIp(network)+'/'+prefix+'</li><li><b>Broadcast:</b> '+intToIp(broadcast)+'</li>'+
-  '<li><b>Usable range:</b> '+intToIp(first)+' – '+intToIp(last)+'</li><li><b>Usable hosts:</b> '+usable.toLocaleString()+' (total addresses '+total.toLocaleString()+')</li>'+
-  '<li><b>Mask:</b> '+intToIp(mask)+'</li></ul>'+
-  '<p>💡 Beginner rule: network = first address, broadcast = last address, devices use the middle. '+(prefix===31?'/31 is a special point-to-point link (RFC 3021): both addresses usable.':prefix===32?'/32 is a single host route.':'')+'</p>';
+  '<ul><li><b>Network:</b> '+r.network+'/'+r.prefix+'</li><li><b>Broadcast:</b> '+(r.broadcast||'Not applicable')+'</li>'+
+  '<li><b>Usable range:</b> '+r.first+' – '+r.last+'</li><li><b>Usable hosts:</b> '+r.usable.toLocaleString()+' (total addresses '+r.total.toLocaleString()+')</li>'+
+  '<li><b>Mask:</b> '+r.mask+'</li></ul>'+
+  '<p>'+(r.prefix===31?'/31 is for point-to-point links (RFC 3021): both addresses are usable and there is no directed broadcast.':r.prefix===32?'/32 represents a single host route; there is no subnet broadcast.':'For ordinary IPv4 subnets (/0–/30), the first and last addresses are reserved as network and broadcast; usable host addresses are between them. Special-use addresses and actual allocation policies still apply.')+'</p>';
 }
 
 /* 6. Interview mock — timer + scoring */
@@ -450,7 +457,7 @@ function render(){
  '<section class="dev-card"><h3>🎤 Interview mock mode</h3><div id="dev-mock"></div></section>'+
  '<section class="dev-card"><h3>🎯 Weak-topic detector</h3><div id="dev-weak"></div><button id="dev-weak-refresh">Refresh my plan</button></section>'+
  '</div>';
- renderSim();renderBuilder();renderMock();renderWeak();calcSubnet();
+ renderSim();renderBuilder();var savedChallenge=store.get('builderChallenge',null);if(savedChallenge!==null)loadChallenge(savedChallenge);renderMock();renderWeak();calcSubnet();
  $('#dev-term-form').onsubmit=function(e){e.preventDefault();runPlayground($('#dev-term-in').value);$('#dev-term-in').value='';$('#dev-term-in').focus()};
  $('#dev-subnet').onclick=calcSubnet;
  $('#dev-weak-refresh').onclick=renderWeak;window.addEventListener('hashchange',renderWeak);document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-page-link="practice"]'))setTimeout(renderWeak,80)});
@@ -467,3 +474,4 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+

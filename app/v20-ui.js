@@ -40,7 +40,7 @@ if(home&&!$('#quickNav')){
  nav.innerHTML=[['#fullTimeSection','📅 140-week plan'],['#programSection','🎓 Courses'],['#certSection','🏅 Certifications'],['#catalogSection','🔎 Find a lesson'],['#practiceSection','🧪 Troubleshooting'],['#glossarySection','📖 Glossary'],['#interviewSection','💼 Interviews']]
   .map(([h,t])=>'<a href="'+h+'" data-qnav="'+h+'">'+t+'</a>').join('');
  home.prepend(nav);
- nav.querySelectorAll('[data-qnav]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$(a.dataset.qnav);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}));
+ nav.querySelectorAll('[data-qnav]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$(a.dataset.qnav);if(t)navigateToSection(t,{behavior:'smooth',block:'start'})}));
 }
 /* Mobile Home button handler (button added in index.html). */
 $$('.mobile-nav button').forEach(b=>{if(b.dataset.nav==='home')b.onclick=()=>{const hb=$('#homeBtn');if(hb)hb.click()}});
@@ -109,7 +109,7 @@ if(typeof TERM_OUTPUT!=='undefined'){
 (function(){
  const region=document.querySelector('#conceptVisual');if(!region)return;
  let raf=null,token=0;
- const reduced=()=>{try{return JSON.parse(localStorage.getItem('sysadmin-academy-packetMotion'))===false}catch{return false}}; // same Motion toggle as packet; OS reduced-motion no longer hides travel
+ const reduced=()=>{try{return !packetMotionOn()}catch{return false}}; // Honour the same motion preference as the packet animation
  function travel(){
   const my=++token;cancelAnimationFrame(raf);
   region.querySelectorAll('.concept-dot').forEach(d=>d.remove());
@@ -146,3 +146,4 @@ if(typeof TERM_OUTPUT!=='undefined'){
   .observe(region,{childList:true,attributes:true,attributeFilter:['hidden']});
 })();
 })();
+

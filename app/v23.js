@@ -106,7 +106,7 @@
   sec.innerHTML=`
    <div class="section-heading"><div><p class="eyebrow">START HERE · SIMPLE</p>
    <h2>New to IT? Start with one small step.</h2>
-   <p class="muted">You do not need to learn everything at once. Pick where you are. Every lesson is short, in plain English, and shows the workflow moving step by step.</p></div></div>
+   <p class="muted">You do not need to learn everything at once. Pick where you are. Start with the short foundation lessons. Read the key ideas, then follow the illustrated workflow and practise.</p></div></div>
    <div class="start-grid">
     <button type="button" class="start-card" data-start="zero"><strong>🌱 I know nothing yet</strong><span>Computers, files, internet basics. No experience needed.</span><em>Start from zero →</em></button>
     <button type="button" class="start-card" data-start="helpdesk"><strong>🎧 I want a helpdesk job</strong><span>Tickets, users, passwords, Windows and troubleshooting.</span><em>Helpdesk path →</em></button>
@@ -114,7 +114,7 @@
     <button type="button" class="start-card" data-start="advanced"><strong>🚀 I already work in IT</strong><span>Servers, cloud, automation, security and enterprise labs.</span><em>Advanced path →</em></button>
    </div>
    <div class="learn-loop" aria-label="How learning works here">
-    <span><b>1</b> Watch it move</span><span><b>2</b> Read simple words</span>
+    <span><b>1</b> Read the explanation</span><span><b>2</b> Watch it work</span>
     <span><b>3</b> Type the command</span><span><b>4</b> Answer one question</span>
     <span><b>5</b> Earn stars ⭐</span>
    </div>
@@ -125,7 +125,7 @@
    const input=document.querySelector('#catalogSearch');
    if(input&&search){input.value=search;input.dispatchEvent(new Event('input',{bubbles:true}))}
    const t=document.querySelector(section||'#catalogSection');
-   if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+   if(t)navigateToSection(t,{behavior:'smooth',block:'start'});
   };
   sec.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{
    const k=b.dataset.start;
@@ -135,7 +135,7 @@
    else go('',' #programSection'.trim());
   });
   sec.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();
-   const t=document.querySelector(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})});
+   const t=document.querySelector(a.dataset.jump);if(t)navigateToSection(t,{behavior:'smooth'})});
 
   const cheat=document.createElement('section');
   cheat.className='home-section';cheat.id='cheatSection';
@@ -178,7 +178,7 @@
   checks.querySelectorAll('[data-check]').forEach(box=>{
    box.checked=!!saved[box.dataset.check];
    box.onchange=()=>{saved[box.dataset.check]=box.checked;
-    try{localStorage.setItem('sysadmin-academy-checklists',JSON.stringify(saved))}catch{}};
+    store.set('checklists',saved)};
   });
 
 
@@ -214,7 +214,7 @@
     document.body.classList.toggle('simple-home',simple);
     b.textContent=simple?'Show everything':'Simple view';
     b.setAttribute('aria-pressed',String(simple));
-    try{localStorage.setItem('sysadmin-academy-simple',JSON.stringify(simple))}catch{}
+    store.set('simple',simple)
    };
    let simple=true;try{const v=localStorage.getItem('sysadmin-academy-simple');if(v!==null)simple=JSON.parse(v)}catch{}
    b.onclick=()=>apply(!document.body.classList.contains('simple-home'));
@@ -223,7 +223,7 @@
    for(const [h,t] of links.reverse()){
     const a=document.createElement('a');a.href=h;a.textContent=t;
     a.onclick=e=>{e.preventDefault();const el=document.querySelector(h);
-     if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+     if(el)navigateToSection(el,{behavior:'smooth',block:'start'})};
     nav.prepend(a);
    }
   }
@@ -240,3 +240,4 @@
  if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined')
   new MutationObserver(()=>setTimeout(conceptTrail,60)).observe(document.body,{childList:true,subtree:true});
 })();
+

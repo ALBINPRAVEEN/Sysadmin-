@@ -2,6 +2,7 @@ import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:asser
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const ctx=vm.createContext({});
+vm.runInContext(fs.readFileSync('app/quality.js','utf8')+'\n globalThis.quality=AcademyQuality;',ctx);
 const lessons=fs.readFileSync('courses/core/lessons.js','utf8'),curriculum=fs.readFileSync('courses/core/curriculum.js','utf8'),app=fs.readFileSync('app/app.js','utf8'),experience=fs.readFileSync('app/experience.js','utf8');
 const expansion=['courses/core/accuracy.js','courses/specialist/expansion.js','courses/specialist/pack-foundations.js','courses/specialist/pack-windows.js','courses/specialist/pack-network.js','courses/specialist/pack-security.js','courses/specialist/pack-platforms.js','courses/specialist/expansion-integrate.js','courses/practice/practice.js','courses/practice/practice-integrate.js','courses/college.js','app/v20-data.js','app/v23.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 const term=app.slice(app.indexOf('const TERM_OUTPUT='),app.indexOf('function renderCmdGuide'));
@@ -55,6 +56,7 @@ console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realL
 const html=fs.readFileSync('index.html','utf8');
 const worker=fs.readFileSync('sw.js','utf8');
 const cached=vm.runInNewContext(worker.slice(0,worker.indexOf('self.addEventListener'))+'\nASSETS');
+assert.ok(html.indexOf('app/deep.js?v=48')<html.indexOf('app/experience.js?v=48'),'Detailed reading must load before initial lesson routing');
 const localRefs=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.includes('://'));
 for(const url of localRefs){assert.ok(cached.includes(url),'Missing offline asset: '+url);}
 for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing static asset: '+url);}
@@ -144,15 +146,15 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v47')&&html.includes('?v=47')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v48')&&html.includes('?v=48')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
    packet at Client on Offer, no trail/label). Motion on by default, toggle off. */
 assert.ok(appSrc.includes('packetMotionOn')&&!appSrc.includes('if(REDUCED){state.animMs=0;drawPacket'),'no reduced-motion teleport');
 assert.ok(html.includes('id="motionBtn"'),'motion toggle in playbar');
-assert.ok(uiSrc.includes('sysadmin-academy-packetMotion'),'concept marker follows motion toggle');
-console.log('PASS: v22 packet travels along line even with OS reduced-motion; Motion toggle can turn it off.');
+assert.ok(uiSrc.includes('packetMotionOn()'),'concept marker follows motion toggle');
+console.log('PASS: motion toggle can override the OS reduced-motion default.');
 
 /* v23 beginner/simple/question-validity/course-arrangement */
 for(const l of L){assert.equal(new Set(l.quiz.opts.map(o=>o.toLowerCase().trim())).size,4,'unique options: '+l.id);
@@ -234,7 +236,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=47')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v47'),'v47 cache');
+ assert.ok(html2.includes('?v=48')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v48'),'v47 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -318,7 +320,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const app6=fs.readFileSync('app/app.js','utf8'),html6=fs.readFileSync('index.html','utf8'),
   pages6=fs.readFileSync('app/pages.js','utf8'),v20ui=fs.readFileSync('app/v20-ui.js','utf8'),
   devCss6=fs.readFileSync('assets/dev.css','utf8'),sw6=fs.readFileSync('sw.js','utf8');
- assert.ok(sw6.includes('sysadmin-academy-v47')&&html6.includes('?v=47'),'v47 cache/assets');
+ assert.ok(sw6.includes('sysadmin-academy-v48')&&html6.includes('?v=48'),'v47 cache/assets');
  assert.ok(app6.includes('syncPlayControls')&&app6.includes('↺ REPLAY')&&app6.includes('▶ RESUME'),'v47 end/resume controls');
  assert.ok(app6.includes('animToastShown')&&app6.includes('function hideToast'),'v47 toast once + cleared on navigation');
  assert.ok(!app6.includes('star-total')&&!html6.includes('active-chip'),'v47 duplicate badges removed');
@@ -326,4 +328,23 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
   assert.ok(pages6.includes('SECTION_PAGE[sid]'),'v47 section anchor routing');
  assert.ok(devCss6.includes('#glossarySection,#catalogSection{scroll-margin-top'),'v47 glossary anchor clears sticky bars');
  console.log('PASS: v47 animation toast once, REPLAY/RESUME end controls, duplicate badges removed, glossary anchor routing.');
+}
+
+
+// Exhaustive per-record content shape and ID/order safety. Semantic and external-link reviews are separate.
+{
+ const bad=[];
+ for(const [i,l] of L.entries()){
+  const fail=(field)=>bad.push({id:l.id,title:l.title,field});
+  for(const f of ['title','summary','onJob','mistake','course','source'])if(typeof l[f]!=='string'||!l[f].trim())fail(f);
+  if(l.id!==i)fail('stable numeric id/index');
+  if(!Number.isInteger(l.mins)||l.mins<=0)fail('duration');
+  if(!l.quiz.q?.trim()||!l.quiz.why?.trim()||new Set(l.quiz.opts.map(x=>x.trim().toLowerCase())).size!==l.quiz.opts.length)fail('question/options/explanation');
+  if(!l.steps.every(s=>s.label?.trim()&&s.detail?.trim()))fail('diagram step');
+  if(!l.lab.goal.length||!l.lab.prompt?.trim())fail('lab goal/prompt');
+  for(const [i,goal] of l.lab.goal.entries()){if(!(l.lab.outputs?.[i]||l.lab.output||ctx.quality.commandOutput(C,goal,goal)))fail('missing simulated command output: '+goal)}
+  try{if(new URL(l.source).protocol!=='https:')fail('reference protocol')}catch{fail('reference URL')}
+ }
+ assert.deepEqual(bad,[],'All lesson records must pass: '+JSON.stringify(bad.slice(0,20)));
+ console.log('PASS: each of all '+L.length+' lesson records has a stable ID, valid duration, nonblank learning/evidence fields, unique quiz options and explanation, labelled diagram steps, lab goal with real runtime output mapping and HTTPS reference.');
 }
