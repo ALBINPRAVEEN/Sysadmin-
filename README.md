@@ -4,8 +4,8 @@
 
 **Learn it. Practice it. Understand it.**
 
-A free, interactive path from non-technical beginner to foundational
-system administrator — networking, Windows, Linux, Microsoft 365,
+A free, interactive path from non-technical beginner to the foundations of
+system administration — networking, Windows, Linux, Microsoft 365,
 security, cloud and real enterprise workflows.
 
 ### ▶ [Start learning — sysadmin.albinpraveen.com](https://sysadmin.albinpraveen.com/)

@@ -1,6 +1,7 @@
 // Local static site browser integration tests. No accounts, uploads, or live production changes.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
@@ -25,23 +26,6 @@ try{
  await page.locator('#themeBtn').click();await page.reload();
  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light')),true);
  assert.match(await page.locator('#xpPill').textContent(),/50 XP/);
- // Every lesson is rendered through the real app logic, not a mock component.
- const lessonIds=await page.evaluate(()=>LEARNING_ORDER.slice());
- let visited=0;
- for(let i=0;i<lessonIds.length;i+=40){
-  const batch=lessonIds.slice(i,i+40);
-  const result=await page.evaluate(ids=>ids.map(id=>{
-   const l=lessonById(id);showLesson(id);
-   const title=document.querySelector('#lessonTitle').textContent;
-   const q=document.querySelector('#quizQ').textContent;
-   const opts=document.querySelectorAll('#quizOpts button').length;
-   const goals=document.querySelectorAll('#cmdGuide li').length;
-   return {id,ok:title===l.title&&q===l.quiz.q&&opts===l.quiz.opts.length&&goals===l.lab.goal.length};
-  }),batch);
-  assert.ok(result.every(r=>r.ok),JSON.stringify(result.filter(r=>!r.ok)));
-  visited+=result.length;
- }
- console.log('PASS: rendered all',visited,'lessons, quiz choices, and command goals');
  // Deep links and all pages, search, curriculum links.
  for(const route of ['home','courses','lessons','practice','pro','cheat','labs','interviews']){
   await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);
@@ -74,13 +58,58 @@ try{
   await page.locator('#continueBtn').click();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'lesson overflow '+width);
  }
+ // Exercise the actual download/import UI, including the version 21 storage schema.
+ await page.locator('[data-privacy]:visible').first().click();
+ const downloadPromise=page.waitForEvent('download');
+ await page.locator('#exportBtn').click();
+ const download=await downloadPromise;
+ const backup=JSON.parse(await readFile(await download.path(),'utf8'));
+ assert.equal(backup.version,21);
+ assert.equal(backup.values.checklists['0-0'],true);
+ assert.deepEqual(backup.values.builderSolved,[1]);
+ page.on('dialog',d=>d.accept());
+ await page.locator('#importFile').setInputFiles({name:'academy-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+ await page.waitForFunction(()=>!document.querySelector('#privacyDialog').open);
+ assert.equal(await page.evaluate(()=>AcademyQuality.snapshot(localStorage).values.theme),'light');
  // Reload after a real reset clears already-initialized in-memory progress.
  await page.setViewportSize({width:1440,height:1000});
- page.on('dialog',d=>d.accept());
  await page.locator('#resetBtn').click();await page.waitForLoadState('load');
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sysadmin-academy-done')||'[]').length===0);
  assert.equal(await page.evaluate(()=>localStorage.getItem('sysadmin-academy-checklists')),null);
  assert.equal(await page.evaluate(()=>localStorage.getItem('sysadmin-academy-builderSolved')),null);
+ // Every lesson, including each drill and evidence card, runs its real
+ // simulation commands and quiz handlers in a fresh progress state.
+ const lessonIds=await page.evaluate(()=>LEARNING_ORDER.slice());
+ let visited=0,commands=0,steps=0;
+ for(let i=0;i<lessonIds.length;i+=25){
+  const batch=lessonIds.slice(i,i+25);
+  const result=await page.evaluate(ids=>ids.map(id=>{
+   const l=lessonById(id);showLesson(id);
+   const title=document.querySelector('#lessonTitle').textContent;
+   const q=document.querySelector('#quizQ').textContent;
+   const opts=[...document.querySelectorAll('#quizOpts button')];
+   const goals=document.querySelectorAll('#cmdGuide li').length;
+   const rendered=title===l.title&&q===l.quiz.q&&opts.length===l.quiz.opts.length&&goals===l.lab.goal.length;
+   // Step through the real visual controls without waiting on animations.
+   let visual=true;
+   for(let n=0;n<l.steps.length;n++){setStep(n);visual&&=state.step===n;}
+   // An incorrect answer must not earn credit; a correct answer must.
+   opts[(l.quiz.a+1)%opts.length].click();
+   const rejected=!state.quizDone.has(id)&&document.querySelector('#quizFeedback').textContent.includes('❌');
+   opts[l.quiz.a].click();
+   const accepted=state.quizDone.has(id)&&document.querySelector('#quizFeedback').textContent.includes('✅');
+   for(const command of l.lab.goal)runCommand(command);
+   const lab=state.labDone.has(id)&&state.done.has(id)&&state.labIndex===l.lab.goal.length&&!document.querySelector('#termOut').textContent.includes('is not part of this lab');
+   return {id,rendered,visual,rejected,accepted,lab,commands:l.lab.goal.length,steps:l.steps.length};
+  }),batch);
+  assert.ok(result.every(r=>r.rendered&&r.visual&&r.rejected&&r.accepted&&r.lab),JSON.stringify(result.filter(r=>!r.rendered||!r.visual||!r.rejected||!r.accepted||!r.lab)));
+  visited+=result.length;commands+=result.reduce((n,r)=>n+r.commands,0);steps+=result.reduce((n,r)=>n+r.steps,0);
+ }
+ assert.equal(visited,1527);
+ assert.deepEqual(await page.evaluate(()=>[state.done.size,state.quizDone.size,state.labDone.size,xp()]),[1527,1527,1527,76350]);
+ assert.equal(await page.locator('#progressPct').textContent(),'100%');
+ assert.equal(await page.evaluate(()=>AcademyQuality.snapshot(localStorage).values.done.length),1527);
+ console.log('PASS: all',visited,'lessons,',steps,'diagram steps,',commands,'lab commands; wrong and right quiz answers, progress and XP.');
  assert.deepEqual(errors,[],'browser exceptions');
  console.log('PASS: onboarding, all major routes, search, subnet, builder persistence, identity policy, backup, reset, theme, and responsive layouts.');
  await context.close();

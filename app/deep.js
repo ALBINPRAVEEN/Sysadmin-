@@ -15,7 +15,7 @@ function renderDeep(l){
   const nodes=nodeList.map(n=>n[0]+(n[1]?' ('+n[1]+')':''));
   const kind=l.practiceOnly?'practice drill':l.conceptOnly?'evidence card':'animated lesson';
   const DIFF={
-   Beginner:{icon:'🌱',means:'No experience needed. Every new word is explained, and the animation moves slowly.',who:'Start here even if you have never worked in IT.',tip:'If a word is new, check “Words to know” below, then replay the animation at Learning pace.'},
+   Beginner:{icon:'🌱',means:'No experience needed for this level. Key terms are explained, and you can change animation pace.',who:'Start here even if you have never worked in IT.',tip:'If a word is new, check “Words to know” below, then replay the animation at Learning pace.'},
    Intermediate:{icon:'🌿',means:'Builds on the beginner lessons before it. You will combine a few ideas you already met.',who:'Best after the earlier lessons in this course — check “Builds on” at the top.',tip:'If it feels fast, open the prerequisite lesson first, then come back. That is normal, not failure.'},
    Advanced:{icon:'🌳',means:'Professional depth: trade-offs, failure modes and evidence you would use on a real system.',who:'For when the foundations feel easy and you want enterprise-level judgement.',tip:'Read slowly, pause the animation at every step, and write the evidence you would collect before changing anything.'}
   };
@@ -45,7 +45,7 @@ function renderDeep(l){
    Advanced:{title:'🌳 Full elaboration — professional depth',body:'<p>Work this like a senior engineer. <strong>Design:</strong> where does this sit in an enterprise, what scale and failure modes matter, and what would you monitor? <strong>Evidence:</strong> name the exact logs, counters and captures you would collect before any change, and what each one rules in or out. <strong>Trade-offs:</strong> security vs usability, availability vs cost, automation vs blast radius — state your choice and why. <strong>Recovery:</strong> how do you roll back safely, and how do you prove recovery to the business?</p><p>'+(l.principle?esc(l.principle)+' ':'')+esc(l.onJob)+' Document the decision, the evidence and the verification — that record is what makes it professional work, not just a fix.</p>'}
   };
   const depth=DEPTH[l.level]||DEPTH.Beginner;
-  const readMins=Math.max(2,Math.round(l.mins*0.4)),watchMins=Math.max(2,Math.round(l.mins*0.3)),labMins=Math.max(2,l.mins-readMins-watchMins);
+  const readMins=Math.max(1,Math.round(l.mins*0.4)),watchMins=Math.max(1,Math.round(l.mins*0.3)),labMins=Math.max(0,l.mins-readMins-watchMins);
   box.innerHTML=
    '<h3>📖 Read this first — '+esc(l.title)+' in plain words</h3>'+
    '<div class="difficulty-card"><p><strong>'+d.icon+' Difficulty: '+esc(l.level)+'</strong> · about '+l.mins+' minutes total (read ~'+readMins+' · watch ~'+watchMins+' · lab + quiz ~'+labMins+')</p>'+
@@ -53,10 +53,10 @@ function renderDeep(l){
    '<p><strong>In one sentence:</strong> '+esc(l.summary)+'</p>'+
    '<p>This is '+(kind==='animated lesson'||kind==='evidence card'?'an ':'a ')+kind+'. '+(ANALOGY[l.track]||ANALOGY.workflow)+'</p>'+
    (words.length?'<h4>Words to know first</h4><ul>'+words.map(w=>'<li><strong>'+esc(w[0])+'</strong> — '+esc(w[1])+'</li>').join('')+'</ul>':'')+
-   (nodes.length?'<h4>Meet the parts in the diagram</h4><p>The diagram has '+nodes.length+' labelled parts: <strong>'+esc(nodes.join(' → '))+'</strong>. Follow the steps in this example; real systems may include additional components or paths. Before you press play, guess what each part does — then check yourself as the marker pauses there.</p>':'')+
+   (nodes.length?'<h4>Meet the parts in the diagram</h4><p>The diagram has '+nodes.length+' labelled parts: <strong>'+esc(nodes.join('; '))+'</strong>. Follow the steps in this example; real systems may include additional components or paths. Before you press play, guess what each part does — then check yourself as the marker pauses there.</p>':'')+
    '<details class="lesson-extra"><summary>More explanation, workflow and study tips</summary><h4>How to understand the animation</h4><ol>'+
    '<li><strong>Before play:</strong> read the step list below once, slowly.</li>'+
-   '<li><strong>Press play</strong> at Learning pace. The big marker travels along the line — it never jumps or teleports.</li>'+
+   '<li><strong>Press play</strong> at Learning pace. With motion enabled, follow the marker along the illustrated route. With reduced motion, follow the highlighted step instead.</li>'+
    '<li><strong>At every pause,</strong> read the explanation box. Say out loud: where is it now, and why did it go there?</li>'+
    '<li><strong>If you miss a step,</strong> press STEP to move one step at a time, or restart. Replaying is learning, not cheating.</li>'+
    '<li><strong>After it finishes,</strong> explain the whole journey in your own words before doing the lab.</li></ol>'+

@@ -106,7 +106,7 @@
   sec.innerHTML=`
    <div class="section-heading"><div><p class="eyebrow">START HERE · SIMPLE</p>
    <h2>New to IT? Start with one small step.</h2>
-   <p class="muted">You do not need to learn everything at once. Pick where you are. Every lesson is short, in plain English, and shows the workflow moving step by step.</p></div></div>
+   <p class="muted">You do not need to learn everything at once. Pick where you are. Start with the short foundation lessons. Read the key ideas, then follow the illustrated workflow and practise.</p></div></div>
    <div class="start-grid">
     <button type="button" class="start-card" data-start="zero"><strong>🌱 I know nothing yet</strong><span>Computers, files, internet basics. No experience needed.</span><em>Start from zero →</em></button>
     <button type="button" class="start-card" data-start="helpdesk"><strong>🎧 I want a helpdesk job</strong><span>Tickets, users, passwords, Windows and troubleshooting.</span><em>Helpdesk path →</em></button>
@@ -114,7 +114,7 @@
     <button type="button" class="start-card" data-start="advanced"><strong>🚀 I already work in IT</strong><span>Servers, cloud, automation, security and enterprise labs.</span><em>Advanced path →</em></button>
    </div>
    <div class="learn-loop" aria-label="How learning works here">
-    <span><b>1</b> Watch it move</span><span><b>2</b> Read simple words</span>
+    <span><b>1</b> Read the explanation</span><span><b>2</b> Watch it work</span>
     <span><b>3</b> Type the command</span><span><b>4</b> Answer one question</span>
     <span><b>5</b> Earn stars ⭐</span>
    </div>
