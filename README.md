@@ -7,13 +7,13 @@ No build process or dependencies are needed. From the repository root:
 ```sh
 python3 -m http.server 8000
 ```
-Open http://localhost:8000. Progress and bookmarks are device-local. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
+Open http://localhost:8000. Progress and bookmarks are device-local. The 400 focused lessons use an explicitly labeled academy-only inspect command to display fictional practice evidence, rather than pretending to run a live shell. All terminal commands and diagnostic scenarios are simulations; they never execute host commands.
 
 ## Curriculum
-83 lessons, seven tracks, prerequisite links, a recommended journey, interactive concept diagrams for non-networking technical lessons, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
+483 lessons (83 original extended lessons plus 400 focused evidence-reading lessons), seven tracks, 20 specialist modules, prerequisite links, a recommended journey, interactive concept diagrams for non-networking technical lessons, demonstrations where useful, command practice, quizzes, guided exercises and 15 evidence-based diagnostic scenarios with related lesson links. Packet traces use illustrative addresses and sizes; they are not live captures.
 
 ## Deploy
-This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the eleven static application assets (index.html, styles.css, lessons.js, curriculum.js, app.js, concepts.js, scenarios.js, experience.js, sw.js, icon.svg, manifest.webmanifest). Do not publish repository metadata or credentials.
+This Cloudflare Pages project uses Direct Upload. Deploy the exact checked-out main revision, with only the static application assets listed in sw.js, including the expansion module packs and integration script. Do not publish repository metadata or credentials.
 
 ## Technical references
 - [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791)

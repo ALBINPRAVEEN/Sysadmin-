@@ -297,7 +297,7 @@ function renderCmdGuide(l){
 }
 function termPrint(text){const out=$('#termOut');out.textContent+=text+'\n';out.scrollTop=out.scrollHeight}
 function resetLab(){const l=LESSONS[state.lesson];state.labIndex=state.labDone.has(l.id)?l.lab.goal.length:0;
- $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':'$';
+ $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':l.conceptOnly?'case>':'$';
  $('#termOut').textContent=`Sysadmin Academy lab — safe simulation, nothing runs on your machine.\nGoal: ${l.lab.goal.join('  →  ')}\nType "help" anytime.\n`;
  $('#labStatus').textContent=state.labDone.has(l.id)?'Lab complete ✓ +30 XP':''}
 function runCommand(raw){const l=LESSONS[state.lesson];const cmd=raw.trim().toLowerCase().replace(/\s+/g,' ');if(!cmd)return;
@@ -321,12 +321,12 @@ function openLesson(id){stopPlay();state.lesson=id;const l=LESSONS[id];save();
  $('#quizQ').textContent=l.quiz.q;$('#quizFeedback').textContent=state.quizDone.has(id)?'Already answered correctly ✓':'';
  $('#quizOpts').innerHTML=l.quiz.opts.map((o,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
  $$('#quizOpts button').forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i,b));
- const isNet=l.track==='networking';
+ const isNet=l.track==='networking'&&!l.conceptOnly;
  $('#stageCaption').textContent=isNet?'Press play and follow the packet — slowly, pausing at every hop.':'Press play and follow each step — slowly, pausing to read.';
  $('#flowTitle').textContent=isNet?'Packet flow':'Step flow';
  $('#overviewEyebrow').textContent=isNet?'PROTOCOL OVERVIEW':'LESSON OVERVIEW';
  $('#packet').classList.toggle('concept',!isNet);
- state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);renderStage(l);renderPacketInspector(l,-1);setStep(-1);resetLab();renderList();renderProgress();
+ state.packetNode=null;state.packetPos=null;cancelAnimationFrame(state.packetRaf);if(!l.conceptOnly){renderStage(l);renderPacketInspector(l,-1);setStep(-1)}else{state.step=-1}resetLab();renderList();renderProgress();
  $('#prevLessonBtn').disabled=id===0;$('#nextLessonBtn').textContent=id===LESSONS.length-1?'🎓 Finish course':'Next lesson →';
  document.title=l.title+' · Sysadmin Academy';
 }
@@ -462,14 +462,14 @@ $('#subnetBtn').onclick=calcSubnet;$('#subnetIp').addEventListener('keydown',e=>
 $('#termForm').onsubmit=e=>{e.preventDefault();runCommand($('#termInput').value);$('#termInput').value=''};
 $$('.mobile-nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.nav;
  if(n==='lessons'){$('#sidebar').classList.add('open');$('#scrim').hidden=false}
- if(n==='watch')$('.stage-card').scrollIntoView({behavior:'smooth'});
+ if(n==='watch')($(LESSONS[state.lesson].conceptOnly?'#conceptVisual':'.stage-card')).scrollIntoView({behavior:'smooth'});
  if(n==='lab'){$('.terminal').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#termInput').focus(),450)}
  if(n==='quiz')$('.quiz-card').scrollIntoView({behavior:'smooth'})});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button,a,[tabindex]')||$('#roadmapDialog').open||document.body.classList.contains('home-mode'))return;
  if(e.key==='/'){e.preventDefault();$('#searchInput').focus()}
- if(e.key===' '){e.preventDefault();play()}
- if(e.key==='ArrowRight'){stopPlay();setStep(state.step+1)}
- if(e.key==='ArrowLeft'){stopPlay();setStep(state.step-1)}
+ if(e.key===' '&&!LESSONS[state.lesson].conceptOnly){e.preventDefault();play()}
+ if(e.key==='ArrowRight'&&!LESSONS[state.lesson].conceptOnly){stopPlay();setStep(state.step+1)}
+ if(e.key==='ArrowLeft'&&!LESSONS[state.lesson].conceptOnly){stopPlay();setStep(state.step-1)}
  if(e.key.toLowerCase()==='t')$('#themeBtn').click()});
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#installBtn').hidden=false});
@@ -479,6 +479,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 let lastPhoneStage=isPhoneStage(),resizeTimer=null;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
  const now=isPhoneStage();
- if(now!==lastPhoneStage){lastPhoneStage=now;state.packetNode=null;state.packetPos=null;renderStage(LESSONS[state.lesson]);setStep(state.step)}
+ if(now!==lastPhoneStage){lastPhoneStage=now;if(LESSONS[state.lesson].conceptOnly)return;state.packetNode=null;state.packetPos=null;renderStage(LESSONS[state.lesson]);setStep(state.step)}
  else if(state.packetPos)drawPacket(state.packetPos);renderProgress()},160)});
 renderTabs();openLesson(state.lesson);renderRooms();

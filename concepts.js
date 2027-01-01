@@ -361,3 +361,13 @@ Object.assign(CONCEPT_MODELS,{
  relation('Returns selected rows'),
  row(box('Result set','Device and ticket records'),box('Read-only access','Restricts write operations')))
 });
+
+// Evidence maps show the concept and its application, not invented packet workflows.
+for(const l of LESSONS.filter(l=>l.conceptOnly)){
+ CONCEPT_MODELS[l.id]=model(l.title+' — evidence map','Connect the technical rule to the observed case and the interpretation.',
+ row(box('Technical rule',l.title,l.principle)),
+ relation('Apply to the observed evidence'),
+ row(box('Observation',l.evidence,l.evidence)),
+ relation('Interpret without overclaiming'),
+ row(box('Supported conclusion',l.interpretation,l.interpretation),box('Common misconception',l.mistake,'Avoid this assumption: '+l.mistake)));
+}

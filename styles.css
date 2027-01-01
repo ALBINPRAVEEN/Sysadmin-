@@ -341,3 +341,5 @@ body.home-mode .mobile-nav{display:none}
 .concept-insight p{margin:4px 0 0;color:var(--muted);font-size:14px}
 footer a{color:var(--accent2);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.concept-visual{padding:15px}.concept-map{padding:16px 9px}.concept-row{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}.concept-node{padding:12px 9px;min-height:85px}.concept-node strong{font-size:13px}.concept-node span{font-size:12px}.concept-row[style="--columns:1"]{max-width:240px}}
+
+.catalog-paging{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}.catalog-paging span{font-size:13px;color:var(--muted)}.catalog-paging button:disabled{opacity:.45;cursor:not-allowed}#lessonSource{border-top:1px solid var(--line);padding-top:8px;margin-top:16px}#sourceLink{color:var(--accent2);font-weight:600;overflow-wrap:anywhere}.catalog-controls{flex-wrap:wrap}.catalog-controls select{max-width:100%}
