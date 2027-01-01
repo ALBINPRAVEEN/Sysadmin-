@@ -56,6 +56,7 @@ console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realL
 const html=fs.readFileSync('index.html','utf8');
 const worker=fs.readFileSync('sw.js','utf8');
 const cached=vm.runInNewContext(worker.slice(0,worker.indexOf('self.addEventListener'))+'\nASSETS');
+assert.ok(html.indexOf('app/deep.js?v=48')<html.indexOf('app/experience.js?v=48'),'Detailed reading must load before initial lesson routing');
 const localRefs=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.includes('://'));
 for(const url of localRefs){assert.ok(cached.includes(url),'Missing offline asset: '+url);}
 for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing static asset: '+url);}

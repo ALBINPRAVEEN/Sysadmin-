@@ -13,7 +13,9 @@ try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base);await page.locator('#continueBtn').waitFor();
+ await page.goto(base+'/#lesson/82');
+ assert.match(await page.locator('#deepDive').textContent(),/Read this first — SQL basics/);
+ await page.goto(base+'/#page/home');await page.locator('#continueBtn').waitFor();
  assert.equal(await page.evaluate(()=>LESSONS.length),1527);
  await page.locator('#continueBtn').click();
  assert.match(await page.locator('#lessonTitle').textContent(),/Computers, operating systems/);
@@ -80,12 +82,12 @@ try{
  assert.equal(backup.values.checklists['0-0'],true);
  assert.deepEqual(backup.values.builderSolved,[1]);
  page.on('dialog',d=>d.accept());
- await page.locator('#importFile').setInputFiles({name:'academy-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
- await page.waitForFunction(()=>!document.querySelector('#privacyDialog').open);
+ await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.locator('#importFile').setInputFiles({name:'academy-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))})]);
+ await page.waitForFunction(()=>typeof AcademyQuality!=='undefined'&&!document.querySelector('#privacyDialog').open);
  assert.equal(await page.evaluate(()=>AcademyQuality.snapshot(localStorage).values.theme),'light');
  // Reload after a real reset clears already-initialized in-memory progress.
  await page.setViewportSize({width:1440,height:1000});
- await page.locator('#resetBtn').click();await page.waitForLoadState('load');
+ await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.locator('#resetBtn').click()]);
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sysadmin-academy-done')||'[]').length===0);
  assert.equal(await page.evaluate(()=>localStorage.getItem('sysadmin-academy-checklists')),null);
  assert.equal(await page.evaluate(()=>localStorage.getItem('sysadmin-academy-builderSolved')),null);
@@ -101,7 +103,7 @@ try{
    const q=document.querySelector('#quizQ').textContent;
    const opts=[...document.querySelectorAll('#quizOpts button')];
    const goals=document.querySelectorAll('#cmdGuide li').length;
-   const rendered=title===l.title&&q===l.quiz.q&&opts.length===l.quiz.opts.length&&goals===l.lab.goal.length;
+   const rendered=title===l.title&&q===l.quiz.q&&opts.length===l.quiz.opts.length&&goals===l.lab.goal.length&&document.querySelector('#deepDive h3')?.textContent.includes(l.title);
    // Step through the real visual controls without waiting on animations.
    let visual=true;
    for(let n=0;n<l.steps.length;n++){setStep(n);visual&&=state.step===n;}
