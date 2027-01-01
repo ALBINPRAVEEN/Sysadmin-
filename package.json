@@ -1,0 +1,1 @@
+{"name":"sysadmin-academy","version":"1.0.0","private":true,"description":"Free interactive sysadmin learning: animations, labs, quizzes. No paid APIs.","scripts":{"dev":"python3 -m http.server 8317 --directory site","test":"node --check site/app.js && node tests/cdp.mjs"}}

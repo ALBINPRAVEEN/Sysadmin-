@@ -334,7 +334,7 @@ L('workflow','Advanced','Career roadmap: certs & homelab',8,'Certs open doors, h
  {title:'bash',prompt:'Check your lab readiness.',goal:['hostname','ip addr','df -h'],hint:'Start with: hostname'},
  {q:'Strongest interview evidence?',opts:['Cert list only','Working homelab + write-ups','Buzzwords','Long resume'],a:1,why:'Demonstrated, documented skill wins.'})
 ];
-LESSONS.length=2;LESSONS.forEach((l,i)=>l.id=i); /* SAMPLE: 2 interactive lessons */
+LESSONS.forEach((l,i)=>l.id=i);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('sysadmin-academy-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sysadmin-academy-'+k,JSON.stringify(v))}catch{}}};
 let state={track:'all',level:'All',lesson:store.get('lesson',0),done:new Set(store.get('done',[])),bookmarks:new Set(store.get('bookmarks',[])),quizDone:new Set(store.get('quiz',[])),labDone:new Set(store.get('lab',[])),step:-1,playing:false,timer:null,labIndex:0};
