@@ -144,7 +144,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v35')&&html.includes('?v=35')&&html.includes('app/dev.js'),'v35 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v36')&&html.includes('?v=36')&&html.includes('app/dev.js'),'v36 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -201,3 +201,9 @@ console.log('PASS: v34 clean navigation (one-row section finder, card jump chips
 assert.ok(proSrc.includes('installScrollMin')&&proSrc.includes('sticky-min'),'v35 scroll minimize js');
 assert.ok(devCss.includes('body.sticky-min .quick-nav')&&devCss.includes('body.sticky-min .topbar'),'v35 sticky minimize css');
 console.log('PASS: v35 phone top sticky bars auto-minimize on scroll down, restore on scroll up.');
+
+/* v36 compact layout (regular-user check: no dead column / stretched empty card) */
+assert.ok(devCss.includes('columns:2')&&devCss.includes('column-span:all')&&devCss.includes('break-inside:avoid'),'v36 packed card columns');
+const devSrc36=fs.readFileSync('app/dev.js','utf8');
+assert.ok(devSrc36.indexOf('<h3>🧮 Subnet')<devSrc36.indexOf('<h3>🎫 Troubleshooting'),'v36 short cards pack beside tall ticket card');
+console.log('PASS: v36 compact practice-tools layout, no empty column.');

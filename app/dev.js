@@ -428,12 +428,12 @@ function render(){
  var host=$('#dev-tools');if(!host)return;
  host.innerHTML='<h2>🧭 Practice tools — learn by doing</h2><p class="dev-note">Original, free, simulated safely in your browser. Nothing touches your real machine.</p><div class="dev-grid">'+
  '<section class="dev-card"><h3>🧒 Explain like a beginner</h3><p>Every lesson now has an <b>Explain like a beginner</b> button beside Bookmark — simple words, real-life analogy, steps in order, beginner trap.</p><button id="dev-explain-jump">Try it on the current lesson</button></section>'+
+ '<section class="dev-card"><h3>🧮 Subnet visual calculator</h3><label>IP address <input id="dev-ip" value="192.168.10.130"></label><label>Prefix / <input id="dev-prefix" type="number" min="0" max="32" value="26"></label><button id="dev-subnet">Calculate + show visually</button><div id="dev-subnet-out" aria-live="polite"></div></section>'+
  '<section class="dev-card"><h3>🎫 Troubleshooting simulator</h3><div id="dev-sim"></div></section>'+
  '<section class="dev-card dev-wide"><h3>⌨️ Command playground</h3><p><b>100+ simulated commands</b> loaded. Type a command — safe simulation with instant feedback, try <code>help</code>.</p><pre id="dev-term-out" aria-live="polite">Sysadmin Academy playground — type help</pre><form id="dev-term-form"><label>Command <input id="dev-term-in" autocomplete="off" placeholder="ping 192.168.1.1"></label><button>Run</button></form></section>'+
  '<section class="dev-card dev-wide"><h3>🧱 Network builder</h3><div id="dev-builder"></div></section>'+
- '<section class="dev-card"><h3>🧮 Subnet visual calculator</h3><label>IP address <input id="dev-ip" value="192.168.10.130"></label><label>Prefix / <input id="dev-prefix" type="number" min="0" max="32" value="26"></label><button id="dev-subnet">Calculate + show visually</button><div id="dev-subnet-out" aria-live="polite"></div></section>'+
  '<section class="dev-card"><h3>🎤 Interview mock mode</h3><div id="dev-mock"></div></section>'+
- '<section class="dev-card dev-wide"><h3>🎯 Weak-topic detector</h3><div id="dev-weak"></div><button id="dev-weak-refresh">Refresh my plan</button></section>'+
+ '<section class="dev-card"><h3>🎯 Weak-topic detector</h3><div id="dev-weak"></div><button id="dev-weak-refresh">Refresh my plan</button></section>'+
  '</div>';
  renderSim();renderBuilder();renderMock();renderWeak();calcSubnet();
  $('#dev-term-form').onsubmit=function(e){e.preventDefault();runPlayground($('#dev-term-in').value);$('#dev-term-in').value='';$('#dev-term-in').focus()};

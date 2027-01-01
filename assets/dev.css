@@ -77,3 +77,9 @@
  body.sticky-min .qnav-row a{min-height:36px;padding:6px 11px;font-size:14px}
  body.sticky-min .home-section,body.sticky-min .dev-card{scroll-margin-top:105px}
 }
+
+/* v36 compact practice/pro layout: pack cards, no dead column or stretched empty card */
+.dev-grid{display:block;columns:2;column-gap:16px;margin-top:16px}
+.dev-card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 16px;width:100%;box-sizing:border-box}
+.dev-wide{column-span:all}
+@media(max-width:760px){.dev-grid{columns:1}}
