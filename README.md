@@ -190,43 +190,14 @@ ask first.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
+
+## Latest fix
+
 v47: animation toast fires once at the end and clears on navigation,
 end controls show ↺ REPLAY (STEP disabled, ▶ RESUME mid-animation),
 duplicate badges removed (level/star-total/ACTIVE/READY), and the
 glossary anchor (#glossarySection) opens Lessons and lands on the
 glossary below the sticky bars.
-
-v46: explain-before-animation on every lesson (full topic concept
-brief, real-life similarity, parts in order, what will happen, watch-for),
-topic-specific difficulty-scaled Explain (no generic analogy), numbered
-packet marker (PACKET n/total), sequence actor boxes no longer overlap,
-quiz distractor cue removed, search/header placeholders honest, state
-leaks reset on lesson change, lab sample buttons labelled, cheat-sheet
-multi-word search.
-
-v45: routing/diagram audit fixes — Home button really goes home,
-lesson title no longer clobbered, Back history preserved, legacy and
-in-lesson anchors work, sequence legend only claims switch/router/
-firewall hops when those parts are actually in the diagram, and
-evidence cards/drills no longer animate a fake packet.
-
-v44: elaboration scales with difficulty — 🌱 Beginner gets a
-straightforward one-idea path, 🌿 Intermediate gets complex
-combine-the-ideas failure/evidence questions, 🌳 Advanced gets full
-professional elaboration (design, evidence, trade-offs, recovery).
-
-v43: every lesson opens with a beginner difficulty card
-(🌱 Beginner / 🌿 Intermediate / 🌳 Advanced, with read/watch/lab time split),
-words-to-know, a real-life analogy, a “how to understand the animation”
-guide, and “what to notice” prompts on every animation step.
-
-v42 fixes: invalid lesson/page links now show a message instead of silently
-keeping the old page; header search works from inside a lesson; mobile
-Watch/Lab/Quiz work from home; IP/DHCP and Ethernet are taught before
-subnetting/VLSM; RPO/RTO quiz options are unambiguous; templated grammar
-("check check", "a animated lesson", "1 bits") and summary duplication
-removed; lab teach text always matches the lab command; duplicate
-"Load sample" buttons removed.
 
 **[Start learning from zero →](https://sysadmin.albinpraveen.com/)**
 
