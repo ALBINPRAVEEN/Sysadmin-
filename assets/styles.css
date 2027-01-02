@@ -588,3 +588,7 @@ body:not([data-page]) #home>section:not(.welcome){display:none!important}
 
 /* Do not flash advanced navigation while Zero mode initializes. */
 body.zero-mode [data-page-link="pro"],body.zero-mode [data-page-link="interviews"],body.zero-mode #startHere [data-start]:not([data-start="zero"]){display:none!important}
+
+/* v70: expose only the loading message until initial navigation has resolved. */
+.startup-status{max-width:1280px;margin:0 auto;padding:32px;color:var(--muted);font-size:16px}
+body.academy-boot #home,body.academy-boot .shell,body.academy-boot .mobile-nav{display:none!important}

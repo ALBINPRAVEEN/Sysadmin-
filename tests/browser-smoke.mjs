@@ -10,6 +10,32 @@ let browser;
 try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
+ // Slow first-load regression: hold the app and final routing scripts before their execution.
+ for(const [hash,destination] of [['','home'],['#page/courses','courses'],['#lesson/41','lesson']]){
+  const fresh=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  const boot=await fresh.newPage();let resume;
+  await boot.route('**/app/pages.js?*',async route=>{await new Promise(resolve=>{resume=resolve});await route.continue()});
+  try{
+   const pending=boot.goto(base+'/'+hash,{waitUntil:'load'});
+   // The markup arrives before scripts finish. Both page surfaces must remain invisible.
+   await boot.locator('#startupStatus').waitFor({state:'visible'});
+   await boot.waitForFunction(()=>document.body.classList.contains('academy-boot'));
+   assert.equal(await boot.locator('#home').isVisible(),false);
+   assert.equal(await boot.locator('.shell').isVisible(),false);
+   for(let i=0;!resume&&i<100;i++)await new Promise(r=>setTimeout(r,25));
+   assert.ok(resume,'routing script interception');
+   resume();await pending;
+   await boot.locator('#startupStatus').waitFor({state:'hidden'});
+   assert.equal(await boot.locator('#home').isVisible(),destination!=='lesson');
+   assert.equal(await boot.locator('.shell').isVisible(),destination==='lesson');
+   if(destination!=='lesson'){
+    assert.equal(await boot.locator('body').getAttribute('data-page'),destination);
+    assert.equal(await boot.locator('#programSection').isVisible(),destination==='courses');
+    assert.equal(await boot.locator('.welcome').isVisible(),destination==='home');
+   }else assert.match(await boot.locator('#lessonTitle').textContent(),/Computers, operating systems/);
+  }finally{if(resume)resume();await fresh.close()}
+ }
+ console.log('PASS: slow first visit, direct courses, and deep lesson links reveal only the intended surface.');
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
