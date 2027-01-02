@@ -253,7 +253,8 @@
    const pp=$('#progressPct');if(pp)pp.textContent=pct+'% of '+c.code;
    const pt=$('#progressText');if(pt)pt.textContent=c.code+' '+c.title+': '+done+' of '+c.ids.length+' lessons complete. That is the number that matters — finish this course, then the next.';
    const bar=$('#progressBar');if(bar)bar.style.width=pct+'%';
-   const pill=$('#xpPill');if(pill&&/%/.test(pill.textContent))pill.textContent=pill.textContent.replace(/·\s*[\d.]+%/,'· '+c.code+' '+done+'/'+c.ids.length);
+   const cn=$('#ctaNote');if(cn&&fresh)cn.textContent='That is the only button you need today. Everything else is folded away for later — nothing is locked.';
+  const pill=$('#xpPill');if(pill&&/%/.test(pill.textContent))pill.textContent=pill.textContent.replace(/·\s*[\d.]+%/,'· '+c.code+' '+done+'/'+c.ids.length);
   }catch{}
  }
  oneDenominator();setInterval(oneDenominator,1500);
@@ -525,5 +526,106 @@
  zeroGating();setInterval(zeroGating,2500);
  window.addEventListener('hashchange',()=>setTimeout(zeroGating,200));
  const rBtn=$('#roadmapBtn');if(rBtn)rBtn.addEventListener('click',()=>setTimeout(zeroGating,100));
+
+
+ /* 37. v59 True zero: one single path, plain-English search, shorter lessons */
+ function foldWhole(el,label){
+  if(!el||el.closest('details.zero-fold-whole'))return;
+  const d=document.createElement('details');d.className='zero-fold zero-fold-whole';
+  const sum=document.createElement('summary');sum.textContent=label;d.append(sum);
+  el.before(d);d.append(el);
+ }
+ function trueZeroPath(){
+  if(!zeroOn())return;
+  const fresh=!hasProgress();
+  /* Home: ONE dominant action. Everything else is later, folded or hidden. */
+  ['programBtn','browseBtn','startCheckShortcut','todayFocus','reviewQueue'].forEach(id=>{
+   const el=document.getElementById(id);if(el)el.style.display='none';});
+  const cb=$('#continueBtn');
+  if(cb&&fresh&&cb.textContent!=='▶ Start Lesson 1 — 10 min, no experience')
+   cb.textContent='▶ Start Lesson 1 — 10 min, no experience';
+  const lede=document.querySelector('.welcome-copy > p:not(.eyebrow)');
+  if(lede&&fresh&&!/Lesson 1/.test(lede.textContent))
+   lede.textContent='Start with Lesson 1: what a computer is, in plain English. One small lesson, a slow animation, a safe pretend terminal, one question. That is the whole job today.';
+  const cn=$('#ctaNote');if(cn&&fresh)cn.textContent='That is the only button you need today. Everything else is folded away for later — nothing is locked.';
+  const pill=$('#xpPill');
+  if(pill)pill.title='XP = points for finishing lesson parts. SA101 = your first course. The fraction is lessons done in that course.';
+  /* Start-here: only the zero card; other personas are later choices */
+  $$('#startHere [data-start]').forEach(b=>{if(b.dataset.start!=='zero')b.style.display='none';});
+  foldWhole($('#pageHub'),'🌱 Later: explore other sections (Courses, Practice, Labs, Interviews) — not needed for Lesson 1. Tap to look.');
+  /* Lesson shorten: core only — read, watch, lab, check. Extras folded. */
+  foldWhole($('#connections'),'Optional: where this lesson fits (previous / next / builds on)');
+  foldWhole($('#overviewCard'),'Optional later: lesson overview table (not required)');
+  foldWhole(document.querySelector('.flow-card'),'Optional later: step-by-step flow table (not required)');
+  foldWhole($('#deepDive'),'Optional later: deep dive — extra detail after the core lesson');
+  const lt=$('#lessonTitle');
+  if(lt&&!$('#zeroLessonSteps')){
+   const nav=document.createElement('p');nav.id='zeroLessonSteps';nav.className='muted beginner-gate';
+   nav.innerHTML='<b>This lesson, 4 steps:</b> 1 Read · 2 Watch · 3 Safe lab · 4 Quick check. Everything marked optional can wait.';
+   const top=$('#zeroLessonTop');if(top)top.after(nav);else lt.after(nav);
+  }
+ }
+ trueZeroPath();setInterval(trueZeroPath,2500);
+ window.addEventListener('hashchange',()=>{
+  setTimeout(trueZeroPath,200);
+  /* A lesson always opens at its title, never halfway down */
+  if(/^#lesson\//.test(location.hash)&&zeroOn())setTimeout(()=>window.scrollTo({top:0,behavior:'instant'}),80);
+ });
+ /* Plain-English search: "what is a file" -> file, "glossary" -> glossary */
+ function plainQuery(raw){
+  let q=String(raw||'').trim().toLowerCase().replace(/\?+$/,'');
+  q=q.replace(/^(what is|what does|what are|how does|how do|how to|meaning of|define|explain|tell me about)\s+/,'');
+  const stop=new Set(['a','an','the','is','are','does','do','work','works','working','please','me','about','in','it','to']);
+  const words=q.split(/\s+/).filter(w=>w&&!stop.has(w));
+  q=words.join(' ');
+  const syn={'wifi':'wi-fi','pc':'computer','laptop':'computer','words':'glossary','word':'glossary','terms':'glossary'};
+  return syn[q]||q;
+ }
+ function wirePlainSearch(input){
+  if(!input||input.dataset.v59search)return;input.dataset.v59search='1';
+  let timer=null;
+  input.addEventListener('input',()=>{
+   if(input.dataset.v59busy)return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>{
+    const raw=input.value;if(!raw.trim())return;
+    const norm=plainQuery(raw);
+    if(norm==='glossary'){
+     input.dataset.v59busy='1';input.value='';
+     const other=input.id==='searchInput'?$('#catalogSearch'):$('#searchInput');
+     if(other)other.value='';
+     input.dispatchEvent(new Event('input',{bubbles:true}));
+     delete input.dataset.v59busy;
+     location.hash='#glossarySection';
+     setTimeout(()=>{const g=$('#glossarySearch');if(g)g.focus()},450);
+     return;
+    }
+    if(norm&&norm!==raw.trim().toLowerCase()){
+     input.dataset.v59busy='1';input.value=norm;
+     const other=input.id==='searchInput'?$('#catalogSearch'):$('#searchInput');
+     if(other&&input.id==='catalogSearch')other.value=norm;
+     input.dispatchEvent(new Event('input',{bubbles:true}));
+     delete input.dataset.v59busy;
+    }
+    /* No results for a phrase? Try its longest keyword once. */
+    setTimeout(()=>{
+     const items=$$('#catalog [data-go]');
+     const cur=input.value.trim();
+     if(!items.length&&/\s/.test(cur)){
+      const longest=cur.split(/\s+/).sort((a,b)=>b.length-a.length)[0];
+      if(longest&&longest!==cur){
+       input.dataset.v59busy='1';input.value=longest;
+       const other=input.id==='searchInput'?$('#catalogSearch'):$('#searchInput');
+       if(other&&input.id==='catalogSearch')other.value=longest;
+       input.dispatchEvent(new Event('input',{bubbles:true}));
+       delete input.dataset.v59busy;
+      }
+     }
+    },350);
+   },300);
+  });
+ }
+ wirePlainSearch($('#searchInput'));wirePlainSearch($('#catalogSearch'));
+ setInterval(()=>{wirePlainSearch($('#searchInput'));wirePlainSearch($('#catalogSearch'));},2500);
 
 })();

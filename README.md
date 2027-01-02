@@ -191,6 +191,6 @@ ask first.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest fix (v58)
+## Latest fix (v59)
 
-Zero-mode gating finished: Home hides the unexplained terminal panel behind a plain “first 10 minutes” card with one dominant start action, every lesson top says only this lesson matters now, the Roadmap overlay opens with “You are here: SA101, Lesson 1”, Courses visibly selects SA101, Lessons defaults to core-only with drills off plus a Continue button, and the Practice Troubleshooting Lab is folded away until after SA101. Nothing is locked — tap to open anything.
+True-zero single path: a fresh student sees one dominant “Start Lesson 1 — 10 min, no experience” action (other starts, study-plan, review queue and section hub folded/hidden until later), search understands plain English (“what is a file” finds file lessons, “glossary” opens the glossary), and lessons are shorter — read → watch → safe lab → quick check up front, with overview/flow/deep-dive folded as optional. Nothing is locked.
