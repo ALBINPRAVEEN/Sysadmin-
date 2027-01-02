@@ -58,7 +58,7 @@ L('networking','Intermediate','TCP vs UDP & ports',9,'TCP is a tracked delivery 
  {title:'powershell',prompt:'Check listening ports and a connection.',goal:['netstat','test-netconnection','ping gateway'],hint:'Start with: netstat'},
  {q:'Which protocol does a live voice call prefer?',opts:['TCP','UDP','ICMP','ARP'],a:1,why:'UDP avoids retransmission delay; a lost packet is better than a late one.'}),
 
-L('networking','Intermediate','VLANs, switching & Wi-Fi',10,'VLANs split one switch into many isolated networks. Trunks carry them, access ports serve devices, Wi-Fi shares airtime.',
+L('networking','Intermediate','VLANs, switching & Wi-Fi',10,'VLANs create separate Layer 2 broadcast domains; one VLAN can span multiple switches over trunks. Access ports serve devices, Wi-Fi shares airtime.',
  ['Access port = one VLAN; trunk = many VLANs tagged 802.1Q','Inter-VLAN routing happens on a router or Layer-3 switch','Wi-Fi is half-duplex shared medium — channel reuse matters'],
  [S(0,1,'Frame enters access port','The switch tags the frame internally with the port’s VLAN.'),
   S(1,2,'Trunk carries tags','Uplinks carry many VLANs, each frame tagged so the next switch keeps them apart.'),
@@ -266,7 +266,7 @@ L('networking','Advanced','Wireshark troubleshooting workflow',12,'Capture at th
  {q:'SYN sent, nothing returns. Likely?',opts:['DNS cache','Firewall drop or host down','TLS expiry','Full disk'],a:1,why:'No SYN-ACK and no RST usually means filtering or unreachable host.'}),
 
 L('security','Beginner','Passwords, MFA & identity',8,'Identity is the new perimeter. Strong unique passwords plus MFA stop most account takeovers cold.',
- ['Password managers beat memory and reuse','MFA: something you know + have + are','Phishing steals sessions too — hardware keys resist it best'],
+ ['Password managers beat memory and reuse','MFA: two or more different factor types — know, have or are; passwordless MFA exists','Phishing steals sessions too — hardware keys resist it best'],
  [S(0,1,'Sign-in attempt','User enters credentials. The firewall/IdP checks risk signals like location and device.'),
   S(1,2,'Password verified','The identity provider verifies the password hash — it never stores the plain password.'),
   S(2,0,'MFA challenge','A push, code or security key proves the second factor.'),
