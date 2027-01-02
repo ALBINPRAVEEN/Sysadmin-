@@ -201,7 +201,7 @@ and are not covered by this licence.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,558 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest development (v67)
+## Latest development (v68)
 
 31 source-linked enterprise lessons in nine packs, covering Microsoft 365/Entra/Intune, infrastructure automation, virtualization, private access, resilience, monitoring, ITSM, security and documentation. Download Markdown notes from every lesson or course, and topic cheat sheets. Optional browser-local AI works only on supported devices; its outputs require verification. Offline study guides remain available without AI. No API key or automatic prompt submission to a remote AI provider.
 
