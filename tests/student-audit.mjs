@@ -57,6 +57,14 @@ try{
  const target=page.locator('#termInput');await target.focus();assert.equal(await target.evaluate(e=>document.activeElement===e),true);
  await target.fill('hostname');await target.press('Enter');assert.match(await page.locator('#termOut').textContent(),/Step 1\//);
  console.log('KEYBOARD STUDENT JOURNEY: lesson opens with Enter; simulated terminal accepts input and Enter.');
+ // Public course and guide surfaces use automatic system colour preference.
+ for(const theme of ['light','dark']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const route of ['/learn/','/learn/sa101/','/guides/','/guides/dns-explained/']){
+   await page.setViewportSize({width:390,height:844});await page.goto(base+route);await scan('public-phone:'+theme+':'+route);
+   await page.setViewportSize({width:1440,height:1000});await page.goto(base+route);await scan('public-desktop:'+theme+':'+route);
+  }
+ }
  console.log('AXE TOTALS:',JSON.stringify({screens:summary.length,violations:[...groups.values()]}));
  const {writeFile}=await import('node:fs/promises');await writeFile('/tmp/academy-axe-audit.json',JSON.stringify(summary,null,2));
  if(process.env.AUDIT_STRICT==='1')assert.equal(groups.size,0,'Automated accessibility findings');

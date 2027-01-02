@@ -1,10 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://sysadmin.albinpraveen.com/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://sysadmin.albinpraveen.com/networking/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://sysadmin.albinpraveen.com/linux/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://sysadmin.albinpraveen.com/windows/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://sysadmin.albinpraveen.com/security/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://sysadmin.albinpraveen.com/workflow/</loc><lastmod>2027-01-02</lastmod></url>
-<url><loc>https://sysadmin.albinpraveen.com/interview-questions/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://sysadmin.albinpraveen.com/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/networking/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/linux/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/windows/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/security/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/workflow/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/interview-questions/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa101/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa102/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa103/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa203/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa302/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa202/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa603/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa204/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa201/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa301/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa303/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa104/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa401/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa402/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa403/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa404/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa501/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa502/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa503/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa601/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa602/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/learn/sa701/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/computer-basics/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/dns-explained/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/ipv4-subnetting/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/dhcp-dora/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/tcp-vs-udp/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/osi-model/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/vlans/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/mfa-and-passwords/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/linux-commands/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/linux-permissions/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/systemd-and-logs/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/active-directory/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/powershell/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/helpdesk-workflow/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/virtualization/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/backup-and-recovery/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/docker/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/high-availability/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/kubernetes/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/infrastructure-as-code/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/sql-basics/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/microsoft-entra-id/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/microsoft-intune/</loc></url>
+  <url><loc>https://sysadmin.albinpraveen.com/guides/microsoft-365/</loc></url>
 </urlset>

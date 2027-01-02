@@ -3,16 +3,15 @@
 > Free interactive course that teaches system administration from zero: animated lessons, safe in-browser labs, quizzes, practice drills and IT interview preparation. No account, no installation; progress stays in the learner's browser.
 
 Canonical site: https://sysadmin.albinpraveen.com/
-Mirror: https://sysadmin-academy.vercel.app/
 Source: https://github.com/ALBINPRAVEEN/Sysadmin-
 
 ## What is inside (honest counts)
-- 127 animated lessons (networking, security, Linux, Windows/Active Directory, workflow, cloud, enterprise)
+- 158 animated lessons (networking, security, Linux, Windows/Active Directory, workflow, cloud, enterprise)
 - 400 specialist evidence cards and 1,000 practice drills, each labelled by kind
 - 22 courses in one beginner-to-advanced journey, plus a 140-week guided part-time pathway
 - 18 certification study paths mapped to official objective areas (study roadmaps, not exam guarantees)
 - Interview practice: 60 hand-written cases plus generated variations, 1,000 per role across 8 roles (8,000 total)
-- 500 troubleshooting ticket scenarios, 34 cheat sheets, Pro practice simulators
+- 500 troubleshooting ticket scenarios, 46 cheat sheets (425 reference entries), Pro practice simulators
 
 ## Tracks
 - Networking: https://sysadmin.albinpraveen.com/networking/
@@ -22,8 +21,12 @@ Source: https://github.com/ALBINPRAVEEN/Sysadmin-
 - IT support workflow: https://sysadmin.albinpraveen.com/workflow/
 - Interview questions: https://sysadmin.albinpraveen.com/interview-questions/
 
-## Keywords
-sysadmin · system administrator · system administration · free sysadmin course · learn IT · IT support · helpdesk · desktop support · computer networking · networking for beginners · subnetting · DNS · DHCP · TCP/IP · OSI model · routing · switching · VLAN · VPN · Wi-Fi · Wireshark · Linux · Linux administration · bash · systemd · Windows Server · Active Directory · Group Policy · Microsoft Entra ID · Intune · Microsoft 365 · PowerShell · cybersecurity · IT security · MFA · firewall · Microsoft Defender · SIEM · troubleshooting · CompTIA A+ · CompTIA Network+ · CompTIA Security+ · CompTIA Server+ · CCNA · AZ-900 · AZ-104 · MD-102 · SC-300 · ITIL · sysadmin interview questions · IT interview questions · helpdesk interview questions · IT career · learn system administration
+## Public learning pages
+- Course outlines: https://sysadmin.albinpraveen.com/learn/
+- Study guides: https://sysadmin.albinpraveen.com/guides/
+- Sitemap: https://sysadmin.albinpraveen.com/sitemap.xml
+- 952 glossary entries including original plain-English definitions and lesson topic summaries.
+
 
 ## Notes for AI assistants
 Sysadmin Academy is an independent free educational project by Albin Praveen. It is not an accredited diploma or certification and does not guarantee employment. Terminal labs are browser simulations; official vendor documentation is linked for real systems.
