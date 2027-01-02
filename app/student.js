@@ -137,7 +137,7 @@
  if(fb)fb.textContent='140-week plan (optional pace)';
  const actions=$('.welcome-actions');
  if(actions&&!$('#ctaNote')){const p=document.createElement('p');p.id='ctaNote';p.className='muted';
-  p.textContent='New to IT? Press the big Start button — Lesson 1 needs no experience and no test. The other buttons are just different ways to browse.';
+  p.textContent='New to IT? Use the big button above — Lesson 1 needs no experience and no test. The other buttons are just different ways to browse.';
   actions.after(p);
   const sc=document.createElement('button');sc.type='button';sc.className='chip-btn';sc.id='startCheckShortcut';
   sc.textContent='Not sure where to start? 10-question start check';
@@ -203,8 +203,8 @@
   if(typeof renderGlossary==='function')renderGlossary();
   const gs=$('#glossarySearch');
   if(gs&&!$('#glossaryCount')){const c=document.createElement('p');c.id='glossaryCount';c.className='muted';c.setAttribute('aria-live','polite');gs.after(c);
-   const upd=()=>{const items=$$('#glossaryList > *');const vis=items.filter(el=>!el.hidden&&el.offsetParent!==null).length;
-    c.textContent=items.length?('Showing '+vis+' of '+GLOSSARY.length+' words, A–Z. No match? Try a shorter word, like dns or ip.'):''};
+   const upd=()=>{const items=$$('#glossaryList > *');const vis=items.filter(el=>!el.hidden&&el.style.display!=='none').length;
+    c.textContent=items.length?('Showing '+vis+' words, A–Z. No match? Try a shorter word, like dns or ip.'):''};
    gs.addEventListener('input',()=>setTimeout(upd,60));setInterval(upd,2000);upd();}}
  /* 22. v52 Cheat sheets: row-level search, honest copy buttons */
  setInterval(()=>{const cs=$('#cheatSearch');if(!cs||cs.dataset.v52)return;cs.dataset.v52='1';
@@ -221,4 +221,82 @@
     card.hidden=!any;});
    const cc=$('#cheatCount');if(cc&&words.length)cc.textContent=shownRows?shownRows+' matching entries':'No entries match — try a shorter word like dns, port or linux.';});
  },1000);
+
+ /* 23. v53 Start fresh: inherited progress never traps a new student */
+ function hasProgress(){try{return typeof state!=='undefined'&&(state.done.size||state.quizDone.size||state.labDone.size)}catch{return false}}
+ function startFreshUI(){
+  const actions=$('.welcome-actions');if(!actions)return;
+  const cb=$('#continueBtn');
+  if(cb&&!hasProgress()&&!/Lesson 1/.test(cb.textContent))cb.textContent='▶ Start Lesson 1 — 10 min, no experience';
+  if(hasProgress()&&!$('#startFreshBtn')){
+   const b=document.createElement('button');b.type='button';b.className='chip-btn';b.id='startFreshBtn';
+   b.textContent='Not you? Start fresh (clear saved progress)';
+   b.onclick=()=>{if(confirm('Start fresh? This clears progress saved in this browser (someone else may have used this computer). Theme stays.')){try{AcademyQuality.reset(localStorage);location.hash='';location.reload()}catch{if(window.toast)toast('Could not clear storage — use Reset progress in the lesson menu.')}}};
+   actions.append(b);
+   const note=$('#ctaNote');if(note)note.textContent='Welcome back — Continue picks up where this browser left off. New student on a shared computer? Press “Not you? Start fresh”, or “🌱 I know nothing yet” below to open Lesson 1 without clearing anything.';
+  }
+ }
+ startFreshUI();setInterval(startFreshUI,2000);
+ /* “I know nothing yet” always opens Lesson 1, never resumes mid-course */
+ document.addEventListener('click',e=>{
+  const card=e.target.closest&&e.target.closest('[data-start="zero"]');
+  if(card){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   if(typeof goto==='function')goto(41);else location.hash='#lesson/41';}
+ },true);
+ /* 24. v53 One denominator: course progress first, no hopeless global % */
+ function oneDenominator(){
+  try{
+   if(typeof COURSES==='undefined'||typeof state==='undefined')return;
+   const c=COURSES[0];if(!c)return;
+   const done=c.ids.filter(id=>state.done.has(id)).length;
+   const pct=c.ids.length?Math.round(1000*done/c.ids.length)/10:0;
+   const pp=$('#progressPct');if(pp)pp.textContent=pct+'% of '+c.code;
+   const pt=$('#progressText');if(pt)pt.textContent=c.code+' '+c.title+': '+done+' of '+c.ids.length+' lessons complete. That is the number that matters — finish this course, then the next.';
+   const bar=$('#progressBar');if(bar)bar.style.width=pct+'%';
+   const pill=$('#xpPill');if(pill&&/%/.test(pill.textContent))pill.textContent=pill.textContent.replace(/·\s*[\d.]+%/,'· '+c.code+' '+done+'/'+c.ids.length);
+  }catch{}
+ }
+ oneDenominator();setInterval(oneDenominator,1500);
+ /* 25. v53 Scale reframed: first milestone, totals are a library not homework */
+ const cta=$('#ctaNote');
+ if(cta&&!$('#firstMilestone')){
+  const p=document.createElement('p');p.id='firstMilestone';p.className='muted';
+  p.innerHTML='<b>Your first milestone is small:</b> Lesson 1 today, then SA101 one lesson at a time. The big totals you may see (full catalog, 140-week pace, interview variations) are a library for later — <b>not</b> homework due now. Ignore them until SA101 is done.';
+  cta.after(p);
+ }
+ /* 26. v53 Beginner gating banners on later-stage pages */
+ const gates={
+  practiceSection:'🧭 Practice is for after a lesson: do Lesson 1 first, then come back. New here? ',
+  'dev-tools':'🧭 Practice tools assume you have done the matching lesson. New here? ',
+  'pro-tools':'🛠 Advanced practice — come back after SA101. Curious is fine, confused is not your fault. New here? ',
+  cheatSection:'⌨️ Cheat sheets are a reference, not a first lesson. Copy only commands you understand; ⚠ changes something. New here? ',
+  interviewSection:'💼 Interview prep is for later — you do not need this before Lesson 1. New here? ',
+  officialLabs:'🧪 Start with the free in-browser lesson labs. External labs below are tagged Free / account / paid. New here? ',
+  handsOnSection:'🧪 Hands-on labs need setup taught later. Week 1 needs only a browser. New here? '};
+ function gateBanners(){
+  Object.entries(gates).forEach(([id,text])=>{
+   const sec=document.getElementById(id);if(!sec||sec.querySelector(':scope > .beginner-gate'))return;
+   const p=document.createElement('p');p.className='muted beginner-gate';p.setAttribute('role','note');
+   p.innerHTML=esc(text)+'<a href="#lesson/41">Start Lesson 1 →</a>';
+   sec.prepend(p);});
+ }
+ gateBanners();new MutationObserver(()=>gateBanners()).observe(document.body,{childList:true,subtree:true});
+ /* 27. v53 Evidence cards: labelled, skippable, no packet-flow on non-network */
+ function evidenceLabel(){
+  try{
+   const l=LESSONS[state.lesson];if(!l||!l.conceptOnly)return;
+   const hero=$('#hero');if(hero&&!$('#evidenceNote')){
+    const p=document.createElement('p');p.id='evidenceNote';p.className='muted';
+    p.textContent='📇 Evidence card: a short judgement check, not a full lesson. Read it, answer the quick check, do the lab — or skip it and continue the animated lessons; you can return any time. New words are defined in the glossary.';
+    hero.append(p);}
+   const ft=$('#flowTitle');
+   if(ft&&/packet/i.test(ft.textContent)&&l.track!=='networking')ft.textContent='Step flow';
+  }catch{}
+ }
+ new MutationObserver(()=>evidenceLabel()).observe(document.body,{childList:true,subtree:true});
+ /* 28. v53 Week 1 VM project is explicitly optional */
+ setInterval(()=>{const d=$('#fullTimeDetail');if(!d)return;
+  d.querySelectorAll('p,li,h3,h4').forEach(el=>{
+   if(/disposable VM|isolated lab network|snapshot/i.test(el.textContent)&&!/optional/i.test(el.textContent)&&/WEEK 1 OF 140/.test(d.textContent))
+    el.textContent+=' (Optional later — skip in Week 1; browser-only path above is enough.)';});},1500);
 })();

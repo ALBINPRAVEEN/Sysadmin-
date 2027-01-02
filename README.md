@@ -192,15 +192,15 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix (v52)
+## Latest fix (v53)
 
-Zero-knowledge student journey: one clear home Start button with the
-other choices labelled honestly, core-path progress and the completion
-rule visible without expanding anything, start check reachable from
-home with an honest "I don't know yet" option, simulated-terminal
-preface with tap-to-insert commands, wrong-order feedback and
-practise-again that really re-arms, a browser/phone-only Week 1 path
-(no virtual machine needed), search that never overwrites newer
-typing, 20 first-week glossary words added (A-Z, with count), and
-cheat sheets corrected to 34 sheets / 351 entries with row-level
-search and copy buttons only on runnable commands.
+Zero-student blockers round 2: inherited browser progress now offers
+"Not you? Start fresh" up front and "I know nothing yet" always opens
+Lesson 1; one progress denominator (current course, e.g. SA101 x/46)
+instead of competing global totals; scale reframed as a small first
+milestone with catalog/140-week/interview totals labelled a later
+library; Week 1 VM project explicitly optional with the browser-only
+path first; glossary counter fixed; evidence cards labelled short,
+skippable judgement checks (no packet-flow heading off-network); and
+beginner off-ramp banners on Practice, Advanced, Cheat sheets, Labs
+and Interviews pointing back to Lesson 1.
