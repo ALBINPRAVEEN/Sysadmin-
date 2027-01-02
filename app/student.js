@@ -369,7 +369,8 @@
  }
 
  /* 34. v56 Zero mode: persistent, one path, advanced collapsed not locked */
- function zeroOn(){return store.get('zeroMode',state.done.size<5)===true}
+ function zeroOn(){return false} /* Zero mode removed 2027-01-02: everything shows for everyone */
+ try{store.set('zeroMode',false)}catch{}
  function foldSection(sec,label){
   if(!sec||sec.querySelector(':scope > details.zero-fold'))return;
   const keep=[...sec.children].filter(el=>el.classList.contains('beginner-gate')||el.id==='firstLabCard'||/^H[12]$/.test(el.tagName)||el.classList.contains('section-heading'));
@@ -381,12 +382,6 @@
  }
  function applyZero(){
   const on=zeroOn();document.body.classList.toggle('zero-mode',on);
-  const btn=$('#zeroModeBtn');
-  if(btn){btn.textContent=on?'Tap to show everything':'Tap for 🌱 Zero mode (simpler view)';
-   btn.setAttribute('aria-pressed',String(on));
-   btn.setAttribute('aria-label',on?'Zero mode is on. Tap to show everything.':'Show everything is on. Tap to turn on Zero mode, the simpler view.');}
-  const desc=$('#zeroModeDesc');
-  if(desc)desc.innerHTML=on?'<b>🌱 Zero mode is ON:</b> one clear next step (your next core lesson + glossary + safe lab), with advanced tools folded away until you want them. ':'<b>Show everything is ON:</b> all lessons, tools and advanced pages are visible. 🌱 Zero mode would fold advanced tools away and keep one clear next step. ';
   if(!on)return;
   const later='🌱 Later — open when you are ready (after SA101). Nothing is locked; tap to look.';
   ['pro-tools','interviewSection','practiceSection','dev-tools','cheatSection','checklistSection','handsOnSection','cloudSetup','mediaSection','certSection'].forEach(id=>foldSection(document.getElementById(id),later));
@@ -397,16 +392,6 @@
   $$('#pageHub .hub-card').forEach(a=>{const t=a.getAttribute('href')||'';
    if(/pro|interviews/.test(t)&&!/Later/.test(a.textContent)){const em=a.querySelector('em');if(em)em.textContent='Later, after SA101 →';}});
  }
- const welcomeCopy=$('.welcome-copy');
- if(welcomeCopy&&!$('#zeroModeBtn')){
-  const wrap=document.createElement('p');wrap.id='zeroModeWrap';wrap.className='muted';
-  const desc=document.createElement('span');desc.id='zeroModeDesc';wrap.append(desc);
-  const b=document.createElement('button');b.type='button';b.className='chip-btn';b.id='zeroModeBtn';
-  b.onclick=()=>{store.set('zeroMode',!zeroOn());location.reload();};
-  wrap.append(b);
-  const actions=$('.welcome-actions');if(actions)actions.before(wrap);else welcomeCopy.prepend(wrap);
- }
- if(store.get('zeroMode',null)===null)store.set('zeroMode',zeroOn());
  applyZero();
  window.addEventListener('hashchange',()=>setTimeout(applyZero,150));
  /* 35. v57 Zero leakage: Courses / Lessons / Practice stay beginner-safe */
@@ -562,7 +547,7 @@
  }
  function resetAndStartFresh(){
   if(!confirm('Reset and start fresh? This clears progress saved in this browser (someone else may have used this computer). Theme stays. Export a backup first if this progress is yours.'))return;
-  try{AcademyQuality.reset(localStorage);try{store.set('zeroMode',true)}catch{} location.hash='';location.reload();}
+  try{AcademyQuality.reset(localStorage);try{store.set('zeroMode',false)}catch{} location.hash='';location.reload();}
   catch{if(window.toast)toast('Could not clear storage — use Reset progress in the lesson menu.')}
  }
  function sharedNext(){

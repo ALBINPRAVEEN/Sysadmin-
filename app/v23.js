@@ -307,20 +307,11 @@
   const interview=document.querySelector('#interviewSection');
   if(interview)interview.before(labs);else home.append(labs);
 
-  /* Simple / All view toggle: beginners see less, nothing is removed. */
+  /* Simple view toggle removed 2027-01-02: everything shows for everyone. */
   const nav=document.querySelector('#quickNav');
   if(nav&&!document.querySelector('#simpleToggle')){
-   const b=document.createElement('button');b.type='button';b.id='simpleToggle';b.className='chip-btn';
-   const apply=simple=>{
-    document.body.classList.toggle('simple-home',simple);
-    b.textContent=simple?'Simple view: ON — tap to show everything':'Showing everything — tap for Simple view';
-    b.setAttribute('aria-label',simple?'Simple view is on. Tap to show everything.':'Showing everything. Tap for Simple view.');
-    b.setAttribute('aria-pressed',String(simple));
-    store.set('simple',simple)
-   };
-   let simple=true;try{const v=localStorage.getItem('sysadmin-academy-simple');if(v!==null)simple=JSON.parse(v)}catch{}
-   b.onclick=()=>apply(!document.body.classList.contains('simple-home'));
-   nav.append(b);apply(simple);
+   document.body.classList.remove('simple-home');
+   try{store.set('simple',false)}catch{}
    const links=[['#startHere','🌱 Start here'],['#cheatSection','⌨️ Cheat sheets'],['#checklistSection','✅ Checklists'],['#officialLabs','🧪 Official labs']];
    for(const [h,t] of links.reverse()){
     const a=document.createElement('a');a.href=h;a.textContent=t;

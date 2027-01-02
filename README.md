@@ -201,7 +201,13 @@ and are not covered by this licence.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest fix (v64)
+## Latest fix (v65)
+
+Removed the Zero mode and Simple view toggles: all lessons, tools and
+advanced pages now show for everyone, including anyone who had Zero
+mode or Simple view saved in their browser.
+
+## v64
 
 SEO and discoverability: canonical URL, Open Graph / Twitter cards with a
 share image, structured data (WebSite, Course, FAQ), static landing pages
