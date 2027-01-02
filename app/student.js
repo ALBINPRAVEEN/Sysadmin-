@@ -299,4 +299,92 @@
   d.querySelectorAll('p,li,h3,h4').forEach(el=>{
    if(/disposable VM|isolated lab network|snapshot/i.test(el.textContent)&&!/optional/i.test(el.textContent)&&/WEEK 1 OF 140/.test(d.textContent))
     el.textContent+=' (Optional later — skip in Week 1; browser-only path above is enough.)';});},1500);
+
+ /* 29. v55 Lesson banner: exactly what is left to complete THIS lesson */
+ function lessonBanner(){
+  try{
+   const hero=$('#hero');if(!hero||typeof LESSONS==='undefined'||typeof state==='undefined')return;
+   const l=LESSONS[state.lesson];if(!l)return;
+   let b=$('#lessonBanner');
+   if(!b){b=document.createElement('p');b.id='lessonBanner';b.className='muted';b.setAttribute('role','status');const meta=hero.querySelector('.hero-meta');if(meta)meta.after(b);else hero.append(b);}
+   const quiz=state.quizDone.has(l.id),lab=state.labDone.has(l.id),done=state.done.has(l.id);
+   const txt=done?'✅ Lesson complete — quick check and lab both done. Use Next below to continue in order.'
+    :'⏳ Not complete yet — still need: '+[!quiz&&'the quick check (1 question)',!lab&&'the safe in-browser lab'].filter(Boolean).join(' and ')+'. XP already earned stays yours.';
+   if(b.textContent!==txt)b.textContent=txt;
+  }catch{}
+ }
+ lessonBanner();setInterval(lessonBanner,1200);
+ /* 30. v55 Guided defaults: a new student always starts at SA101 Lesson 1 */
+ try{
+  if(!hasProgress()){
+   if(typeof store!=='undefined'){store.set('selectedCourse','SA101');store.set('programTerm',1);}
+   if(typeof selectedCourse!=='undefined'&&selectedCourse!=='SA101'){selectedCourse='SA101';}
+   if(typeof programTerm!=='undefined'&&programTerm!==1){programTerm=1;}
+   if(typeof renderProgram==='function')renderProgram();
+   const hf=$('#handsOnFilter');if(hf&&hf.value!=='all'&&!hasProgress())hf.value='all';
+  }
+ }catch{}
+ /* Guided rooms: beginner room first, advanced labelled, none pre-opened as homework */
+ const roomsCard=$('#roomsCard');
+ if(roomsCard&&!$('#roomsGate')){
+  const p=document.createElement('p');p.id='roomsGate';p.className='muted';
+  p.textContent='Optional extra practice — not part of completing this lesson. Beginners: finish SA101 first, then start with the Beginner room. Intermediate rooms can wait.';
+  const h=roomsCard.querySelector('h2');if(h)h.after(p);
+ }
+ /* 31. v55 Glossary: day-one words, correct count, plain-English search */
+ if(typeof GLOSSARY!=='undefined'){
+  const day1=[['File','One saved thing on a computer: a document, photo, song or program.'],
+  ['Folder','A container that holds files, like a drawer. Also called a directory.'],
+  ['Download','Copy something from the internet onto your device.'],
+  ['Upload','Send something from your device to the internet or another computer.'],
+  ['Account','Your personal sign-in for a service, usually a username or email plus a password.'],
+  ['Password','A secret word or phrase that proves an account is yours. Never share it.'],
+  ['App','A program you open to do a task, e.g. a browser or email app.'],
+  ['Wi-Fi','Wireless way for devices to join a local network without a cable.'],
+  ['Internet','The worldwide network connecting many smaller networks together.'],
+  ['Website','Pages you open in a browser at an address like example.com.']];
+  day1.forEach(e=>{if(!GLOSSARY.some(g=>g[0].toLowerCase()===e[0].toLowerCase()))GLOSSARY.push(e)});
+  const seenTerms=new Set();for(let i=GLOSSARY.length-1;i>=0;i--){const k=GLOSSARY[i][0].toLowerCase();if(seenTerms.has(k))GLOSSARY.splice(i,1);else seenTerms.add(k)}
+  GLOSSARY.sort((a,b)=>a[0].localeCompare(b[0]));
+  if(typeof renderGlossary==='function')renderGlossary();
+  const gs=$('#glossarySearch');
+  if(gs&&!gs.dataset.v55){gs.dataset.v55='1';
+   gs.addEventListener('input',()=>{const raw=gs.value.trim().toLowerCase();
+    const plain=raw.replace(/^(what is|what does|meaning of|define)\s+(a\s+|an\s+|the\s+)?/,'').replace(/\?$/,'');
+    if(plain&&plain!==raw){gs.value=plain;if(typeof renderGlossary==='function')renderGlossary();}});}
+  setInterval(()=>{const c=$('#glossaryCount');if(!c)return;
+   const items=$$('#glossaryList .glossary-item');
+   const q=($('#glossarySearch')?.value||'').trim();
+   if(!q&&items.length!==GLOSSARY.length&&typeof renderGlossary==='function'){renderGlossary();return;}
+   const txt=items.length?('Showing '+items.length+' of '+GLOSSARY.length+' words, A–Z.'+(q?' Clear the search to see all words.':' Search a word, like file, dns or ip.')):'No words match — try a shorter word, like file, dns or ip.';
+   if(c.textContent!==txt)c.textContent=txt;},800);
+ }
+ /* 32. v55 Labs order: free in-browser first, then free, account, paid last */
+ function labsOrder(){
+  const sec=$('#officialLabs');if(!sec||sec.dataset.v55order)return;
+  const cards=$$('#officialLabs .official-card');if(!cards.length)return;
+  sec.dataset.v55order='1';
+  const rank=c=>{const t=c.textContent.toLowerCase();
+   return /paid|subscription|check before paying/.test(t)?3:/account required|registration|sign up/.test(t)?2:1};
+  const parent=cards[0].parentElement;
+  [...cards].sort((a,b)=>rank(a)-rank(b)).forEach(c=>parent.append(c));
+  if(!$('#firstLabCard')){
+   const d=document.createElement('div');d.id='firstLabCard';d.className='official-card';
+   d.innerHTML='<h3>▶ Start here: your first lab (free, in this browser)</h3><p>No account, no download, nothing runs on your real computer. Lesson 1 has a safe simulated terminal with hints — about 10 minutes.</p><a href="#lesson/41">Open Lesson 1 and its lab →</a> <span class="chip-btn">🆓 Free · in-browser</span>';
+   parent.prepend(d);}
+ }
+ labsOrder();new MutationObserver(()=>labsOrder()).observe(document.body,{childList:true,subtree:true});
+ /* 33. v55 Overload: secondary home choices folded until wanted */
+ const plan=$('#planBox');
+ if(plan&&!plan.closest('details')&&!$('#planFold')){
+  const d=document.createElement('details');d.id='planFold';
+  const sum=document.createElement('summary');sum.textContent='Optional: build a study plan (goal + minutes per day) — skip this if you are new, Lesson 1 is enough today';
+  plan.before(d);d.append(sum);d.append(plan);
+ }
+ const statsBox=$('#homeStats');
+ if(statsBox&&!$('#statsFold')){
+  const d=document.createElement('details');d.id='statsFold';
+  const sum=document.createElement('summary');sum.textContent='Your numbers in detail (optional)';
+  statsBox.before(d);d.append(sum);d.append(statsBox);
+ }
 })();

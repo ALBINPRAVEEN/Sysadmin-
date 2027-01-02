@@ -192,12 +192,13 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix (v54)
+## Latest fix (v55)
 
-Home paints first: course and other subpage sections no longer flash
-on screen before routing runs — only the home welcome shows until the
-page router sets the current page. (Includes v53: "Not you? Start
-fresh" for inherited progress, "I know nothing yet" always opens
-Lesson 1, one course-level progress denominator, first-milestone
-scale framing, Week 1 VM optional, glossary counter fixed, evidence
-cards labelled skippable, beginner gating banners.)
+Lesson banner shows exactly what is left to complete the lesson
+(quick check and/or lab); new students default to SA101 Lesson 1
+with guided rooms labelled optional; glossary gained day-one words
+(file, folder, download, account, password…) with a correct
+"Showing N of N words" count and plain-English search; Labs now
+start with the free in-browser lab, then free, account-needed and
+paid labs in that order; home study-plan and detailed numbers are
+folded away so the first screen is one clear start.
