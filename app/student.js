@@ -130,7 +130,7 @@
   actions.after(p);
   const sc=document.createElement('button');sc.type='button';sc.className='chip-btn';sc.id='startCheckShortcut';
   sc.textContent='Not sure where to start? 10-question start check';
-  sc.onclick=()=>{const b=$('#placementBtn');if(b){b.scrollIntoView({block:'center'});b.click()}};
+  sc.onclick=()=>{const b=$('#placementBtn'),fold=$('#planFold');if(fold)fold.open=true;if(b){b.scrollIntoView({block:'center'});b.click()}};
   p.after(sc);}
  /* 17. v52 Progress visible: move core progress + rule out of collapsed details */
  setInterval(()=>{const focus=$('#todayFocus');if(!focus)return;
@@ -244,7 +244,7 @@
   if(pill&&pill.textContent!==txt)pill.textContent=txt;
   if(pill)pill.title='XP = points. '+c.code+' '+done+'/'+c.ids.length+' items reviewed or completed in this course.';
  }
- oneDenominator();setInterval(oneDenominator,500);
+ window.academyCourseProgress=oneDenominator;oneDenominator();setInterval(oneDenominator,500);
  /* 25. v53 Scale reframed: first milestone, totals are a library not homework */
  const cta=$('#ctaNote');
  if(cta&&!$('#firstMilestone')){
@@ -468,6 +468,7 @@
   const catSec=$('#catalogSection');
   if(catSec&&!$('#zeroContinueBtn')){
    const a=document.createElement('a');a.id='zeroContinueBtn';a.className='play-btn';a.href='#lesson/41';
+   a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();const n=nextCoreLesson();if(n.complete){goHome();navigateToSection($('#programSection'),{block:'start'});}else goto(n.id);};
    a.textContent='▶ Continue core path';
    const banner=$('#zeroLessonsBanner');if(banner)banner.after(a);else catSec.prepend(a);
   }

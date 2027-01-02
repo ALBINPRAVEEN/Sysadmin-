@@ -44,6 +44,12 @@ try{
  assert.equal(await page.locator('#searchInput').inputValue(),'what is a file');
  await page.locator('#searchInput').fill('');
  await page.locator('#homeBtn').click();
+ await page.locator('#startCheckShortcut').click();
+ await page.waitForFunction(()=>document.querySelectorAll('#placementOut input[value="-1"]').length===10);
+ for(const input of await page.locator('#placementOut input[value="-1"]').all())await input.check();
+ await page.locator('#placementScore').click();
+ assert.match(await page.locator('#placementOut').textContent(),/0\/10.*SA101/);
+ assert.equal(await page.evaluate(()=>state.done.size),0);
  await page.locator('#continueBtn').click();
  assert.match(await page.locator('#lessonTitle').textContent(),/Computers, operating systems/);
  assert.equal(await page.locator('#deepDive').isVisible(),true);
@@ -82,6 +88,7 @@ try{
  await page.locator('[data-page-link=lessons]').first().click();
  await page.waitForFunction(()=>document.querySelector('#zeroContinueBtn').getAttribute('href')==='#lesson/50');
  await page.locator('#zeroContinueBtn').click();
+ await page.waitForFunction(()=>state.lesson===50&&!document.body.classList.contains('home-mode'));
  assert.match(await page.locator('#lessonTitle').textContent(),/Hardware, peripherals/);
  await page.goto(base+'/#page/home');
  // Toggle explicitly before testing advanced tools, rather than filling hidden controls.
