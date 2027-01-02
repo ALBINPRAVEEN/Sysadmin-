@@ -16,9 +16,9 @@ try{
  await page.goto(base+'/#lesson/82');
  assert.match(await page.locator('#deepDive').textContent(),/Read this first — SQL basics/);
  await page.goto(base+'/#page/home');await page.locator('#continueBtn').waitFor();
- assert.equal(await page.evaluate(()=>LESSONS.length),1527);
+ assert.equal(await page.evaluate(()=>LESSONS.length),1558);
  // Fresh student: native choices must survive prior timer intervals and reloads.
- assert.equal(await page.locator('#zeroModeBtn').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#zeroModeBtn').count(),0);assert.equal(await page.evaluate(()=>document.body.classList.contains('zero-mode')),false);
  await page.locator('[data-page-link=courses]').first().click();
  await page.locator('[data-course=SA102]').click();
  await page.waitForTimeout(2800);
@@ -35,15 +35,15 @@ try{
  await page.reload();
  assert.equal(await page.locator('#termNav [data-term="2"]').getAttribute('aria-pressed'),'true');
  await page.locator('[data-page-link=lessons]').first().click();
- assert.match(await page.locator('#catalogCount').textContent(),/527 core items/);
+ assert.match(await page.locator('#catalogCount').textContent(),/1558 items/);
  await page.locator('#coreOnlyBtn').click();
  await page.waitForTimeout(2800);
- assert.equal(await page.locator('#coreOnlyBtn').getAttribute('aria-pressed'),'false');
- assert.match(await page.locator('#catalogCount').textContent(),/1527 items/);
+ assert.equal(await page.locator('#coreOnlyBtn').getAttribute('aria-pressed'),'true');
+ assert.match(await page.locator('#catalogCount').textContent(),/558 core items/);
  await page.locator('#catalogNext').click();
- assert.match(await page.locator('#catalogCount').textContent(),/25–48 of 1527/);
+ assert.match(await page.locator('#catalogCount').textContent(),/25–48 of 558/);
  await page.locator('#coreOnlyBtn').click();
- assert.match(await page.locator('#catalogCount').textContent(),/1–24 of 527 core items/);
+ assert.match(await page.locator('#catalogCount').textContent(),/1–24 of 1558 items/);
  await page.locator('#searchInput').fill('what is a file');
  await page.waitForFunction(()=>document.querySelector('#catalog').textContent.includes('Files, paths'));
  assert.equal(await page.locator('#searchInput').inputValue(),'what is a file');
@@ -91,16 +91,26 @@ try{
  await page.goto(base+'/#page/home');
  assert.match(await page.locator('#continueBtn').textContent(),/Hardware/);
  await page.locator('[data-page-link=lessons]').first().click();
- await page.waitForFunction(()=>document.querySelector('#zeroContinueBtn').getAttribute('href')==='#lesson/50');
- await page.locator('#zeroContinueBtn').click();
+ await page.goto(base+'/#lesson/50');
  await page.waitForFunction(()=>state.lesson===50&&!document.body.classList.contains('home-mode'));
  assert.match(await page.locator('#lessonTitle').textContent(),/Hardware, peripherals/);
  await page.goto(base+'/#page/home');
  // Toggle explicitly before testing advanced tools, rather than filling hidden controls.
- await page.locator('#zeroModeBtn').click();
- await page.waitForFunction(()=>document.querySelector('#zeroModeBtn')?.getAttribute('aria-pressed')==='false');
+ assert.equal(await page.locator('#zeroModeBtn').count(),0);
  await page.locator('#quickNav [data-page-link=pro]').waitFor({state:'visible'});
- console.log('PASS: reviewed vs mastery, resume, persistent mode switch, advanced tools revealed.');
+ console.log('PASS: reviewed vs mastery, resume, full interface available.');
+ // Download and on-device AI contract, with a mock model (no vendor download).
+ await page.goto(base+'/#lesson/1527');
+ await page.locator('#studyToolsLesson summary').click();
+ const dl=page.waitForEvent('download');await page.locator('#studyDownload').click();const file=await dl;
+ assert.equal(file.suggestedFilename(),'lesson-1527-revision.md');assert.match(await readFile(await file.path(),'utf8'),/Entra ID/);
+ await page.evaluate(()=>{Object.defineProperty(window,'LanguageModel',{configurable:true,value:{availability:async()=> 'available',create:async()=>({prompt:async text=>{window.lastStudyPrompt=text;return 'Mock local explanation';},destroy(){}})}})});
+ await page.locator('#studyToolsLesson summary').click();await page.locator('#studyToolsLesson summary').click();
+ await page.locator('#studyAI').click();await page.waitForFunction(()=>document.querySelector('#studyResult').textContent.includes('Mock local explanation'));
+ assert.match(await page.evaluate(()=>window.lastStudyPrompt),/Entra ID/);
+ await page.goto(base+'/#lesson/1528');assert.equal(await page.locator('#studyResult').textContent(),'');
+ await page.goto(base+'/#page/cheat');const pdl=page.waitForEvent('download');await page.locator('#downloadPack').click();const packFile=await pdl;assert.match(await readFile(await packFile.path(),'utf8'),/Microsoft 365/);
+ console.log('PASS: lesson and topic notes downloads, mocked local AI and navigation reset.');
  // Deep links and all pages, search, curriculum links.
  for(const route of ['home','courses','lessons','practice','pro','cheat','labs','interviews']){
   await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);
@@ -224,10 +234,10 @@ try{
   assert.ok(result.every(r=>r.rendered&&r.visual&&r.rejected&&r.accepted&&r.lab),JSON.stringify(result.filter(r=>!r.rendered||!r.visual||!r.rejected||!r.accepted||!r.lab)));
   visited+=result.length;commands+=result.reduce((n,r)=>n+r.commands,0);steps+=result.reduce((n,r)=>n+r.steps,0);
  }
- assert.equal(visited,1527);
- assert.deepEqual(await page.evaluate(()=>[state.done.size,state.quizDone.size,state.labDone.size,xp()]),[1527,1527,1527,76350]);
+ assert.equal(visited,1558);
+ assert.deepEqual(await page.evaluate(()=>[state.done.size,state.quizDone.size,state.labDone.size,xp()]),[1558,1558,1558,77900]);
  assert.equal(await page.locator('#progressPct').textContent(),'100%');
- assert.equal(await page.evaluate(()=>AcademyQuality.snapshot(localStorage).values.done.length),1527);
+ assert.equal(await page.evaluate(()=>AcademyQuality.snapshot(localStorage).values.done.length),1558);
  console.log('PASS: all',visited,'lessons,',steps,'diagram steps,',commands,'lab commands; wrong and right quiz answers, progress and XP.');
  assert.deepEqual(errors,[],'browser exceptions');
  console.log('PASS: onboarding, all major routes, search, subnet, builder persistence, identity policy, backup, reset, theme, and responsive layouts.');

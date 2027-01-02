@@ -4,7 +4,7 @@ process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const ctx=vm.createContext({});
 vm.runInContext(fs.readFileSync('app/quality.js','utf8')+'\n globalThis.quality=AcademyQuality;',ctx);
 const lessons=fs.readFileSync('courses/core/lessons.js','utf8'),curriculum=fs.readFileSync('courses/core/curriculum.js','utf8'),app=fs.readFileSync('app/app.js','utf8'),experience=fs.readFileSync('app/experience.js','utf8');
-const expansion=['courses/core/accuracy.js','courses/specialist/expansion.js','courses/specialist/pack-foundations.js','courses/specialist/pack-windows.js','courses/specialist/pack-network.js','courses/specialist/pack-security.js','courses/specialist/pack-platforms.js','courses/specialist/expansion-integrate.js','courses/practice/practice.js','courses/practice/practice-integrate.js','courses/college.js','app/v20-data.js','app/v23.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+const expansion=['courses/core/accuracy.js','courses/specialist/expansion.js','courses/specialist/pack-foundations.js','courses/specialist/pack-windows.js','courses/specialist/pack-network.js','courses/specialist/pack-security.js','courses/specialist/pack-platforms.js','courses/specialist/expansion-integrate.js','courses/practice/practice.js','courses/practice/practice-integrate.js','courses/college.js','app/v20-data.js','app/v23.js','courses/enterprise.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 const term=app.slice(app.indexOf('const TERM_OUTPUT='),app.indexOf('function renderCmdGuide'));
 const commandSetup=experience.slice(experience.indexOf('const commands='),experience.indexOf('const originalOpen='));
 vm.runInContext(lessons+'\n'+curriculum+'\n'+expansion+'\n'+term+'\n'+commandSetup+'\n'+fs.readFileSync('diagrams/concepts.js','utf8')+'\n globalThis.result={LESSONS,TRACKS,LEARNING_ORDER,PREREQ,TERM_OUTPUT,CONCEPT_MODELS,EXPANSION_GROUPS,PRACTICE_SERIES,PRACTICE_GROUPS,COURSES,COURSE_BY_ID,lessonById};',ctx);
@@ -56,7 +56,7 @@ console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realL
 const html=fs.readFileSync('index.html','utf8');
 const worker=fs.readFileSync('sw.js','utf8');
 const cached=vm.runInNewContext(worker.slice(0,worker.indexOf('self.addEventListener'))+'\nASSETS');
-assert.ok(html.indexOf('app/deep.js?v=63')<html.indexOf('app/experience.js?v=63'),'Detailed reading must load before initial lesson routing');
+assert.ok(html.indexOf('app/deep.js?v=67')<html.indexOf('app/experience.js?v=67'),'Detailed reading must load before initial lesson routing');
 const localRefs=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.includes('://'));
 for(const url of localRefs){assert.ok(cached.includes(url),'Missing offline asset: '+url);}
 for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing static asset: '+url);}
@@ -146,7 +146,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v63')&&html.includes('?v=63')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v67')&&html.includes('?v=67')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -236,7 +236,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=63')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v63'),'v47 cache');
+ assert.ok(html2.includes('?v=67')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v67'),'v47 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -250,7 +250,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  for(const l of L){assert.ok(l.summary&&l.concepts.length>=3&&l.steps.length>=3&&l.onJob&&l.mistake&&l.lab.goal.length,'detailed source data '+l.id)}
  assert.ok(fs.readFileSync('diagrams/concepts.js','utf8').includes('Teach me step by step'),'unique concept teacher walkthrough');
  assert.ok(!fs.readFileSync('diagrams/concepts.js','utf8').includes('l.evidence,l.interpretation'),'concept diagram no answer leak');
- console.log('PASS: v41 detailed content on every lesson (1527) and course (22), no answer leaks.');
+ console.log('PASS: v41 detailed content on every lesson (1558) and course (22), no answer leaks.');
 }
 
 /* v42 live content/routing/diagram/grammar/duplication/sequencing fixes */
@@ -320,7 +320,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const app6=fs.readFileSync('app/app.js','utf8'),html6=fs.readFileSync('index.html','utf8'),
   pages6=fs.readFileSync('app/pages.js','utf8'),v20ui=fs.readFileSync('app/v20-ui.js','utf8'),
   devCss6=fs.readFileSync('assets/dev.css','utf8'),sw6=fs.readFileSync('sw.js','utf8');
- assert.ok(sw6.includes('sysadmin-academy-v63')&&html6.includes('?v=63'),'v47 cache/assets');
+ assert.ok(sw6.includes('sysadmin-academy-v67')&&html6.includes('?v=67'),'v47 cache/assets');
  assert.ok(app6.includes('syncPlayControls')&&app6.includes('↺ REPLAY')&&app6.includes('▶ RESUME'),'v47 end/resume controls');
  assert.ok(app6.includes('animToastShown')&&app6.includes('function hideToast'),'v47 toast once + cleared on navigation');
  assert.ok(!app6.includes('star-total')&&!html6.includes('active-chip'),'v47 duplicate badges removed');
@@ -377,9 +377,9 @@ if(process.argv.includes('--export-review')){
  console.log('PASS: v55 lesson banner, guided SA101 defaults, glossary day-one words/count, labs free-first order, home overload folded.');}
 
 {const st=fs.readFileSync('app/student.js','utf8'),q=fs.readFileSync('app/quality.js','utf8');
- for(const needle of ['zeroModeBtn','Zero mode','zero-fold','Later — open when you are ready','Optional later: guided rooms','store.set(\'zeroMode\''])assert.ok(st.includes(needle),'v56 '+needle);
+ for(const needle of ['Zero mode','zero-fold','Later — open when you are ready','Optional later: guided rooms','store.set(\'zeroMode\''])assert.ok(st.includes(needle),'v56 '+needle);
  assert.ok(q.includes("'zeroMode'"),'v56 zeroMode preference persisted/exported');
- console.log('PASS: v56 persistent Zero mode, advanced sections folded, lesson optional folded, core-only default.');
+ assert.ok(st.includes('function zeroOn(){return false}')); assert.ok(!html.includes('id="zeroModeBtn"'));console.log('PASS: removed Zero mode stays disabled even for existing users.');
 {const st=fs.readFileSync('app/student.js','utf8');
  for(const needle of ['35. v57 Zero leakage','zeroCourseBanner','zeroLessonsBanner','zeroPracticeBanner','core path</b> is the default'])assert.ok(st.includes(needle),'v57 '+needle);
  console.log('PASS: v57 Courses/Lessons/Practice zero leakage fixed.');}
@@ -421,3 +421,13 @@ if(process.argv.includes('--export-review')){
  }
  console.log('PASS: 1,400 explicitly labeled case records, IPv6/TCP lab context, source-sensitive exceptions and six scripting-specific quizzes.');
 }
+
+vm.runInContext(fs.readFileSync('app/study-tools.js','utf8')+'\n globalThis.studyPacks=ENTERPRISE_PACKS;',ctx);
+assert.equal(L.length,1558);assert.equal(ctx.studyPacks.length,9);
+assert.equal(L.filter(l=>!l.practiceOnly).length,558);
+const enterprise=L.filter(l=>l.enterprise);assert.equal(enterprise.length,31);
+for(const l of enterprise){assert.ok(l.id>=1527&&l.steps.length===4&&l.lab.goal.length===2&&l.enterprise.accept.length>=2);assert.ok(l.lab.outputs.every(x=>x.includes('SIMULATED CASE RECORD')));assert.ok(ctx.AcademyStudy.notes(l).includes(l.title));assert.ok(ctx.AcademyStudy.prompt(l,'simple').includes(l.title));}
+for(const p of ctx.studyPacks){assert.ok(p.ids.length>=3);assert.ok(ctx.AcademyStudy.packNotes(p).includes(p.title));}
+for(const c of ctx.result.COURSES)assert.ok(ctx.AcademyStudy.courseNotes(c).includes(c.code));
+for(const l of L)assert.ok(ctx.AcademyStudy.notes(l).includes(l.title));
+console.log('PASS: 31 enterprise lessons, nine packs, all 22 course downloads, lesson note and prompt generators.');

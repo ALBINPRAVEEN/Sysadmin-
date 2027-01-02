@@ -42,7 +42,7 @@ what happens there. The animation follows the chosen example; actual network top
 
 | | |
 |---|---|
-| **127** animated lessons | OSI, networking, DHCP/DNS/TCP/HTTPS, Windows & AD, Linux, PowerShell, security, cloud, enterprise job lessons |
+| **158** animated lessons | OSI, networking, DHCP/DNS/TCP/HTTPS, Windows & AD, Linux, PowerShell, security, cloud, enterprise job lessons |
 | **400** specialist evidence cards | Focused real-world cases with evidence, interpretation and a lab |
 | **1,000** practice drills | Independently verified calculation and command exercises |
 | **22** courses | One beginner → advanced journey, prerequisites always in order |
@@ -191,17 +191,21 @@ and are not covered by this licence.
 
 ![Sysadmin Academy on phone](docs/screenshots/phone.svg)
 
-## Where the 1,527 items live in the code
+## Where the 1,558 items live in the code
 
 | Items | Count | Source files |
 |---|---|---|
-| Animated lessons | 127 | `courses/core/lessons.js` (41) + `courses/core/curriculum.js` (42) + `courses/college.js` job lessons (7) + `app/v20-data.js` advanced labs/job/script/capstones (37) |
+| Animated lessons | 158 | `courses/core/lessons.js` (41) + `courses/core/curriculum.js` (42) + `courses/college.js` job lessons (7) + `app/v20-data.js` advanced labs/job/script/capstone + `courses/enterprise.js` (31)s (37) |
 | Evidence cards | 400 | 20 modules × 20 topics in `courses/specialist/pack-*.js`, built by `courses/specialist/expansion.js` + `expansion-integrate.js` |
 | Practice drills | 1,000 | 50 series × 20 generated cases in `courses/practice/practice.js`, built by `courses/practice/practice-integrate.js` |
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
-| Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
+| Diagrams | 1,558 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest fix (v65)
+## Latest development (v67)
+
+31 source-linked enterprise lessons in nine packs, covering Microsoft 365/Entra/Intune, infrastructure automation, virtualization, private access, resilience, monitoring, ITSM, security and documentation. Download Markdown notes from every lesson or course, and topic cheat sheets. Optional browser-local AI works only on supported devices; its outputs require verification. Offline study guides remain available without AI. No API key or automatic prompt submission to a remote AI provider.
+
+## v65
 
 Removed the Zero mode and Simple view toggles: all lessons, tools and
 advanced pages now show for everyone, including anyone who had Zero

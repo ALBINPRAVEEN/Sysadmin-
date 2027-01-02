@@ -13,7 +13,7 @@
  const cat=$('#catalogSection');
  if(cat&&!$('#coreFirstNote')){
   const note=document.createElement('p');note.id='coreFirstNote';note.className='muted';
-  note.innerHTML='<b>New here?</b> Follow the <b>Core path</b> first (animated lessons + evidence cards = 527 concepts). <b>Practice drills</b> (1,000) are optional repetition — do them after the core lesson, not instead of it. Search results show core lessons first.';
+  note.innerHTML='<b>New here?</b> Follow the <b>Core path</b> first (animated lessons + evidence cards = 558 concepts). <b>Practice drills</b> (1,000) are optional repetition — do them after the core lesson, not instead of it. Search results show core lessons first.';
   const controls=cat.querySelector('.catalog-controls');if(controls)controls.before(note);else cat.append(note);
  }
  /* Catalog sorting and filtering happen before pagination in renderHome. */
