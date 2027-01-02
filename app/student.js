@@ -428,4 +428,50 @@
  }
  applyZero();setInterval(applyZero,2500);
  window.addEventListener('hashchange',()=>setTimeout(applyZero,150));
+ /* 35. v57 Zero leakage: Courses / Lessons / Practice stay beginner-safe */
+ function zeroLeakage(){
+  if(!zeroOn())return;
+  /* Courses: never inherit SA102/CCNA-style defaults in Zero mode */
+  try{
+   let changed=false;
+   if(typeof selectedCourse!=='undefined'&&selectedCourse!=='SA101'){selectedCourse='SA101';changed=true}
+   if(typeof programTerm!=='undefined'&&programTerm!==1){programTerm=1;changed=true}
+   if(changed){try{store.set('selectedCourse','SA101');store.set('programTerm',1)}catch{}
+    if(typeof renderProgram==='function')renderProgram();}
+  }catch{}
+  /* Courses: 140-week scale + roadmap folded; SA101 is the one path */
+  foldSection($('#fullTimeSection'),'🌱 Later (optional): the 140-week pace plan — ignore the big numbers for now. SA101 below is your path.');
+  foldSection($('#roadmapSection'),'🌱 Later: the full roadmap map — one course at a time is enough.');
+  const prog=$('#programSection');
+  if(prog&&!$('#zeroCourseBanner')){
+   const p=document.createElement('p');p.id='zeroCourseBanner';p.className='muted beginner-gate';
+   p.innerHTML='🌱 <b>Zero mode:</b> your course is <b>SA101</b>, in order, starting at <a href="#lesson/41">Lesson 1</a>. Every other course, level and certification is for later — nothing below is due now.';
+   const h=prog.querySelector('.section-heading');if(h)h.after(p);else prog.prepend(p);
+  }
+  /* Lessons: core-only is the default view, count says so, filters folded */
+  const catSec=$('#catalogSection');
+  if(catSec&&!$('#zeroLessonsBanner')){
+   const p=document.createElement('p');p.id='zeroLessonsBanner';p.className='muted beginner-gate';
+   p.innerHTML='🌱 <b>Zero mode:</b> showing the <b>core path first</b> — optional drills are hidden. Start at <a href="#lesson/41">Lesson 1</a> and use Next; search any word (try “file” or “dns”). Evidence cards are short optional checks between lessons.';
+   const note=$('#coreFirstNote');if(note)note.before(p);else catSec.prepend(p);
+  }
+  const cc=$('#catalogCount');
+  if(cc&&/of 1,?527 items/.test(cc.textContent)&&!($('#catalogSearch')?.value||'').trim())
+   cc.textContent=cc.textContent.replace(/of 1,?527 items/,'of the core path (optional drills hidden in Zero mode)');
+  /* Practice: no weak-topic verdict / subnet-first before foundations */
+  $$('#dev-tools *, #practiceSection *').forEach(el=>{
+   if(el.children.length===0&&/weakest topic|weak topic/i.test(el.textContent||'')&&typeof state!=='undefined'&&state.done.size<5
+      &&!/not enough|after a few/i.test(el.textContent))
+    el.textContent='Weak-topic review: not enough lessons yet — finish a few SA101 lessons first, then this can spot patterns honestly.';
+  });
+  const dev=$('#dev-tools');
+  if(dev&&!$('#zeroPracticeBanner')){
+   const p=document.createElement('p');p.id='zeroPracticeBanner';p.className='muted beginner-gate';
+   p.innerHTML='🌱 <b>Zero mode:</b> practice follows lessons, never replaces them. Do <a href="#lesson/41">Lesson 1</a> first; subnet calculators, tickets and interview mocks below are folded away until after SA101.';
+   dev.prepend(p);
+  }
+ }
+ zeroLeakage();setInterval(zeroLeakage,2500);
+ window.addEventListener('hashchange',()=>setTimeout(zeroLeakage,200));
+
 })();

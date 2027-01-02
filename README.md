@@ -191,13 +191,6 @@ ask first.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
+## Latest fix (v57)
 
-## Latest fix (v56)
-
-Persistent 🌱 Zero mode (on for new students, tap to show
-everything): home keeps one clear next step, advanced practice,
-interviews, practice tools, cheat sheets and external labs are
-folded under "Later — open when you are ready" (nothing locked),
-guided rooms and packet-inspector detail fold under "Optional
-later" in lessons, Lessons defaults to the core path with drills
-hidden, and progress shows one course denominator.
+Zero-mode leakage fixed on Courses, Lessons and Practice: SA101 is always the default course in Zero mode (no inherited SA102), the 140-week plan and full roadmap are folded away, Lessons defaults to the core path with optional drills hidden and an honest count, and Practice gives no weak-topic verdict before a few SA101 lessons are done. Nothing is locked — tap to open anything.
