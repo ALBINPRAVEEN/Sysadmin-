@@ -201,7 +201,11 @@ and are not covered by this licence.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,558 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest development (v69)
+## Latest development (v70)
+
+Initial navigation now keeps the home and lesson surfaces hidden until the requested route is ready; direct links, fresh visits, and slow loads show a neutral loading state rather than flashing the wrong page.
+
+## v69
 
 Expanded reference library: 558 original plain-English definitions, hundreds of searchable linked specialist topic summaries, contextual glossary on every lesson, topic filters, pagination, and downloadable Markdown. 46 cheat sheets (425 entries), including practical enterprise diagnostics and safety caveats; outdated or misleading command descriptions corrected.
 

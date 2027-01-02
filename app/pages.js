@@ -18,7 +18,7 @@ var GUIDES={
  lessons:{learn:['Every one of the 1,558 items, searchable by topic','Plain-English glossary for words you meet in lessons','Animated diagrams that travel slowly, hop by hop'],order:['Search a topic, open the animated lesson first','Read the evidence cards for judgement','Finish with drills until the calculation is automatic'],outcome:'Find and understand any single topic in minutes.'},
  practice:{learn:['500 ticket scenarios: diagnose like a real support desk','Command playground and an example network topology builder','Subnet calculator, interview mock and weak-topic review'],order:['Explain like a beginner on any lesson you found hard','Do 5 tickets a day, evidence before fixing','Review weak topics weekly until they turn green'],outcome:'Hands-on confidence, not just reading.'},
  pro:{learn:['Packet capture reading, AD/Entra sign-in decisions','Log analysis and config validation with real patterns','Incident game and timed cert exam simulator, 100+ items each'],order:['Packet viewer first: see what really travelled','Then identity and logs: who, what, when','Finish with the exam simulator under time'],outcome:'Professional troubleshooting under pressure.'},
- cheat:{learn:['34 cheat sheets, 351 commands and facts you will reuse weekly','Checklists for real jobs: joiners, backups, incidents','Search, copy, download or print any sheet'],order:['Keep this page open while you do labs','Copy a command only when you understand it','Print the sheets for your desk'],outcome:'Fast, correct recall on the job.'},
+ cheat:{learn:['46 cheat sheets, 425 commands and facts you will reuse weekly','Checklists for real jobs: joiners, backups, incidents','Search, copy, download or print any sheet'],order:['Keep this page open while you do labs','Copy a command only when you understand it','Print the sheets for your desk'],outcome:'Fast, correct recall on the job.'},
  labs:{learn:['12 official vendor labs (Cisco, Microsoft and more)','Real lab setup guides for home and cloud','Hands-on exercises and walkthroughs in order'],order:['Set up one small lab first, not five','Break it on purpose, then fix it','Write down what you did — that is your portfolio'],outcome:'Real systems you built and can explain.'},
  interviews:{learn:['60 curated interview cases with model answers','1,000 generated variations for each of 8 job roles','Beginner, intermediate and advanced levels with filters'],order:['Pick your target role and filter to Beginner','Say answers out loud in 60–90 seconds','Use the mock mode timer before real interviews'],outcome:'Calm, structured answers with evidence.'}
 };
@@ -193,6 +193,9 @@ function init(){
     var c=$('#catalogSection');if(c)setTimeout(function(){c.scrollIntoView({block:'start'})},60);}
   },true);}
  if(!routeFromHash())applyVisibility();
+ /* Never reveal either surface before the initial route has resolved. */
+ var loading=$('#startupStatus');if(loading)loading.hidden=true;
+ document.body.classList.remove('academy-boot');measureSticky();
  /* sections are injected by other scripts; re-apply a few times */
  [300,900,2000].forEach(function(ms){setTimeout(function(){ensureIds();buildHub();installPageNav();applyVisibility()},ms)});
 }
