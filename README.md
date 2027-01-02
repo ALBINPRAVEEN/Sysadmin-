@@ -198,3 +198,7 @@ Shared computers are safe: if this browser already has saved progress, Home name
 ## v61 student regression fixes
 
 Zero mode recommends a core path without overriding selected courses or filters. Drill filters and counts apply before pagination. Reviewed items and mastered lessons are distinguished; progress, preferences and existing lesson IDs are preserved. Mode changes reload safely, and the next core item skips optional drills.
+
+## v62 mobile header stability
+
+The sticky header stays the same size while scrolling. Use Minimize header or Show to change it manually; your choice is remembered. The quick navigation follows the actual header height, including on narrow screens.

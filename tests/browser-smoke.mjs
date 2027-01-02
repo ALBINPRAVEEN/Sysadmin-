@@ -133,6 +133,50 @@ try{
   await page.locator('#continueBtn').click();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'lesson overflow '+width);
  }
+ // Mobile header regression: normal motion, scroll down/up, and manual
+ // collapse/expand without layout feedback or navigation overlap.
+ const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+ const phone=await mobile.newPage();
+ phone.on('pageerror',e=>errors.push(e.message));
+ await phone.goto(base+'/#page/home');
+ await phone.locator('#hdrMinBtn').waitFor();
+ for(const width of [320,390,680,720]){
+  await phone.setViewportSize({width,height:844});
+  await phone.goto(base+'/#page/lessons');
+  await phone.waitForFunction(()=>document.body.dataset.page==='lessons');
+  for(const minimized of [false,true]){
+   if((await phone.locator('#hdrMinBtn').getAttribute('aria-expanded'))===String(minimized))await phone.locator('#hdrMinBtn').click();
+   await phone.waitForFunction(min=>document.body.classList.contains('hdr-min')===min,minimized);
+   await phone.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await phone.waitForTimeout(100);
+   const h=await phone.locator('.topbar').evaluate(el=>el.offsetHeight);
+   for(const y of [180,400,780,760,900,450,250,40,0]){
+    await phone.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),y);
+    await phone.waitForTimeout(70);
+    const result=await phone.evaluate(()=>{
+     const bar=document.querySelector('.topbar'),nav=document.querySelector('#quickNav');
+     return {height:bar.offsetHeight,old:document.body.classList.contains('sticky-min'),min:document.body.classList.contains('hdr-min'),gap:nav.getBoundingClientRect().top-bar.getBoundingClientRect().bottom,y:scrollY};
+    });
+    assert.equal(result.height,h,'header height changed during scroll at '+width+'px');
+    assert.equal(result.old,false,'scroll triggered old automatic collapse');
+    assert.equal(result.min,minimized,'manual preference changed on scroll');
+    if(result.y>180)assert.ok(Math.abs(result.gap)<=2,'sticky navigation overlap/gap: '+JSON.stringify(result));
+   }
+  }
+ }
+ await phone.reload();
+ assert.equal(await phone.locator('#hdrMinBtn').getAttribute('aria-expanded'),'false','manual compact preference persists');
+ await phone.locator('#hdrMinBtn').click();
+ assert.equal(await phone.locator('#hdrMinBtn').getAttribute('aria-expanded'),'true');
+ await phone.goto(base+'/#lesson/41');
+ const lessonHeaderHeight=await phone.locator('.topbar').evaluate(el=>el.offsetHeight);
+ for(const y of [220,500,800,400,100,0]){
+  await phone.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),y);
+  await phone.waitForTimeout(70);
+  assert.equal(await phone.locator('.topbar').evaluate(el=>el.offsetHeight),lessonHeaderHeight,'lesson header changed on scroll');
+ }
+ await mobile.close();
+ console.log('PASS: mobile sticky header does not change height on scroll at 320/390/680/720px; manual toggle, persistence, lesson scroll and navigation alignment.');
  // Exercise the actual download/import UI, including the version 21 storage schema.
  await page.locator('[data-privacy]:visible').first().click();
  const downloadPromise=page.waitForEvent('download');
