@@ -192,13 +192,12 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix (v55)
+## Latest fix (v56)
 
-Lesson banner shows exactly what is left to complete the lesson
-(quick check and/or lab); new students default to SA101 Lesson 1
-with guided rooms labelled optional; glossary gained day-one words
-(file, folder, download, account, password…) with a correct
-"Showing N of N words" count and plain-English search; Labs now
-start with the free in-browser lab, then free, account-needed and
-paid labs in that order; home study-plan and detailed numbers are
-folded away so the first screen is one clear start.
+Persistent 🌱 Zero mode (on for new students, tap to show
+everything): home keeps one clear next step, advanced practice,
+interviews, practice tools, cheat sheets and external labs are
+folded under "Later — open when you are ready" (nothing locked),
+guided rooms and packet-inspector detail fold under "Optional
+later" in lessons, Lessons defaults to the core path with drills
+hidden, and progress shows one course denominator.

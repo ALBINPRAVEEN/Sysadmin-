@@ -119,7 +119,7 @@
   const core=LESSONS.filter(l=>!l.practiceOnly),drills=LESSONS.filter(l=>l.practiceOnly);
   const cd=core.filter(l=>state.done.has(l.id)).length,dd=drills.filter(l=>state.done.has(l.id)).length;
   const pct=core.length?Math.round(1000*cd/core.length)/10:0;
-  el.textContent='🌱 Core path: '+cd+' / '+core.length+' concepts complete ('+pct+'%). Optional practice drills: '+dd+' / '+drills.length+' — repetition only, never required to move on.';
+  el.textContent='🌱 Your course progress is the number at the top (SA101 first). Optional drills done: '+dd+' — repetition only, never required to move on.';
  }
  coreProgress();setInterval(coreProgress,3000);
  /* 15. Nav: mark the page you are on */
@@ -387,4 +387,45 @@
   const sum=document.createElement('summary');sum.textContent='Your numbers in detail (optional)';
   statsBox.before(d);d.append(sum);d.append(statsBox);
  }
+
+ /* 34. v56 Zero mode: persistent, one path, advanced collapsed not locked */
+ function zeroOn(){try{const v=typeof store!=='undefined'?store.get('zeroMode',null):null;return v===null?!hasProgress()|| (typeof state!=='undefined'&&state.done.size<5):v===true}catch{return true}}
+ function foldSection(sec,label){
+  if(!sec||sec.querySelector(':scope > details.zero-fold'))return;
+  const keep=[...sec.children].filter(el=>el.classList.contains('beginner-gate')||el.id==='firstLabCard'||/^H[12]$/.test(el.tagName)||el.classList.contains('section-heading'));
+  const rest=[...sec.children].filter(el=>!keep.includes(el));
+  if(!rest.length)return;
+  const d=document.createElement('details');d.className='zero-fold';
+  const sum=document.createElement('summary');sum.textContent=label;d.append(sum);
+  sec.append(d);rest.forEach(el=>d.append(el));
+ }
+ function applyZero(){
+  const on=zeroOn();document.body.classList.toggle('zero-mode',on);
+  const btn=$('#zeroModeBtn');
+  if(btn){btn.textContent=on?'🌱 Zero mode: ON — only the next step is front and centre (tap to show everything)':'Show everything mode: ON (tap for 🌱 Zero mode)';
+   btn.setAttribute('aria-pressed',String(on));}
+  if(!on){$$('details.zero-fold').forEach(d=>{d.open=true});return;}
+  const later='🌱 Later — open when you are ready (after SA101). Nothing is locked; tap to look.';
+  ['pro-tools','interviewSection','practiceSection','dev-tools','cheatSection','checklistSection','handsOnSection','cloudSetup','mediaSection','certSection'].forEach(id=>foldSection(document.getElementById(id),later));
+  foldSection($('#officialLabs'),'🌱 External labs are for later — your first lab above is free and in this browser. Tap to see external labs.');
+  foldSection($('#roomsCard'),'✅ Done with the core lesson? Optional later: guided rooms (not required)');
+  foldSection($('#packetCard'),'Optional later: packet inspector detail (not required for this lesson)');
+  /* Lessons default to core path in zero mode */
+  $$('#catalog .catalog-item').forEach(el=>{if(/practice drill/i.test(el.textContent))el.style.display='none'});
+  const co=$('#coreOnlyBtn');if(co&&co.getAttribute('aria-pressed')!=='true'){co.setAttribute('aria-pressed','true');co.textContent='Show optional drills too';}
+  /* Hub: later pages labelled later */
+  $$('#pageHub .hub-card').forEach(a=>{const t=a.getAttribute('href')||'';
+   if(/pro|interviews/.test(t)&&!/Later/.test(a.textContent)){const em=a.querySelector('em');if(em)em.textContent='Later, after SA101 →';}});
+ }
+ const welcomeCopy=$('.welcome-copy');
+ if(welcomeCopy&&!$('#zeroModeBtn')){
+  const wrap=document.createElement('p');wrap.id='zeroModeWrap';wrap.className='muted';
+  wrap.innerHTML='<b>🌱 Zero mode</b> keeps one clear next step (your next core lesson + glossary + safe lab) and folds advanced tools away until you want them. ';
+  const b=document.createElement('button');b.type='button';b.className='chip-btn';b.id='zeroModeBtn';
+  b.onclick=()=>{const next=!zeroOn();try{store.set('zeroMode',next)}catch{} if(next)applyZero();else location.reload();};
+  wrap.append(b);
+  const actions=$('.welcome-actions');if(actions)actions.before(wrap);else welcomeCopy.prepend(wrap);
+ }
+ applyZero();setInterval(applyZero,2500);
+ window.addEventListener('hashchange',()=>setTimeout(applyZero,150));
 })();

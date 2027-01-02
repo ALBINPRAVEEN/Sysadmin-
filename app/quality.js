@@ -2,7 +2,7 @@
 // Shared pure calculations and versioned progress operations. No network calls.
 const AcademyQuality=(()=>{
  const PREFIX='sysadmin-academy-', VERSION=21;
- const preferences=['theme','pace','packetMotion','simple','hdrMin'];
+ const preferences=['theme','pace','packetMotion','simple','hdrMin','zeroMode'];
  const progress=['done','bookmarks','quiz','lab','rooms','lesson','room','programTerm','selectedCourse','courseAssessment','capstoneChecks','caseProgress','interviewPractice','interviewScores','fulltimeWeekV2','fulltimeEvidenceV2','certChecks','review','goal','paceMinutes','placement','handsOnCourse','checklists','builderSolved','builderChallenge'];
  const keys=[...progress,...preferences], legacy=['fulltimeEvidence'];
  const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -28,7 +28,7 @@ const AcademyQuality=(()=>{
   if(k==='fulltimeWeekV2')return check(v,int(v,1,140));
   if(k==='paceMinutes')return check(v,[15,30,45,60,90].includes(v));
   if(k==='theme')return check(v,['light','dark'].includes(v));
-  if(['packetMotion','simple','hdrMin'].includes(k))return check(v,typeof v==='boolean');
+  if(['packetMotion','simple','hdrMin','zeroMode'].includes(k))return check(v,typeof v==='boolean');
   if(k==='pace')return check(v,typeof v==='string'&&/^\d+$/.test(v)&&Number(v)>=100&&Number(v)<=60000);
   if(k==='selectedCourse')return check(v,courseCode(v));
   if(k==='handsOnCourse')return check(v,v==='all'||courseCode(v));

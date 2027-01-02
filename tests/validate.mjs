@@ -56,7 +56,7 @@ console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realL
 const html=fs.readFileSync('index.html','utf8');
 const worker=fs.readFileSync('sw.js','utf8');
 const cached=vm.runInNewContext(worker.slice(0,worker.indexOf('self.addEventListener'))+'\nASSETS');
-assert.ok(html.indexOf('app/deep.js?v=55')<html.indexOf('app/experience.js?v=55'),'Detailed reading must load before initial lesson routing');
+assert.ok(html.indexOf('app/deep.js?v=56')<html.indexOf('app/experience.js?v=56'),'Detailed reading must load before initial lesson routing');
 const localRefs=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.includes('://'));
 for(const url of localRefs){assert.ok(cached.includes(url),'Missing offline asset: '+url);}
 for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing static asset: '+url);}
@@ -146,7 +146,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v55')&&html.includes('?v=55')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v56')&&html.includes('?v=56')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -236,7 +236,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=55')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v55'),'v47 cache');
+ assert.ok(html2.includes('?v=56')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v56'),'v47 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -320,7 +320,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const app6=fs.readFileSync('app/app.js','utf8'),html6=fs.readFileSync('index.html','utf8'),
   pages6=fs.readFileSync('app/pages.js','utf8'),v20ui=fs.readFileSync('app/v20-ui.js','utf8'),
   devCss6=fs.readFileSync('assets/dev.css','utf8'),sw6=fs.readFileSync('sw.js','utf8');
- assert.ok(sw6.includes('sysadmin-academy-v55')&&html6.includes('?v=55'),'v47 cache/assets');
+ assert.ok(sw6.includes('sysadmin-academy-v56')&&html6.includes('?v=56'),'v47 cache/assets');
  assert.ok(app6.includes('syncPlayControls')&&app6.includes('↺ REPLAY')&&app6.includes('▶ RESUME'),'v47 end/resume controls');
  assert.ok(app6.includes('animToastShown')&&app6.includes('function hideToast'),'v47 toast once + cleared on navigation');
  assert.ok(!app6.includes('star-total')&&!html6.includes('active-chip'),'v47 duplicate badges removed');
@@ -375,3 +375,8 @@ if(process.argv.includes('--export-review')){
 {const st=fs.readFileSync('app/student.js','utf8');
  for(const needle of ['lessonBanner','Not complete yet','selectedCourse','SA101','roomsGate','firstLabCard','planFold','statsFold','Showing ','File','Folder'])assert.ok(st.includes(needle),'v55 '+needle);
  console.log('PASS: v55 lesson banner, guided SA101 defaults, glossary day-one words/count, labs free-first order, home overload folded.');}
+
+{const st=fs.readFileSync('app/student.js','utf8'),q=fs.readFileSync('app/quality.js','utf8');
+ for(const needle of ['zeroModeBtn','Zero mode','zero-fold','Later — open when you are ready','Optional later: guided rooms','store.set(\'zeroMode\''])assert.ok(st.includes(needle),'v56 '+needle);
+ assert.ok(q.includes("'zeroMode'"),'v56 zeroMode preference persisted/exported');
+ console.log('PASS: v56 persistent Zero mode, advanced sections folded, lesson optional folded, core-only default.');}
