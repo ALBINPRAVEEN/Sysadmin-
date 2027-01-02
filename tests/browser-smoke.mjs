@@ -111,6 +111,35 @@ try{
  await page.goto(base+'/#lesson/1528');assert.equal(await page.locator('#studyResult').textContent(),'');
  await page.goto(base+'/#page/cheat');const pdl=page.waitForEvent('download');await page.locator('#downloadPack').click();const packFile=await pdl;assert.match(await readFile(await packFile.path(),'utf8'),/Microsoft 365/);
  console.log('PASS: lesson and topic notes downloads, mocked local AI and navigation reset.');
+ // Reference library: plain-English questions, topic filters and pagination.
+ await page.goto(base+'/#page/lessons');
+ const g=page.locator('#glossarySearch');
+ await g.fill('what does DHCP stand for?');
+ assert.match(await page.locator('#glossaryList .glossary-item').first().textContent(),/DHCP.*Dynamic Host Configuration Protocol/s);
+ await g.fill('');
+ await page.locator('#glossaryCategory').selectOption('Linux and scripting');
+ assert.match(await page.locator('#glossaryCount').textContent(),/Showing 1–48 of/);
+ await page.locator('#glossaryNext').click();
+ assert.match(await page.locator('#glossaryCount').textContent(),/Showing 49–/);
+ await page.locator('#glossaryPrev').click();
+ assert.match(await page.locator('#glossaryCount').textContent(),/Showing 1–48 of/);
+ await page.locator('#glossaryCategory').selectOption('');
+ const gdl=page.waitForEvent('download');await page.locator('#glossaryDownload').click();const gf=await gdl;
+ assert.equal(gf.suggestedFilename(),'sysadmin-glossary.md');assert.match(await readFile(await gf.path(),'utf8'),/Recovery point objective/);
+ await page.goto(base+'/#lesson/1527');await page.locator('#lessonWords summary').click();
+ assert.ok(await page.locator('#lessonWordList .glossary-item').count()>0);
+ assert.match(await page.locator('#lessonWordList').textContent(),/Entra ID/);
+ await page.goto(base+'/#page/cheat');
+ assert.equal(await page.locator('#cheatSection .cheat-card').count(),46);
+ assert.equal(await page.locator('#cheatSection .cheat-row').count(),425);
+ await page.locator('#cheatSearch').fill('prometheus rate');
+ assert.ok(await page.locator('#cheatSection .cheat-card:visible').count()>0);
+ assert.match(await page.locator('#cheatCount').textContent(),/matching entries/);
+ await page.locator('#cheatSearch').fill('');
+ const cdl=page.waitForEvent('download');await page.locator('#cheatDownload').click();const cf=await cdl;
+ assert.match(await readFile(await cf.path(),'utf8'),/Get-MessageTraceV2/);
+ console.log('PASS: plain-language glossary lookup, categories, pagination, contextual definitions, and expanded searchable downloadable cheat sheets.');
+
  // Deep links and all pages, search, curriculum links.
  for(const route of ['home','courses','lessons','practice','pro','cheat','labs','interviews']){
   await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);

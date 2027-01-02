@@ -187,3 +187,6 @@ body.simple-home:not([data-page="home"]) #mediaSection:not([hidden]){display:blo
 #glossarySection,#catalogSection{scroll-margin-top:calc(var(--sticky-h,150px) + 8px)}
 
 .study-panel summary{cursor:pointer;font-weight:700}.study-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.study-grid>div,.study-panel{min-width:0}.study-grid label,.study-panel label{display:block;margin:12px 0 6px}.study-grid select,.study-panel select{display:block;max-width:100%;width:100%;margin-bottom:10px}.study-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.study-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-family:inherit;line-height:1.6}.study-panel pre:empty{display:none}
+
+.reference-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}.reference-controls input,.reference-controls select{max-width:100%;min-width:0}.reference-lesson-link{display:block;margin-top:8px}.glossary-item small{display:block;margin-top:8px}.glossary-item{overflow-wrap:anywhere;min-width:0}#lessonWordList{margin-top:14px}#glossaryList{margin-bottom:12px}
+@media(max-width:600px){.reference-controls label{width:100%}.reference-controls input,.reference-controls select{width:100%}}

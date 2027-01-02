@@ -31,7 +31,7 @@ try{
   const isLight=await page.locator('body').evaluate(b=>b.classList.contains('light'));
   if(isLight!==(theme==='light'))await page.locator('#themeBtn').click();
   for(const route of routes){await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);await scan(theme+':'+route)}
-  for(const id of [...samples,...await page.evaluate(()=>ENTERPRISE_PACKS.map(p=>p.ids[0]))]){await page.goto(base+'/#lesson/'+id);await page.locator('#deepDive h3').waitFor();if(id>=1527){await page.locator('#studyToolsLesson summary').click();await page.locator('#enterpriseProject summary').click()}await scan(theme+':lesson-'+id)}
+  for(const id of [...samples,...await page.evaluate(()=>ENTERPRISE_PACKS.map(p=>p.ids[0]))]){await page.goto(base+'/#lesson/'+id);await page.locator('#deepDive h3').waitFor();if(id>=1527){await page.locator('#lessonWords summary').click();await page.locator('#studyToolsLesson summary').click();await page.locator('#enterpriseProject summary').click()}await scan(theme+':lesson-'+id)}
  }
  await page.setViewportSize({width:390,height:844});
  for(const theme of ['light','dark']){
