@@ -128,21 +128,21 @@ fullPath(14,[
  S(4,5,'5 · Resolver answers','The resolver returns the address and TTL. (The web server node stands for the remote endpoint in this simplified path.)'),
  S(5,0,'6 · Answer returns','The DNS answer travels back Internet → Firewall → Router → Switch → Client.'),
  S(0,5,'7 · TCP SYN','Now the browser opens TCP to the server on port 443 — again through switch, router, firewall and Internet, hop by hop.'),
- S(5,0,'8 · SYN-ACK returns','The server acknowledges and supplies its initial sequence number; the reply retraces the path.'),
+ S(5,0,'8 · SYN-ACK returns','The server acknowledges and supplies its initial sequence number; the reply may follow a different route.'),
  S(0,5,'9 · ACK + TLS ClientHello','TCP established. TLS offers versions, cipher suites, SNI hostname and a key share.'),
  S(5,0,'10 · Certificate + Finished','Server sends its certificate chain; the browser verifies name, expiry and trust to a root CA.'),
  S(0,5,'11 · Encrypted HTTP request','After Finished, the HTTP request travels inside TLS encryption.'),
- S(5,0,'12 · Encrypted response','The page returns encrypted; the browser decrypts and renders. No hop was skipped in either direction.')],
- 'HTTPS in order: DNS first, then TCP, then TLS, then HTTP — every packet through Client → Switch → Router → Firewall → Internet → Server and back.');
+ S(5,0,'12 · Encrypted response','The page returns encrypted; the browser decrypts and renders. The illustrated path is one possibility; actual return routing may differ.')],
+ 'Illustrative fresh HTTPS over TCP/TLS without cached DNS or session resumption: DNS, then TCP, then TLS, then HTTP; routing may differ in each direction.');
 fullPath(8,[
  S(0,0,'1 · Link-local + DAD','The client creates a link-local fe80:: address and checks nobody else uses it (Duplicate Address Detection).'),
  S(0,1,'2 · Router solicitation','The client asks local routers to advertise prefixes. The switch forwards this multicast inside the LAN.'),
  S(1,0,'3 · Router advertisement','The router advertises the prefix and default-router lifetime back through the switch.'),
- S(0,0,'4 · SLAAC','The client builds a global IPv6 address from the advertised prefix and checks it for duplicates.'),
+ S(0,0,'4 · SLAAC','If a suitable autonomous prefix with nonzero valid lifetime is advertised, the client can form an address and perform Duplicate Address Detection.'),
  S(0,1,'5 · Neighbour solicitation','To reach the gateway, ICMPv6 asks: who has the gateway address? (IPv6 replacement for ARP.)'),
  S(1,0,'6 · Neighbour advertisement','The gateway replies with its link-layer address.'),
  S(0,5,'7 · IPv6 traffic to server','Off-link traffic goes Client → Switch → Router → Firewall → Internet → Server, exactly like IPv4. No NAT is needed for ordinary IPv6.'),
- S(5,0,'8 · Reply returns','The server replies along the reverse path. Do not block ICMPv6 — IPv6 needs it to work.')],
+ S(5,0,'8 · Reply returns','The reply may return by a different route. Permit required ICMPv6 control messages according to policy.')],
  'IPv6 setup happens on the local link (switch + router), then traffic follows the full path Client → Switch → Router → Firewall → Internet → Server.');
 fullPath(52,[
  S(0,1,'1 · Echo request leaves','Ping sends an ICMP echo request. It travels Client → Switch → Router → Firewall → Internet → Server.'),

@@ -24,6 +24,7 @@ jobs:
       - run: node tests/validate.mjs
       - run: node tests/quality.mjs
       - run: python3 tests/verify-practice.py
+      - run: python3 tests/verify-technical.py
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
