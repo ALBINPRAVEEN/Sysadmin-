@@ -56,7 +56,7 @@ console.log('PASS:',ctx.realLabs.HANDS_ON.length,'real lab guides and',ctx.realL
 const html=fs.readFileSync('index.html','utf8');
 const worker=fs.readFileSync('sw.js','utf8');
 const cached=vm.runInNewContext(worker.slice(0,worker.indexOf('self.addEventListener'))+'\nASSETS');
-assert.ok(html.indexOf('app/deep.js?v=62')<html.indexOf('app/experience.js?v=62'),'Detailed reading must load before initial lesson routing');
+assert.ok(html.indexOf('app/deep.js?v=63')<html.indexOf('app/experience.js?v=63'),'Detailed reading must load before initial lesson routing');
 const localRefs=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(url=>!url.includes('://'));
 for(const url of localRefs){assert.ok(cached.includes(url),'Missing offline asset: '+url);}
 for(const url of cached){assert.ok(fs.existsSync(url.split('?')[0]),'Missing static asset: '+url);}
@@ -146,7 +146,7 @@ const uiSrc=fs.readFileSync('app/v20-ui.js','utf8');
 assert.ok(appSrc.includes('📦 PACKET')&&appSrc.includes('Packet travelling:'),'big labelled packet + travel label');
 assert.ok(cssSrc.includes('.packet{background:linear-gradient(180deg,#ffe066,#ffb703)')&&cssSrc.includes('min-width:118px'),'big amber packet style');
 assert.ok(uiSrc.includes('● MOVING ')&&cssSrc.includes('.concept-dot{width:auto'),'big concept workflow marker');
-assert.ok(worker.includes('sysadmin-academy-v62')&&html.includes('?v=62')&&html.includes('app/dev.js'),'v41 cache/assets');
+assert.ok(worker.includes('sysadmin-academy-v63')&&html.includes('?v=63')&&html.includes('app/dev.js'),'v41 cache/assets');
 console.log('PASS: v21 big travelling packet/marker on network, sequence, step and concept workflows.');
 
 /* v22: OS reduced-motion must NOT teleport the packet (Albin DHCP screenshot:
@@ -236,7 +236,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const badCmds=['ping gateway','eventlog','dsregcmd','openssl','traceroute','arp','top'];
  for(const l of L)for(const g of l.lab.goal)assert.ok(!badCmds.includes(g.toLowerCase()),'invalid lab command '+g+' lesson '+l.id);
  assert.ok(app2.includes('21 graded assessments + capstone checklist'),'roadmap counts explained');
- assert.ok(html2.includes('?v=62')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v62'),'v47 cache');
+ assert.ok(html2.includes('?v=63')&&fs.readFileSync('sw.js','utf8').includes('sysadmin-academy-v63'),'v47 cache');
  console.log('PASS: v40 prod live bug fixes (search count, leaks, scroll, controls, packet copy, valid labs, roadmap counts).');
 }
 
@@ -320,7 +320,7 @@ console.log('PASS: v38 subpages + v40 fixes + unique topic diagrams (no generic 
  const app6=fs.readFileSync('app/app.js','utf8'),html6=fs.readFileSync('index.html','utf8'),
   pages6=fs.readFileSync('app/pages.js','utf8'),v20ui=fs.readFileSync('app/v20-ui.js','utf8'),
   devCss6=fs.readFileSync('assets/dev.css','utf8'),sw6=fs.readFileSync('sw.js','utf8');
- assert.ok(sw6.includes('sysadmin-academy-v62')&&html6.includes('?v=62'),'v47 cache/assets');
+ assert.ok(sw6.includes('sysadmin-academy-v63')&&html6.includes('?v=63'),'v47 cache/assets');
  assert.ok(app6.includes('syncPlayControls')&&app6.includes('↺ REPLAY')&&app6.includes('▶ RESUME'),'v47 end/resume controls');
  assert.ok(app6.includes('animToastShown')&&app6.includes('function hideToast'),'v47 toast once + cleared on navigation');
  assert.ok(!app6.includes('star-total')&&!html6.includes('active-chip'),'v47 duplicate badges removed');
@@ -396,3 +396,28 @@ if(process.argv.includes('--export-review')){
  for(const needle of ['38. v60 Shared','sharedNextCard','nextCoreLesson','Continue next lesson','Reset progress &amp; start fresh','data-page-link="pro"','zeroHidden','resetAndStartFresh'])assert.ok(st.includes(needle),'v60 '+needle);
  assert.ok((st.match(/if\(cn&&fresh\)/g)||[]).length===1,'v60 oneDenominator fresh bug fixed');
  console.log('PASS: v60 shared computer card, one next lesson, advanced hidden in Zero mode, clear reset.');}
+
+// Technical review regressions: distinguish case inputs from captured command output.
+{
+ const cards=L.filter(l=>l.conceptOnly);
+ assert.equal(cards.length,1400);
+ for(const l of cards){
+  assert.ok(l.lab.output.startsWith('SIMULATED CASE RECORD — not command output.'),l.id+' must distinguish case facts from command output');
+  assert.ok(l.lab.output.includes(l.evidence),l.id+' labeled case evidence');
+  assert.ok(!/read.only command shows information and changes nothing/i.test(l.lab.teach.join(' ')),l.id+' unsupported safety guarantee');
+  if(l.practiceKey==='ipv6-subnets'||/IPv6/i.test(l.title))assert.ok(!l.nodes.some(n=>/broadcast address/i.test(n[0])),l.id+' IPv6 has no broadcast');
+ }
+ assert.ok(L[8].lab.goal.every(c=>c.startsWith('ip -6')||c.startsWith('ping -6')));
+ assert.ok(L[8].steps[7].detail.includes('different route'));
+ for(const id of [4,13])assert.equal(L[id].lab.goal[0],'Get-NetTCPConnection -State Listen');
+ assert.ok(L[16].steps[0].detail.includes('does not match'));
+ assert.ok(L[407].principle.includes('28.0.0'));
+ assert.ok(L[463].principle.includes('SQLite')&&L[464].principle.includes('PRAGMA foreign_keys'));
+ assert.ok(L[1515].concepts.join(' ').includes('not a complete inventory'));
+ for(let id=1518;id<=1523;id++){
+  const l=L[id];assert.ok(!l.quiz.opts[l.quiz.a].startsWith('Topic:'),l.title);
+  assert.equal(l.lab.outputs.length,l.lab.goal.length);
+  assert.ok(l.lab.outputs.every(o=>o.startsWith('Illustrative simulator output')));
+ }
+ console.log('PASS: 1,400 explicitly labeled case records, IPv6/TCP lab context, source-sensitive exceptions and six scripting-specific quizzes.');
+}

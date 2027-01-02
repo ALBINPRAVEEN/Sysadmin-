@@ -107,37 +107,10 @@ const TOPIC_CMD=[
  [/subnet|ipv4|address/i,'bash','ip -brief addr show eth0']
 ];
 function outputFor(l,cmd){
- const ev=l.evidence||'';
- const tool=cmd.split(' ')[0].toLowerCase();
- const head={
-  ip:'2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    inet 192.168.1.42/24 brd 192.168.1.255 scope global dynamic eth0',
-  ss:'Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\ntcp   LISTEN 0      4096       0.0.0.0:22          0.0.0.0:*',
-  dig:';; ANSWER SECTION:\nexample.com.  300  IN  A  203.0.113.10\n;; (203.0.113.10 is a documentation example address)',
-  ping:'64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=0.8 ms\n64 bytes from 192.168.1.1: icmp_seq=2 ttl=64 time=0.9 ms',
-  ping6:'64 bytes from fe80::1: icmp_seq=1 ttl=64 time=0.7 ms',
-  curl:'HTTP/1.1 200 OK\nContent-Type: text/html\n(simulated lab service)',
-  kubectl:'NAME        READY   STATUS    RESTARTS   AGE\nweb-7d9f    1/1     Running   0          2h',
-  docker:'CONTAINER ID  IMAGE         STATUS       PORTS\n2a1b          nginx:alpine  Up 2 hours   127.0.0.1:8080->80/tcp',
-  restic:'ID        Time                 Host        Tags        Paths\n9f3a21c4  2027-01-01 02:00:00  academy-lab             /srv/data',
-  systemctl:'● app.service - Academy App\n   Active: active (running)\n   Main PID: 1234 (app)',
-  journalctl:'Jan 01 09:00:01 academy-lab app[1234]: started\nJan 01 09:00:02 academy-lab app[1234]: listening on 8080',
-  'get-winevent':'TimeCreated  Id  Message\n-----------  --  -------\nToday        4624  An account was successfully logged on.',
-  'get-service':'Status  Name\nRunning Spooler\nRunning WinDefend',
-  'get-mguser':'DisplayName  UserPrincipalName      AccountEnabled\nLab User     learner@example.com    True',
-  show:'VLAN Name        Status    Ports\n1    default     active    Gi0/1, Gi0/2\n10   users       active    Gi0/3',
-  select:'id | name\n---+--------\n 1 | laptop-01\n(1 row, simulated)',
-  stat:'  File: notes.txt\n  Size: 512        Blocks: 8\nAccess: (0640/-rw-r-----)  Uid: (1000/learner)  Gid: (1000/learner)',
-  lsblk:'NAME   FSTYPE SIZE MOUNTPOINTS\nsda    ext4    80G /\nsdb    ext4   200G /srv',
-  df:'Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        80G   42G   35G  55% /',
-  free:'               total        used        free      available\nMem:            15Gi       6.2Gi       2.1Gi        8.1Gi',
-  ps:'USER  PID %CPU %MEM STAT COMMAND\nlearner 1234  2.1  1.0 S    app',
-  git:'## main...origin/main\n(nothing to commit, working tree clean)',
-  terraform:'Plan: 0 to add, 0 to change, 0 to destroy. (simulated)',
-  ansible:'lab01 | SUCCESS => { "ping": "pong" } (simulated)',
-  openssl:'Protocol: TLSv1.3\nVerify return code: 0 (ok) (simulated lab certificate)',
-  ssh:'debug1: Connecting to lab01.example.test port 22\ndebug1: Connection established. (simulated — no real connection)'
- }[tool]||'Simulated read-only output from the fictional lab machine.';
- return head+(ev?'\n\nEvidence to interpret: '+ev:'')+'\n\nRead the output, decide what it proves, then answer the quick check.';
+ // These are case records, not captured stdout. A command must not appear
+ // to have produced invented data (e.g. an MX query returning an A record).
+ return 'SIMULATED CASE RECORD — not command output.\n\nGiven case evidence: '+(l.evidence||'No command-specific capture is provided. Review the lesson scenario and its stated inputs.')+
+  '\n\nUse the case facts and lesson rule to reason about the result. A real command may return different data, errors, or no output.';
 }
 const cmdCount={};
 for(const l of LESSONS){
@@ -161,7 +134,7 @@ for(const l of LESSONS){
   cmdCount[cmd]=(cmdCount[cmd]||0)+1;
   l.lab.goal=[cmd];
   l.lab.output=outputFor(l,cmd);
-  const toolKey=cmd.split(' ')[0].toLowerCase();const teachText=(typeof TOOL_TEACH!=='undefined'&&TOOL_TEACH[toolKey])||'This read-only command shows information and changes nothing. Read every line before answering.';l.lab.teach=[teachText];
+  l.lab.teach=['Related command syntax in the simulator; the case evidence is supplied separately. On a real system, check the platform, permissions, prerequisites and possible effects first.'];
  }
 }
 /* SSH / IPv6 / email / Entra lab-skill alignment for core lessons */
@@ -206,7 +179,7 @@ let nextId=LESSONS.length;
 function addLesson(course,track,level,title,mins,summary,concepts,nodes,steps,onJob,mistake,goal,teach,outputs,quiz,prereq,source,advanced){
  const l=L(track,level,title,mins,summary,concepts,steps,onJob,mistake,
   {title:/^Get-|^Test-|^Connect-/.test(goal[0])?'powershell':/^show /.test(goal[0])?'cisco':'bash',
-   prompt:'Advanced practical lab (simulated, safe): read the command guide first, run each command in order, and use the output as evidence. In a real lab, do the same steps on disposable systems and record before/after state.',
+   prompt:'Simulated practical lab: practise the command syntax in order. Case records are hypothetical, not captured stdout. For real execution, use authorized disposable systems, verify platform and prerequisites, and check command effects before running.',
    goal,teach,outputs,output:outputs[0],hint:'Start with the first command in the guide above the terminal.'},quiz);
  l.id=nextId++;l.nodes=nodes;l.source=source;l.course=course;if(advanced)l.advancedLab=true;
  LESSONS.push(l);PREREQ[l.id]=prereq;
@@ -249,12 +222,12 @@ for(const g of EXPANSION_GROUPS){
    'Deliverable: a ticket-grade record with symptom, scope, evidence, root cause, fix, verification and prevention.'],
   NN('Symptom|reported','Evidence|read-only checks','Decision|smallest safe change','Verify|prove + document'),
   [SS(0,1,'Baseline','Record current state and scope: who is affected, since when, what changed recently.'),
-   SS(1,1,'Gather evidence','Run the lab commands in order. Each output must prove or rule out one hypothesis.'),
+   SS(1,1,'Gather evidence','Run the lab commands in order. Use the supplied scenario to form a hypothesis. On a real system, capture and interpret actual results.'),
    SS(1,2,'Decide','Choose the smallest reversible change that fits the evidence. State the rollback first.'),
    SS(2,3,'Verify and document','Prove the fix from the user side, watch for side effects, then write the record.')],
   'This is the difference between a technician and an engineer: reproducible evidence and a safe change.',
   'Changing three things at once, then not knowing which one fixed (or broke) it.',
-  goal,goal.map(c=>'Read-only evidence command: '+c+' — run it, read every line, note what it proves.'),
+  goal,goal.map(c=>'Related diagnostic syntax: '+c+' — confirm the platform, permissions and expected effects before any real execution.'),
   goal.map(c=>outputFor({evidence:scenario},c)),
   QQ('In this lab, what must exist before you make any change?',
    ['A baseline, a hypothesis, and a rollback plan','A reboot scheduled first','Admin rights for every user','A replacement device on order'],0,
@@ -331,9 +304,9 @@ const JOB=[
 for(const [course,track,title,mins,summary,concepts,goal,quiz,prereq,source] of JOB){
  addLesson(course,track,'Intermediate',title,mins,summary,concepts,
   NN('Request|user or alert','Check|evidence first','Act|smallest safe step','Verify|prove + record'),
-  [SS(0,1,'Understand','Restate the goal and scope in plain words.'),SS(1,1,'Evidence','Run the read-only checks; note what each proves.'),SS(1,2,'Act','Smallest safe, reversible step.'),SS(2,3,'Verify','Prove from the user side and record it.')],
+  [SS(0,1,'Understand','Restate the goal and scope in plain words.'),SS(1,1,'Evidence','Review the case evidence and practise related syntax; check actual results separately in a real lab.'),SS(1,2,'Act','Smallest safe, reversible step.'),SS(2,3,'Verify','Prove from the user side and record it.')],
   'Enterprise work is judged on evidence, safety and communication — not speed alone.',
-  'Skipping verification and closing on hope.',goal,goal.map(c=>'Read-only check: '+c),
+  'Skipping verification and closing on hope.',goal,goal.map(c=>'Related command: '+c+' — check platform and effects before running outside this simulator.'),
   goal.map(c=>outputFor({evidence:summary},c)),quiz,prereq,source,false);
 }
 /* Real scripting course content for SA204 */
@@ -350,7 +323,7 @@ for(const [title,goal,concept] of SCRIPT){
   [concept,'Teach first: read the command guide, predict the output, then run it. Prediction is where learning happens.',
    'Enterprise rule: scripts are code — versioned, reviewed, logged, least-privilege, and safe to re-run (idempotent) where possible.'],
   NN('You|write + predict','Shell|runs safely','Output|evidence','Ticket|attach + explain'),
-  [SS(0,1,'Predict','Say what you expect before running anything.'),SS(1,1,'Run read-only','Run the lab commands; compare with your prediction.'),SS(1,2,'Explain','Explain every difference between prediction and output.'),SS(2,3,'Record','Save output as ticket evidence.')],
+  [SS(0,1,'Predict','Say what you expect before running anything.'),SS(1,1,'Practise syntax','Run in the simulator; compare with your prediction.'),SS(1,2,'Explain','Explain the expected result and distinguish sample data from actual command output.'),SS(2,3,'Record','In a real lab, save actual output as ticket evidence; mark simulated examples as such.')],
   'Automation multiplies both skill and mistakes. Preview, log and verify.',
   'Running an untested script against production because it worked once on your PC.',
   goal,goal.map(c=>'Command: '+c+' — predict first, then run.'),goal.map(c=>outputFor({evidence:concept},c)),
@@ -404,7 +377,7 @@ const TOPIC_ACTORS=[
  [/local account/i,[['This PC','sign-in screen'],['Local account database','SAM on this computer'],['.\\labuser','local account'],['Local groups','rights on this PC only']]],
  [/domain account|active directory|domain controller|kerberos/i,[['Workstation','domain-joined PC'],['Domain controller','AD DS + Kerberos'],['Domain account','one identity, many PCs'],['Group Policy','settings from the domain']]],
  [/entra|conditional access|mfa|multi-factor|password/i,[['User','signs in'],['Entra ID','identity + MFA'],['Conditional Access','allow / block / step-up'],['Cloud app','least-privilege access']]],
- [/intune|autopilot|compliance|enrol/i,[['Device','Windows / macOS / phone'],['Intune','policies + apps + updates'],['Compliance check','encryption + OS version'],['Access decision','compliant or blocked']]],
+ [/intune|autopilot|compliance|enrol/i,[['Device','Windows / macOS / phone'],['Intune','policies + apps + updates'],['Compliance check','encryption + OS version'],['Access decision','depends on applied policy']]],
  [/group policy|gpo/i,[['AD / Intune','policy source'],['OU / device group','who it targets'],['Windows device','applies settings'],['gpresult','proof of what applied']]],
  [/exchange|mailbox|outlook|spf|dkim|dmarc|mail flow/i,[['Sender','composes mail'],['Exchange Online','mailbox + transport'],['SPF / DKIM / DMARC','sender authentication'],['Recipient mailbox','delivered or quarantined']]],
  [/teams|sharepoint|onedrive/i,[['User','opens the app'],['Microsoft 365','identity + licence'],['Team / site','shared files + chat'],['Permissions','who can see what']]],
@@ -415,31 +388,34 @@ const TOPIC_ACTORS=[
  [/dns|name resolution/i,[['Client','asks for a name'],['DNS resolver','cache + forwarding'],['Authoritative zone','the record owner'],['IP address','answer used to connect']]],
  [/dhcp|lease|scope|relay|helper/i,[['Client','broadcasts Discover'],['Switch / relay','forwards to server'],['DHCP server','scope of leases'],['Lease','IP + gateway + DNS']]],
  [/vlan|trunk|802\.1q|switch/i,[['Access port','one VLAN, untagged'],['Switch','forwards by MAC + VLAN'],['Trunk port','tagged VLANs'],['Router / SVI','between VLANs']]],
- [/wi-?fi|wireless|ssid|roaming|channel/i,[['Client radio','associates to SSID'],['Access point','airtime + channel'],['Controller / LAN','wired side'],['Roaming','move AP without dropping']]],
+ [/wi-?fi|wireless|ssid|roaming|channel/i,[['Client radio','associates to SSID'],['Access point','airtime + channel'],['Controller / LAN','wired side'],['Roaming','may interrupt traffic']]],
  [/firewall|acl|security group|nsg/i,[['Source','who is connecting'],['Firewall rules','allow / deny by port'],['Destination service','the protected app'],['Logs','what was blocked']]],
  [/vpn|ipsec|wireguard|tunnel/i,[['Remote client','outside the office'],['Encrypted tunnel','IPsec / WireGuard'],['VPN gateway','authenticates + routes'],['Internal resources','only allowed subnets']]],
  [/routing|ospf|bgp|gateway|route table/i,[['Router','compares routes'],['Routing table','best next hop'],['Neighbour router','advertised networks'],['Destination network','packet delivered']]],
  [/nat|pat|port forwarding/i,[['Private client','192.168.x.x'],['NAT router','rewrites source + port'],['Translation table','maps replies back'],['Public server','sees public IP']]],
- [/subnet|ipv4|ipv6|cidr|prefix|host capacity|broadcast address/i,[['Network address','first address'],['Usable hosts','assignable range'],['Broadcast address','last address'],['Prefix length','where the split is']]],
+ [/subnet|ipv4|ipv6|cidr|prefix|host capacity|broadcast address/i,[['IPv4 prefix','network portion'],['Address range','depends on prefix'],['Address roles','ordinary LAN vs /31 or /32'],['Capacity','apply the stated rules']]],
  [/certificate|tls|ssl|pki|https/i,[['Browser','validates the chain'],['Server certificate','name + public key'],['Certificate authority','signs identity'],['Encrypted session','TLS keys protect data']]],
  [/backup|restore|rpo|rto|snapshot/i,[['Production data','live state'],['Backup copy','versioned + separate'],['Retention','how far back'],['Test restore','proof it works']]],
  [/permission|acl|chmod|sudo|privilege/i,[['User + groups','who is asking'],['Permission bits / ACL','rwx for owner/group/other'],['File / folder','the protected object'],['Effective access','allow or deny']]],
- [/systemd|service|daemon|journal/i,[['Unit file','how to run it'],['systemd (PID 1)','starts + supervises'],['Daemon process','the running service'],['journalctl','logs + status']]],
+ [/systemd|service|daemon|journal/i,[['Unit file','how to run it'],['systemd (PID 1)','starts + supervises'],['Daemon process','the running service'],['journalctl','journal messages']]],
  [/ssh|remote shell/i,[['SSH client','private key stays here'],['Host key check','is this the right server?'],['SSH server','authorized public keys'],['Encrypted shell','commands + SFTP']]],
  [/linux|bash|shell|kernel|package/i,[['Shell','your commands'],['Kernel','hardware + processes'],['Filesystem','/etc /home /var'],['Services + logs','systemd + journal']]],
  [/sql|database|query|table/i,[['Application','parameterized query'],['Tables','rows + keys'],['Database engine','join + transaction'],['Result set','only requested rows']]],
- [/docker|container|image/i,[['Image','packaged template'],['Container','running instance'],['Volume','persistent data'],['Host kernel','shared, isolated']]],
+ [/docker|container|image/i,[['Image','packaged template'],['Container','created or running instance'],['Volume','persistent data'],['Host kernel','Linux containers share a kernel']]],
  [/kubernetes|pod|deployment/i,[['Deployment','desired replicas'],['Pods','running containers'],['Service','stable access point'],['Worker nodes','run the pods']]],
  [/azure|aws|cloud|virtual machine|hypervisor|vm\b/i,[['Cloud portal / IaC','desired state'],['Virtual network','subnets + rules'],['Virtual machine','guest OS + apps'],['Monitoring + cost','health and spend']]],
  [/git|version control|branch|commit/i,[['Working tree','your edits'],['Commit','recorded snapshot'],['Branch / review','proposed change'],['Main','approved history']]],
- [/powershell|script|automation|ansible|terraform/i,[['Script / config','reviewed desired state'],['Shell / engine','runs each step'],['Target systems','changed safely'],['Output + logs','verify the result']]],
+ [/powershell|script|automation|ansible|terraform/i,[['Script / config','reviewed desired state'],['Shell / engine','runs each step'],['Target systems','inspect or change as intended'],['Output + logs','verify the result']]],
  [/log|monitor|alert|siem|event/i,[['Systems','emit events'],['Log collection','central + timestamped'],['Detection rule','pattern that matters'],['Analyst','investigates the alert']]],
  [/malware|phishing|ransomware|threat|attack/i,[['Attacker','lure or exploit'],['Endpoint protection','block + alert'],['User report','early warning'],['Response','contain + recover']]],
  [/ticket|helpdesk|incident|escalat|triage/i,[['User report','symptom + impact'],['Ticket','priority + owner'],['Diagnosis','evidence first'],['Fix + verify','user confirms']]],
  [/update|patch/i,[['Update source','vendor release'],['Pilot ring','test on a few'],['Fleet','staged rollout'],['Reports','installed or failed']]],
 ];
 function topicActors(l){
- const hay=(l.title+' '+(l.module||'')+' '+l.track);
+ const hay=l.title;
+ if(/ipv6/i.test(hay)||l.practiceKey==='ipv6-subnets')return [['IPv6 prefix','128-bit addresses'],['Subnet prefix','network portion'],['Interface address','no IPv4-style broadcast'],['Check prefix','use the stated prefix length']];
+ if(/\/31|point.to.point/i.test(hay)||l.practiceKey==='p2p31')return [['IPv4 /31','two addresses'],['Point-to-point link','RFC 3021 context'],['Both endpoints','both addresses usable'],['Verify design','not ordinary LAN subnetting']];
+ if(/(azure|aws).*(subnet|reserv)|(subnet|reserv).*(azure|aws)/i.test(hay))return [['Cloud subnet','provider-specific rules'],['Reserved addresses','check platform rules'],['Assignable range','exclude provider reservations'],['Capacity','verify current provider docs']];
  for(const [re,nodes] of TOPIC_ACTORS)if(re.test(hay))return nodes.map(n=>[n[0],n[1]]);
  const short=l.title.replace(/\s*[—–-]\s*.*/,'').slice(0,42);
  return [[short,(l.module||l.track)+' topic'],['Evidence in this case','what was observed'],['How '+short+' works','the mechanism'],['Check on the job','verify before changing']];
@@ -454,7 +430,7 @@ for(const l of LESSONS){
   l.steps=[
    {from:0,to:1,label:'Look at the evidence: '+ev.slice(0,64),detail:ev+' — what exactly does this show about “'+l.title+'”?'},
    {from:1,to:2,label:'How it works: '+a[1][0]+' → '+a[2][0],detail:(l.principle||l.summary)},
-   {from:2,to:3,label:l.practiceOnly?'Work it out, then verify your answer':'Decide what the evidence proves, then verify',detail:l.practiceOnly?('Use the “'+l.title+'” model on these inputs, then answer the quick check and run the lab command to verify.'):('Choose the interpretation this evidence supports, rule out the common wrong turn, then run the lab command and answer the quick check.')}
+   {from:2,to:3,label:l.practiceOnly?'Work it out, then verify your answer':'Decide what the evidence proves, then verify',detail:l.practiceOnly?('Use the “'+l.title+'” model on these inputs, then answer the quick check and compare with its explanation. The command is related syntax practice.'):('Choose the interpretation this evidence supports, rule out the common wrong turn, then practise the related command syntax and answer the quick check.')}
   ];
  }
 }
