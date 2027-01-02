@@ -192,15 +192,12 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix (v53)
+## Latest fix (v54)
 
-Zero-student blockers round 2: inherited browser progress now offers
-"Not you? Start fresh" up front and "I know nothing yet" always opens
-Lesson 1; one progress denominator (current course, e.g. SA101 x/46)
-instead of competing global totals; scale reframed as a small first
-milestone with catalog/140-week/interview totals labelled a later
-library; Week 1 VM project explicitly optional with the browser-only
-path first; glossary counter fixed; evidence cards labelled short,
-skippable judgement checks (no packet-flow heading off-network); and
-beginner off-ramp banners on Practice, Advanced, Cheat sheets, Labs
-and Interviews pointing back to Lesson 1.
+Home paints first: course and other subpage sections no longer flash
+on screen before routing runs — only the home welcome shows until the
+page router sets the current page. (Includes v53: "Not you? Start
+fresh" for inherited progress, "I know nothing yet" always opens
+Lesson 1, one course-level progress denominator, first-milestone
+scale framing, Week 1 VM optional, glossary counter fixed, evidence
+cards labelled skippable, beginner gating banners.)
