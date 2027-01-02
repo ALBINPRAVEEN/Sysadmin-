@@ -192,23 +192,19 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Quality release (v48)
+## Latest fix (v49)
 
-- Strict shared IPv4 calculations; corrected /31 and /32 broadcast labels.
-- Network builder challenge identity and completion persistence; distinct MFA registration, challenge and permission states.
-- Versioned progress backups, validated replacement, complete reset and safer offline precaching. Existing lesson IDs and all content remain intact.
-- Shorter lesson flow, daily study focus, clearer glossary, computed study budgets and current CloudOps certification terminology.
-- Expanded all-lesson validation plus browser integration coverage. For local browser testing, install Playwright 1.57.0 and Chromium, then run `node tests/browser-smoke.mjs`.
+Student editorial and accessibility review: corrected technical wording
+(including VLANs spanning switches and MFA factor types), clearer
+examples versus guarantees, and accessibility/student-journey audits.
+Audit fixes from v48 remain in place: strict subnet validation
+(fractional prefixes rejected, /31–/32 handled), network-builder
+challenge identity, separate MFA registration/challenge/permission
+states, complete progress export/reset, and safer offline precaching.
 
-Structural validation is not independent expert certification of every explanation; verify vendor-specific details against the linked official references.
-
-## Previous fix
-
-v47: animation toast fires once at the end and clears on navigation,
-end controls show ↺ REPLAY (STEP disabled, ▶ RESUME mid-animation),
-duplicate badges removed (level/star-total/ACTIVE/READY), and the
-glossary anchor (#glossarySection) opens Lessons and lands on the
-glossary below the sticky bars.
+Structural validation is not independent expert certification of every
+explanation; verify vendor-specific details against the linked official
+references.
 
 **[Start learning from zero →](https://sysadmin.albinpraveen.com/)**
 
