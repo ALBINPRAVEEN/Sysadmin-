@@ -585,3 +585,6 @@ footer > .feedback-link{display:inline-flex;align-items:center;justify-content:c
 
 /* v54: no course-section flash before routing — home welcome paints first */
 body:not([data-page]) #home>section:not(.welcome){display:none!important}
+
+/* Do not flash advanced navigation while Zero mode initializes. */
+body.zero-mode [data-page-link="pro"],body.zero-mode [data-page-link="interviews"],body.zero-mode #startHere [data-start]:not([data-start="zero"]){display:none!important}

@@ -63,6 +63,6 @@ try{
  console.log('KEYBOARD STUDENT JOURNEY: lesson opens with Enter; simulated terminal accepts input and Enter.');
  console.log('AXE TOTALS:',JSON.stringify({screens:summary.length,violations:[...groups.values()]}));
  const {writeFile}=await import('node:fs/promises');await writeFile('/tmp/academy-axe-audit.json',JSON.stringify(summary,null,2));
- if(process.env.AUDIT_STRICT==='1')assert.equal([...groups.values()].filter(x=>['critical','serious'].includes(x.impact)).length,0,'Serious accessibility findings');
+ if(process.env.AUDIT_STRICT==='1')assert.equal(groups.size,0,'Automated accessibility findings');
  await context.close();
 }finally{await browser?.close();server.kill()}

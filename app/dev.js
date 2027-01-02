@@ -439,10 +439,10 @@ function weakPlan(){
 function renderWeak(){
  var host=$('#dev-weak');if(!host)return;var w=weakPlan();
  if(new Set([...read('done',[]),...read('quiz',[]),...read('lab',[])]).size<5){host.innerHTML='<p>Not enough lessons yet — finish a few lessons, then return for a review plan. Progress alone is not proof of mastery.</p>';return}
- host.innerHTML='<p><b>'+w.due+' review(s) due now.</b> Weakest first:</p>'+w.rows.map(function(r){
+ host.innerHTML='<p><b>'+w.due+' review(s) due now.</b> Topics to review first:</p>'+w.rows.map(function(r){
   return '<div class="dev-weak-row"><span><b>'+esc(r.t)+'</b> · '+r.pct+'% complete · quiz '+r.b.quiz+' · lab '+r.b.lab+' · review queue '+r.b.review+'</span>'+
    (r.b.next?'<button data-open="'+r.b.next.id+'">Next: '+esc(r.b.next.title)+'</button>':'<span>✔ complete</span>')+'</div>';
- }).join('')+'<p>💡 Plan: clear due reviews first, then the weakest topic, one lesson + quiz + lab per session.</p>';
+ }).join('')+'<p>💡 Plan: clear due reviews first, then a topic with outstanding review or unfinished material, one lesson + quiz + lab per session.</p>';
  $$('[data-open]',host).forEach(function(b){b.onclick=function(){try{if(typeof goto==='function')goto(+b.dataset.open);else if(typeof openLesson==='function')openLesson(+b.dataset.open)}catch(e){}}});
 }
 

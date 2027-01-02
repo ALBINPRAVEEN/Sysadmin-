@@ -24,6 +24,11 @@ try{
  await page.waitForTimeout(2800);
  assert.equal(await page.locator('[data-course=SA102]').getAttribute('aria-pressed'),'true');
  assert.match(await page.locator('#courseDetail').textContent(),/SA102/);
+ await page.locator('#courseLabGuides').click();
+ await page.waitForFunction(()=>document.body.dataset.page==='labs');
+ await page.locator('#cloudGuides details[open]').waitFor({state:'visible'});
+ await page.locator('#quickNav [data-page-link=courses]').click();
+ assert.equal(await page.locator('[data-course=SA102]').getAttribute('aria-pressed'),'true');
  await page.locator('#termNav [data-term="2"]').click();
  await page.waitForTimeout(2800);
  assert.equal(await page.locator('#termNav [data-term="2"]').getAttribute('aria-pressed'),'true');
@@ -94,7 +99,7 @@ try{
  // Toggle explicitly before testing advanced tools, rather than filling hidden controls.
  await page.locator('#zeroModeBtn').click();
  await page.waitForFunction(()=>document.querySelector('#zeroModeBtn')?.getAttribute('aria-pressed')==='false');
- assert.equal(await page.locator('[data-page-link=pro]').first().isVisible(),true);
+ await page.locator('#quickNav [data-page-link=pro]').waitFor({state:'visible'});
  console.log('PASS: reviewed vs mastery, resume, persistent mode switch, advanced tools revealed.');
  // Deep links and all pages, search, curriculum links.
  for(const route of ['home','courses','lessons','practice','pro','cheat','labs','interviews']){
@@ -103,7 +108,7 @@ try{
  }
  await page.locator('#searchInput').fill('DHCP');await page.waitForFunction(()=>document.body.dataset.page==='lessons');
  assert.match(await page.locator('#catalog').textContent(),/DHCP/i);
- await page.locator('[data-page-link=practice]').first().click();
+ await page.locator('#quickNav [data-page-link=practice]').click();
  for(const prefix of ['24.5','','33']){await page.locator('#dev-prefix').fill(prefix);await page.locator('#dev-subnet').click();assert.match(await page.locator('#dev-subnet-out').textContent(),/whole-number/)}
  await page.locator('#dev-prefix').fill('31');await page.locator('#dev-subnet').click();assert.match(await page.locator('#dev-subnet-out').textContent(),/Broadcast: Not applicable/);
  await page.locator('#dev-build-picker').selectOption('1');await page.locator('#dev-build-load').click();
@@ -111,14 +116,14 @@ try{
  await page.locator('#dev-send').click();await page.waitForFunction(()=>document.querySelector('#dev-build-count').textContent==='1');
  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('sysadmin-academy-builderSolved'))),[1]);
  await page.reload();await page.locator('#dev-build-count').waitFor();assert.equal(await page.locator('#dev-build-count').textContent(),'1');
- await page.locator('[data-page-link=pro]').first().click();
+ await page.locator('#quickNav [data-page-link=pro]').click();
  await page.locator('#pro-ad-user').selectOption('alice@company.example');
  await page.locator('#pro-ad-device').selectOption('managed');await page.locator('#pro-ad-loc').selectOption('office');await page.locator('#pro-ad-app').selectOption('standard');await page.locator('#pro-ad-risk').selectOption('low');
  await page.locator('#pro-ad-ca').check();await page.locator('#pro-ad-mfa').uncheck();await page.locator('#pro-ad-go').click();
  assert.match(await page.locator('#pro-ad-out').textContent(),/Pending/);assert.doesNotMatch(await page.locator('#pro-ad-out').textContent(),/Sign-in allowed/);
  await page.locator('#pro-ad-mfa').check();await page.locator('#pro-ad-mfa-completed').check();await page.locator('#pro-ad-go').click();assert.match(await page.locator('#pro-ad-out').textContent(),/Sign-in allowed/);
  // Practice simulator, progress migration, route and viewport checks.
- await page.locator('[data-page-link=cheat]').first().click();
+ await page.locator('#quickNav [data-page-link=cheat]').click();
  await page.locator('[data-check]').first().check();
  assert.equal(await page.evaluate(()=>AcademyQuality.snapshot(localStorage).values.checklists['0-0']),true);
  for(const width of [320,390,768,1440]){

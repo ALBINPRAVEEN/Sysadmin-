@@ -39,7 +39,7 @@
  const stats=$('#homeStats');
  if(stats&&!$('#completeRule')){
   const p=document.createElement('p');p.id='completeRule';p.className='muted';
-  p.textContent='How progress works: a lesson is mastered when both the quick check and lab are done. After either one, you can mark it reviewed and continue; its missing star remains visible. XP is earned for each part.';
+  p.textContent='How progress works: a lesson is mastered when both the quick check and lab are done. After either one, you can mark it reviewed and continue. Reviewed items count toward course progress; missing quiz or lab stars remain visible. XP is earned for each part.';
   stats.after(p);
  }
  /* 8. Guided rooms: label as optional, topic-matched hint */
@@ -351,7 +351,7 @@
   if(!$('#firstLabCard')){
    const d=document.createElement('div');d.id='firstLabCard';d.className='official-card';
    d.innerHTML='<h3>▶ Start here: your first lab (free, in this browser)</h3><p>No account, no download, nothing runs on your real computer. Lesson 1 has a safe simulated terminal with hints — about 8 minutes.</p><a href="#lesson/41">Open Lesson 1 and its lab →</a> <span class="chip-btn">🆓 Free · in-browser</span>';
-   sec.prepend(d);}
+   const h=sec.querySelector('h2');if(h)h.after(d);else sec.prepend(d);}
  }
  labsOrder();new MutationObserver(()=>labsOrder()).observe(document.body,{childList:true,subtree:true});
  /* 33. v55 Overload: secondary home choices folded until wanted */
@@ -591,6 +591,7 @@
   if(card.innerHTML!==html){card.innerHTML=html;
    const rb=$('#sharedResetBtn');if(rb)rb.onclick=resetAndStartFresh;}
  }
+ window.academyStudentLayout=()=>{applyZero();zeroLeakage();zeroGating();trueZeroPath();sharedNext();};
  sharedNext();setInterval(sharedNext,2000);
  window.addEventListener('hashchange',()=>setTimeout(sharedNext,200));
 })();
