@@ -438,7 +438,7 @@ function weakPlan(){
 }
 function renderWeak(){
  var host=$('#dev-weak');if(!host)return;var w=weakPlan();
- if(!w.started){host.innerHTML='<p>No progress yet — that is fine. Start with lesson 1, do the quiz + lab, then come back. This detector will show your weakest topics and a review plan automatically.</p>';return}
+ if(new Set([...read('done',[]),...read('quiz',[]),...read('lab',[])]).size<5){host.innerHTML='<p>Not enough lessons yet — finish a few lessons, then return for a review plan. Progress alone is not proof of mastery.</p>';return}
  host.innerHTML='<p><b>'+w.due+' review(s) due now.</b> Weakest first:</p>'+w.rows.map(function(r){
   return '<div class="dev-weak-row"><span><b>'+esc(r.t)+'</b> · '+r.pct+'% complete · quiz '+r.b.quiz+' · lab '+r.b.lab+' · review queue '+r.b.review+'</span>'+
    (r.b.next?'<button data-open="'+r.b.next.id+'">Next: '+esc(r.b.next.title)+'</button>':'<span>✔ complete</span>')+'</div>';

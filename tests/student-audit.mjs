@@ -25,6 +25,8 @@ try{
   for(const v of violations){const e=groups.get(v.id)||{id:v.id,impact:v.impact,screens:0,nodes:0,examples:[]};e.screens++;e.nodes+=v.nodes;if(e.examples.length<5)e.examples.push({screen:name,examples:v.examples});groups.set(v.id,e)}
   console.log('AXE SCREEN:',JSON.stringify({name,violations:violations.map(v=>[v.id,v.nodes]),passes:a.passes.length,incomplete:a.incomplete.length}));
  }
+ await page.locator('#zeroModeBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#zeroModeBtn')?.getAttribute('aria-pressed')==='false');
  for(const theme of ['dark','light']){
   await page.goto(base+'/#page/home');
   const isLight=await page.locator('body').evaluate(b=>b.classList.contains('light'));
@@ -37,6 +39,17 @@ try{
  await page.goto(base+'/#page/home');const light=await page.locator('body').evaluate(b=>b.classList.contains('light'));if(light!==(theme==='light'))await page.locator('#themeBtn').click();
  for(const route of routes){await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);await scan('phone:'+theme+':'+route)}
  for(const id of [first,...samples.slice(1,3)]){await page.goto(base+'/#lesson/'+id);await scan('phone:'+theme+':lesson-'+id)}
+ }
+ // Test the simplified fresh-student mode as well as the full interface.
+ await page.goto(base+'/#page/home');
+ if(await page.locator('#zeroModeBtn').getAttribute('aria-pressed')!=='true'){
+  await page.locator('#zeroModeBtn').click();await page.waitForFunction(()=>document.querySelector('#zeroModeBtn')?.getAttribute('aria-pressed')==='true');
+ }
+ for(const theme of ['dark','light']){
+  await page.goto(base+'/#page/home');
+  if(await page.locator('body').evaluate(b=>b.classList.contains('light'))!==(theme==='light'))await page.locator('#themeBtn').click();
+  await scan('zero-phone:'+theme+':home');
+  await page.locator('#continueBtn').click();await scan('zero-phone:'+theme+':first-lesson');
  }
  // Keyboard-only journey: from home, skip link lands on content, open first lesson,
  // navigate its stepper, and ensure the interactive controls are named and reachable.

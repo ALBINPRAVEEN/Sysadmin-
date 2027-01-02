@@ -2,6 +2,12 @@ name: Academy student and reference review
 on:
   pull_request:
     paths:
+      - 'app/**'
+      - 'assets/**'
+      - 'index.html'
+      - 'courses/**'
+      - 'labs/**'
+      - 'diagrams/**'
       - 'tests/student-audit.mjs'
       - 'tests/reference-audit.mjs'
       - '.github/workflows/student-review.yml'
@@ -32,4 +38,4 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.57.0 axe-core@4.10.3
       - run: npx playwright install --with-deps chromium
-      - run: node tests/student-audit.mjs
+      - run: AUDIT_STRICT=1 node tests/student-audit.mjs

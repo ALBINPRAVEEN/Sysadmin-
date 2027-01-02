@@ -16,17 +16,7 @@
   note.innerHTML='<b>New here?</b> Follow the <b>Core path</b> first (animated lessons + evidence cards = 527 concepts). <b>Practice drills</b> (1,000) are optional repetition — do them after the core lesson, not instead of it. Search results show core lessons first.';
   const controls=cat.querySelector('.catalog-controls');if(controls)controls.before(note);else cat.append(note);
  }
- /* Re-rank catalog DOM: core before drills, keep order inside each group */
- function rerank(){
-  const box=$('#catalog');if(!box)return;
-  const items=$$('#catalog .catalog-item');if(items.length<2)return;
-  const rank=el=>/practice drill/i.test(el.textContent)?1:0;
-  const sorted=[...items].sort((a,b)=>rank(a)-rank(b));
-  if(sorted.some((el,i)=>el!==items[i]))sorted.forEach(el=>box.append(el));
-  items.forEach(el=>{if(/practice drill/i.test(el.textContent)&&!el.dataset.optional){el.dataset.optional='1';const s=el.querySelector('span');if(s)s.textContent+=' · optional drill'}});
- }
- new MutationObserver(()=>rerank()).observe(document.body,{childList:true,subtree:true});
- rerank();
+ /* Catalog sorting and filtering happen before pagination in renderHome. */
  /* 4. Search: never lose first character, never leave stale banner */
  const si=$('#searchInput');
  if(si){
@@ -49,7 +39,7 @@
  const stats=$('#homeStats');
  if(stats&&!$('#completeRule')){
   const p=document.createElement('p');p.id='completeRule';p.className='muted';
-  p.textContent='How completion works: a lesson counts complete when you pass its quick check AND finish its lab. XP is earned for each part, so XP can rise before the lesson counts complete.';
+  p.textContent='How progress works: a lesson is mastered when both the quick check and lab are done. After either one, you can mark it reviewed and continue; its missing star remains visible. XP is earned for each part.';
   stats.after(p);
  }
  /* 8. Guided rooms: label as optional, topic-matched hint */
@@ -73,10 +63,9 @@
  const catControls=$('#catalogSection .catalog-controls');
  if(catControls&&!$('#coreOnlyBtn')){
   const b=document.createElement('button');b.id='coreOnlyBtn';b.className='chip-btn';b.type='button';
-  b.textContent='🌱 Core path only (hide optional drills)';b.setAttribute('aria-pressed','false');
-  b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
-   b.textContent=on?'Show optional drills too':'🌱 Core path only (hide optional drills)';
-   $$('#catalog .catalog-item').forEach(el=>{if(/practice drill/i.test(el.textContent))el.style.display=on?'none':''});};
+  const sync=()=>{b.setAttribute('aria-pressed',String(catalogCoreOnly));b.textContent=catalogCoreOnly?'Show optional drills too':'🌱 Core path only (hide optional drills)';};
+  sync();
+  b.onclick=()=>{catalogCoreOnly=!catalogCoreOnly;sync();refreshCatalog();};
   catControls.append(b);
  }
  /* 12. Prerequisites: warn clearly before a lesson whose prerequisite is unfinished */
@@ -119,7 +108,7 @@
   const core=LESSONS.filter(l=>!l.practiceOnly),drills=LESSONS.filter(l=>l.practiceOnly);
   const cd=core.filter(l=>state.done.has(l.id)).length,dd=drills.filter(l=>state.done.has(l.id)).length;
   const pct=core.length?Math.round(1000*cd/core.length)/10:0;
-  el.textContent='🌱 Your course progress is the number at the top (SA101 first). Optional drills done: '+dd+' — repetition only, never required to move on.';
+  const txt='Core items reviewed/completed: '+cd+'/'+core.length+'. Optional drills done: '+dd+' — repetition only, never required to move on.';if(el.textContent!==txt)el.textContent=txt;
  }
  coreProgress();setInterval(coreProgress,3000);
  /* 15. Nav: mark the page you are on */
@@ -227,13 +216,13 @@
  function startFreshUI(){
   const actions=$('.welcome-actions');if(!actions)return;
   const cb=$('#continueBtn');
-  if(cb&&!hasProgress()&&!/Lesson 1/.test(cb.textContent))cb.textContent='▶ Start Lesson 1 — 10 min, no experience';
+  if(cb&&!hasProgress()&&!/Lesson 1/.test(cb.textContent))cb.textContent='▶ Start Lesson 1 — 8 min, no experience';
   if(hasProgress()&&!$('#startFreshBtn')){
    const b=document.createElement('button');b.type='button';b.className='chip-btn';b.id='startFreshBtn';
    b.textContent='Not you? Start fresh (clear saved progress)';
-   b.onclick=()=>{if(confirm('Start fresh? This clears progress saved in this browser (someone else may have used this computer). Theme stays.')){try{AcademyQuality.reset(localStorage);location.hash='';location.reload()}catch{if(window.toast)toast('Could not clear storage — use Reset progress in the lesson menu.')}}};
+   b.onclick=resetAndStartFresh;
    actions.append(b);
-   const note=$('#ctaNote');if(note)note.textContent='Welcome back — Continue picks up where this browser left off. New student on a shared computer? Press “Not you? Start fresh”, or “🌱 I know nothing yet” below to open Lesson 1 without clearing anything.';
+   const note=$('#ctaNote');if(note)note.textContent='Welcome back — Continue opens the next unfinished core item. On a shared computer, use the reset option only if you intend to clear saved progress.';
   }
  }
  startFreshUI();setInterval(startFreshUI,2000);
@@ -245,19 +234,17 @@
  },true);
  /* 24. v53 One denominator: course progress first, no hopeless global % */
  function oneDenominator(){
-  try{
-   if(typeof COURSES==='undefined'||typeof state==='undefined')return;
-   const c=COURSES[0];if(!c)return;
-   const done=c.ids.filter(id=>state.done.has(id)).length;
-   const pct=c.ids.length?Math.round(1000*done/c.ids.length)/10:0;
-   const pp=$('#progressPct');if(pp)pp.textContent=pct+'% of '+c.code;
-   const pt=$('#progressText');if(pt)pt.textContent=c.code+' '+c.title+': '+done+' of '+c.ids.length+' lessons complete. That is the number that matters — finish this course, then the next.';
-   const bar=$('#progressBar');if(bar)bar.style.width=pct+'%';
-   const cn=$('#ctaNote');if(cn&&!hasProgress())cn.textContent='That is the only button you need today. Everything else is folded away for later — nothing is locked.';
-  const pill=$('#xpPill');if(pill&&/%/.test(pill.textContent))pill.textContent=pill.textContent.replace(/·\s*[\d.]+%/,'· '+c.code+' '+done+'/'+c.ids.length);
-  }catch{}
+  if(!zeroOn())return;
+  const l=document.body.classList.contains('home-mode')?(document.body.dataset.page==='courses'?null:nextCoreLesson()):LESSONS[state.lesson];
+  const c=courseOf(l?.course||selectedCourse)||COURSES[0];
+  if(!c)return;
+  const done=c.ids.filter(id=>state.done.has(id)).length;
+  const x=xp(),lvl=1+Math.floor(Math.sqrt(x/200)),pill=$('#xpPill');
+  const txt=window.matchMedia('(max-width:680px)').matches?'⭐ '+x+' XP · '+c.code+' '+done+'/'+c.ids.length:'⭐ '+x+' XP · Lv '+lvl+' · '+c.code+' '+done+'/'+c.ids.length;
+  if(pill&&pill.textContent!==txt)pill.textContent=txt;
+  if(pill)pill.title='XP = points. '+c.code+' '+done+'/'+c.ids.length+' items reviewed or completed in this course.';
  }
- oneDenominator();setInterval(oneDenominator,1500);
+ oneDenominator();setInterval(oneDenominator,500);
  /* 25. v53 Scale reframed: first milestone, totals are a library not homework */
  const cta=$('#ctaNote');
  if(cta&&!$('#firstMilestone')){
@@ -285,7 +272,7 @@
  /* 27. v53 Evidence cards: labelled, skippable, no packet-flow on non-network */
  function evidenceLabel(){
   try{
-   const l=LESSONS[state.lesson];if(!l||!l.conceptOnly)return;
+   const l=LESSONS[state.lesson];if(!l||!l.conceptOnly||l.practiceOnly){$('#evidenceNote')?.remove();return;}
    const hero=$('#hero');if(hero&&!$('#evidenceNote')){
     const p=document.createElement('p');p.id='evidenceNote';p.className='muted';
     p.textContent='📇 Evidence card: a short judgement check, not a full lesson. Read it, answer the quick check, do the lab — or skip it and continue the animated lessons; you can return any time. New words are defined in the glossary.';
@@ -309,22 +296,14 @@
    let b=$('#lessonBanner');
    if(!b){b=document.createElement('p');b.id='lessonBanner';b.className='muted';b.setAttribute('role','status');const meta=hero.querySelector('.hero-meta');if(meta)meta.after(b);else hero.append(b);}
    const quiz=state.quizDone.has(l.id),lab=state.labDone.has(l.id),done=state.done.has(l.id);
-   const txt=done?'✅ Lesson complete — quick check and lab both done. Use Next below to continue in order.'
+   const txt=done&&quiz&&lab?'✅ Lesson mastered — quick check and lab both done. Use Next below to continue in order.'
+    :done?'✓ Reviewed — still needed for mastery: '+[!quiz&&'quick check',!lab&&'safe lab'].filter(Boolean).join(' and ')+'. You can return any time.'
     :'⏳ Not complete yet — still need: '+[!quiz&&'the quick check (1 question)',!lab&&'the safe in-browser lab'].filter(Boolean).join(' and ')+'. XP already earned stays yours.';
    if(b.textContent!==txt)b.textContent=txt;
   }catch{}
  }
  lessonBanner();setInterval(lessonBanner,1200);
- /* 30. v55 Guided defaults: a new student always starts at SA101 Lesson 1 */
- try{
-  if(!hasProgress()){
-   if(typeof store!=='undefined'){store.set('selectedCourse','SA101');store.set('programTerm',1);}
-   if(typeof selectedCourse!=='undefined'&&selectedCourse!=='SA101'){selectedCourse='SA101';}
-   if(typeof programTerm!=='undefined'&&programTerm!==1){programTerm=1;}
-   if(typeof renderProgram==='function')renderProgram();
-   const hf=$('#handsOnFilter');if(hf&&hf.value!=='all'&&!hasProgress())hf.value='all';
-  }
- }catch{}
+ /* 30. Course defaults are initialized by program.js and preserved on navigation. */
  /* Guided rooms: beginner room first, advanced labelled, none pre-opened as homework */
  const roomsCard=$('#roomsCard');
  if(roomsCard&&!$('#roomsGate')){
@@ -352,7 +331,7 @@
   if(gs&&!gs.dataset.v55){gs.dataset.v55='1';
    gs.addEventListener('input',()=>{const raw=gs.value.trim().toLowerCase();
     const plain=raw.replace(/^(what is|what does|meaning of|define)\s+(a\s+|an\s+|the\s+)?/,'').replace(/\?$/,'');
-    if(plain&&plain!==raw){gs.value=plain;if(typeof renderGlossary==='function')renderGlossary();}});}
+    if(plain&&plain!==raw&&typeof renderGlossary==='function')renderGlossary();});}
   setInterval(()=>{const c=$('#glossaryCount');if(!c)return;
    const items=$$('#glossaryList .glossary-item');
    const q=($('#glossarySearch')?.value||'').trim();
@@ -371,8 +350,8 @@
   [...cards].sort((a,b)=>rank(a)-rank(b)).forEach(c=>parent.append(c));
   if(!$('#firstLabCard')){
    const d=document.createElement('div');d.id='firstLabCard';d.className='official-card';
-   d.innerHTML='<h3>▶ Start here: your first lab (free, in this browser)</h3><p>No account, no download, nothing runs on your real computer. Lesson 1 has a safe simulated terminal with hints — about 10 minutes.</p><a href="#lesson/41">Open Lesson 1 and its lab →</a> <span class="chip-btn">🆓 Free · in-browser</span>';
-   parent.prepend(d);}
+   d.innerHTML='<h3>▶ Start here: your first lab (free, in this browser)</h3><p>No account, no download, nothing runs on your real computer. Lesson 1 has a safe simulated terminal with hints — about 8 minutes.</p><a href="#lesson/41">Open Lesson 1 and its lab →</a> <span class="chip-btn">🆓 Free · in-browser</span>';
+   sec.prepend(d);}
  }
  labsOrder();new MutationObserver(()=>labsOrder()).observe(document.body,{childList:true,subtree:true});
  /* 33. v55 Overload: secondary home choices folded until wanted */
@@ -390,7 +369,7 @@
  }
 
  /* 34. v56 Zero mode: persistent, one path, advanced collapsed not locked */
- function zeroOn(){try{const v=typeof store!=='undefined'?store.get('zeroMode',null):null;return v===null?!hasProgress()|| (typeof state!=='undefined'&&state.done.size<5):v===true}catch{return true}}
+ function zeroOn(){return store.get('zeroMode',state.done.size<5)===true}
  function foldSection(sec,label){
   if(!sec||sec.querySelector(':scope > details.zero-fold'))return;
   const keep=[...sec.children].filter(el=>el.classList.contains('beginner-gate')||el.id==='firstLabCard'||/^H[12]$/.test(el.tagName)||el.classList.contains('section-heading'));
@@ -405,15 +384,12 @@
   const btn=$('#zeroModeBtn');
   if(btn){btn.textContent=on?'🌱 Zero mode: ON — only the next step is front and centre (tap to show everything)':'Show everything mode: ON (tap for 🌱 Zero mode)';
    btn.setAttribute('aria-pressed',String(on));}
-  if(!on){$$('details.zero-fold').forEach(d=>{d.open=true});return;}
+  if(!on)return;
   const later='🌱 Later — open when you are ready (after SA101). Nothing is locked; tap to look.';
   ['pro-tools','interviewSection','practiceSection','dev-tools','cheatSection','checklistSection','handsOnSection','cloudSetup','mediaSection','certSection'].forEach(id=>foldSection(document.getElementById(id),later));
   foldSection($('#officialLabs'),'🌱 External labs are for later — your first lab above is free and in this browser. Tap to see external labs.');
   foldSection($('#roomsCard'),'✅ Done with the core lesson? Optional later: guided rooms (not required)');
   foldSection($('#packetCard'),'Optional later: packet inspector detail (not required for this lesson)');
-  /* Lessons default to core path in zero mode */
-  $$('#catalog .catalog-item').forEach(el=>{if(/practice drill/i.test(el.textContent))el.style.display='none'});
-  const co=$('#coreOnlyBtn');if(co&&co.getAttribute('aria-pressed')!=='true'){co.setAttribute('aria-pressed','true');co.textContent='Show optional drills too';}
   /* Hub: later pages labelled later */
   $$('#pageHub .hub-card').forEach(a=>{const t=a.getAttribute('href')||'';
    if(/pro|interviews/.test(t)&&!/Later/.test(a.textContent)){const em=a.querySelector('em');if(em)em.textContent='Later, after SA101 →';}});
@@ -423,56 +399,40 @@
   const wrap=document.createElement('p');wrap.id='zeroModeWrap';wrap.className='muted';
   wrap.innerHTML='<b>🌱 Zero mode</b> keeps one clear next step (your next core lesson + glossary + safe lab) and folds advanced tools away until you want them. ';
   const b=document.createElement('button');b.type='button';b.className='chip-btn';b.id='zeroModeBtn';
-  b.onclick=()=>{const next=!zeroOn();try{store.set('zeroMode',next)}catch{} if(next)applyZero();else location.reload();};
+  b.onclick=()=>{store.set('zeroMode',!zeroOn());location.reload();};
   wrap.append(b);
   const actions=$('.welcome-actions');if(actions)actions.before(wrap);else welcomeCopy.prepend(wrap);
  }
- applyZero();setInterval(applyZero,2500);
+ if(store.get('zeroMode',null)===null)store.set('zeroMode',zeroOn());
+ applyZero();
  window.addEventListener('hashchange',()=>setTimeout(applyZero,150));
  /* 35. v57 Zero leakage: Courses / Lessons / Practice stay beginner-safe */
  function zeroLeakage(){
   if(!zeroOn())return;
-  /* Courses: never inherit SA102/CCNA-style defaults in Zero mode */
-  try{
-   let changed=false;
-   if(typeof selectedCourse!=='undefined'&&selectedCourse!=='SA101'){selectedCourse='SA101';changed=true}
-   if(typeof programTerm!=='undefined'&&programTerm!==1){programTerm=1;changed=true}
-   if(changed){try{store.set('selectedCourse','SA101');store.set('programTerm',1)}catch{}
-    if(typeof renderProgram==='function')renderProgram();}
-  }catch{}
   /* Courses: 140-week scale + roadmap folded; SA101 is the one path */
   foldSection($('#fullTimeSection'),'🌱 Later (optional): the 140-week pace plan — ignore the big numbers for now. SA101 below is your path.');
   foldSection($('#roadmapSection'),'🌱 Later: the full roadmap map — one course at a time is enough.');
   const prog=$('#programSection');
   if(prog&&!$('#zeroCourseBanner')){
    const p=document.createElement('p');p.id='zeroCourseBanner';p.className='muted beginner-gate';
-   p.innerHTML='🌱 <b>Zero mode:</b> your course is <b>SA101</b>, in order, starting at <a href="#lesson/41">Lesson 1</a>. Every other course, level and certification is for later — nothing below is due now.';
+   p.innerHTML='🌱 <b>Zero mode:</b> SA101 is the recommended starting course. You can explore any course or level below; nothing is locked.';
    const h=prog.querySelector('.section-heading');if(h)h.after(p);else prog.prepend(p);
   }
   /* Lessons: core-only is the default view, count says so, filters folded */
   const catSec=$('#catalogSection');
   if(catSec&&!$('#zeroLessonsBanner')){
    const p=document.createElement('p');p.id='zeroLessonsBanner';p.className='muted beginner-gate';
-   p.innerHTML='🌱 <b>Zero mode:</b> showing the <b>core path first</b> — optional drills are hidden. Start at <a href="#lesson/41">Lesson 1</a> and use Next; search any word (try “file” or “dns”). Evidence cards are short optional checks between lessons.';
+   p.innerHTML='🌱 <b>Zero mode:</b> the <b>core path</b> is the default. Use the filter below to include optional drills; search any word (try “file” or “dns”).';
    const note=$('#coreFirstNote');if(note)note.before(p);else catSec.prepend(p);
   }
-  const cc=$('#catalogCount');
-  if(cc&&/of 1,?527 items/.test(cc.textContent)&&!($('#catalogSearch')?.value||'').trim())
-   cc.textContent=cc.textContent.replace(/of 1,?527 items/,'of the core path (optional drills hidden in Zero mode)');
-  /* Practice: no weak-topic verdict / subnet-first before foundations */
-  $$('#dev-tools *, #practiceSection *').forEach(el=>{
-   if(el.children.length===0&&/weakest topic|weak topic/i.test(el.textContent||'')&&typeof state!=='undefined'&&state.done.size<5
-      &&!/not enough|after a few/i.test(el.textContent))
-    el.textContent='Weak-topic review: not enough lessons yet — finish a few SA101 lessons first, then this can spot patterns honestly.';
-  });
   const dev=$('#dev-tools');
   if(dev&&!$('#zeroPracticeBanner')){
    const p=document.createElement('p');p.id='zeroPracticeBanner';p.className='muted beginner-gate';
-   p.innerHTML='🌱 <b>Zero mode:</b> practice follows lessons, never replaces them. Do <a href="#lesson/41">Lesson 1</a> first; subnet calculators, tickets and interview mocks below are folded away until after SA101.';
+   p.innerHTML='🌱 <b>Zero mode:</b> practice follows lessons, never replaces them. Open the practice tools when you are ready — nothing is locked.';
    dev.prepend(p);
   }
  }
- zeroLeakage();setInterval(zeroLeakage,2500);
+ zeroLeakage();
  window.addEventListener('hashchange',()=>setTimeout(zeroLeakage,200));
 
 
@@ -484,7 +444,7 @@
   if(term&&!$('#zeroHeroNote')){
    term.style.display='none';
    const d=document.createElement('div');d.id='zeroHeroNote';d.className='hero-terminal';
-   d.innerHTML='<p><b>🌱 Your first 10 minutes</b></p><p>1. Open Lesson 1.<br>2. Read the plain-English explanation.<br>3. Watch the slow animation.<br>4. Type 3 safe commands in the pretend terminal inside the lesson.<br>5. Answer 1 question. Done.</p><p class="muted">No installation. No account. Nothing can break.</p>';
+   d.innerHTML='<p><b>🌱 How to study each lesson</b></p><p>1. Read the explanation.<br>2. Watch the diagram.<br>3. Practise in the simulated terminal.<br>4. Answer the quick check.</p><p class="muted">In-browser simulations need no installation or account.</p>';
    term.after(d);
   }
   ['fullTimeStart'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});
@@ -501,29 +461,20 @@
   const rb=$('#roadmapBody');
   if(rb&&rb.children.length&&!$('#zeroRoadmapNote')){
    const p=document.createElement('p');p.id='zeroRoadmapNote';p.className='muted beginner-gate';
-   p.innerHTML='🌱 <b>You are here: SA101, Lesson 1.</b> Ignore every other course below for now — this map is for later, not homework.';
+   p.innerHTML='🌱 <b>Roadmap:</b> explore the current course or any other course when you are ready.';
    rb.prepend(p);
-   rb.querySelectorAll('details.road-track').forEach(d=>{if(d.dataset.course!=='SA101')d.open=false;});
+
   }
-  /* Courses: SA101 card visibly selected, certs folded (applyZero), no CCNA preselect text */
-  $$('#courseGrid .course-card').forEach(c=>{
-   const on=c.dataset.course==='SA101';
-   c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on));
-  });
-  /* Lessons: drills OFF by default + Continue button */
-  const co=$('#coreOnlyBtn');
-  if(co){co.setAttribute('aria-pressed','true');co.textContent='Show optional drills too';}
-  $$('#catalog .catalog-item').forEach(el=>{if(/practice drill/i.test(el.textContent)&&!($('#catalogSearch')?.value||'').trim())el.style.display='none';});
   const catSec=$('#catalogSection');
   if(catSec&&!$('#zeroContinueBtn')){
    const a=document.createElement('a');a.id='zeroContinueBtn';a.className='play-btn';a.href='#lesson/41';
-   a.textContent='▶ Continue: Lesson 1 (SA101 core path)';
+   a.textContent='▶ Continue core path';
    const banner=$('#zeroLessonsBanner');if(banner)banner.after(a);else catSec.prepend(a);
   }
   /* Practice: Troubleshooting Lab folded like every other later tool */
   foldSection($('#practiceSection'),'🌱 Later: Troubleshooting Lab — after SA101. Nothing is locked; tap to look.');
  }
- zeroGating();setInterval(zeroGating,2500);
+ zeroGating();
  window.addEventListener('hashchange',()=>setTimeout(zeroGating,200));
  const rBtn=$('#roadmapBtn');if(rBtn)rBtn.addEventListener('click',()=>setTimeout(zeroGating,100));
 
@@ -539,25 +490,25 @@
   if(!zeroOn())return;
   const fresh=!hasProgress();
   /* Home: ONE dominant action. Everything else is later, folded or hidden. */
-  ['programBtn','browseBtn','startCheckShortcut','todayFocus','reviewQueue'].forEach(id=>{
+  ['programBtn','browseBtn'].forEach(id=>{
    const el=document.getElementById(id);if(el)el.style.display='none';});
   const cb=$('#continueBtn');
-  if(cb&&fresh&&cb.textContent!=='▶ Start Lesson 1 — 10 min, no experience')
-   cb.textContent='▶ Start Lesson 1 — 10 min, no experience';
+  if(cb&&fresh&&cb.textContent!=='▶ Start Lesson 1 — 8 min, no experience')
+   cb.textContent='▶ Start Lesson 1 — 8 min, no experience';
   const lede=document.querySelector('.welcome-copy > p:not(.eyebrow)');
   if(lede&&fresh&&!/Lesson 1/.test(lede.textContent))
    lede.textContent='Start with Lesson 1: what a computer is, in plain English. One small lesson, a slow animation, a safe pretend terminal, one question. That is the whole job today.';
   const cn=$('#ctaNote');if(cn&&fresh)cn.textContent='That is the only button you need today. Everything else is folded away for later — nothing is locked.';
   const pill=$('#xpPill');
-  if(pill)pill.title='XP = points for finishing lesson parts. SA101 = your first course. The fraction is lessons done in that course.';
+
   /* Start-here: only the zero card; other personas are later choices */
   $$('#startHere [data-start]').forEach(b=>{if(b.dataset.start!=='zero')b.style.display='none';});
-  foldWhole($('#pageHub'),'🌱 Later: explore other sections (Courses, Practice, Labs, Interviews) — not needed for Lesson 1. Tap to look.');
+  foldSection($('#pageHub'),'🌱 Explore other sections when ready.');
   /* Lesson shorten: core only — read, watch, lab, check. Extras folded. */
-  foldWhole($('#connections'),'Optional: where this lesson fits (previous / next / builds on)');
+
   foldWhole($('#overviewCard'),'Optional later: lesson overview table (not required)');
   foldWhole(document.querySelector('.flow-card'),'Optional later: step-by-step flow table (not required)');
-  foldWhole($('#deepDive'),'Optional later: deep dive — extra detail after the core lesson');
+  /* The deep dive contains the required beginner explanation; keep it visible. */
   const lt=$('#lessonTitle');
   if(lt&&!$('#zeroLessonSteps')){
    const nav=document.createElement('p');nav.id='zeroLessonSteps';nav.className='muted beginner-gate';
@@ -581,64 +532,29 @@
   const syn={'wifi':'wi-fi','pc':'computer','laptop':'computer','words':'glossary','word':'glossary','terms':'glossary'};
   return syn[q]||q;
  }
+ window.academyPlainQuery=plainQuery;
  function wirePlainSearch(input){
-  if(!input||input.dataset.v59search)return;input.dataset.v59search='1';
-  let timer=null;
+  if(!input)return;
+  let timer;
   input.addEventListener('input',()=>{
-   if(input.dataset.v59busy)return;
    clearTimeout(timer);
+   const raw=input.value;
+   if(plainQuery(raw)!=='glossary')return;
    timer=setTimeout(()=>{
-    const raw=input.value;if(!raw.trim())return;
-    const norm=plainQuery(raw);
-    if(norm==='glossary'){
-     input.dataset.v59busy='1';input.value='';
-     const other=input.id==='searchInput'?$('#catalogSearch'):$('#searchInput');
-     if(other)other.value='';
-     input.dispatchEvent(new Event('input',{bubbles:true}));
-     delete input.dataset.v59busy;
-     location.hash='#glossarySection';
-     setTimeout(()=>{const g=$('#glossarySearch');if(g)g.focus()},450);
-     return;
-    }
-    if(norm&&norm!==raw.trim().toLowerCase()){
-     input.dataset.v59busy='1';input.value=norm;
-     const other=input.id==='searchInput'?$('#catalogSearch'):$('#searchInput');
-     if(other&&input.id==='catalogSearch')other.value=norm;
-     input.dispatchEvent(new Event('input',{bubbles:true}));
-     delete input.dataset.v59busy;
-    }
-    /* No results for a phrase? Try its longest keyword once. */
-    setTimeout(()=>{
-     const items=$$('#catalog [data-go]');
-     const cur=input.value.trim();
-     if(!items.length&&/\s/.test(cur)){
-      const longest=cur.split(/\s+/).sort((a,b)=>b.length-a.length)[0];
-      if(longest&&longest!==cur){
-       input.dataset.v59busy='1';input.value=longest;
-       const other=input.id==='searchInput'?$('#catalogSearch'):$('#searchInput');
-       if(other&&input.id==='catalogSearch')other.value=longest;
-       input.dispatchEvent(new Event('input',{bubbles:true}));
-       delete input.dataset.v59busy;
-      }
-     }
-    },350);
+    if(input.value!==raw)return;
+    input.value='';const other=input.id==='searchInput'?$('#catalogSearch'):$('#searchInput');if(other)other.value='';
+    refreshCatalog();location.hash='#glossarySection';
+    setTimeout(()=>$('#glossarySearch')?.focus(),450);
    },300);
   });
  }
  wirePlainSearch($('#searchInput'));wirePlainSearch($('#catalogSearch'));
- setInterval(()=>{wirePlainSearch($('#searchInput'));wirePlainSearch($('#catalogSearch'));},2500);
-
-
  /* 38. v60 Shared computer, one next lesson, advanced hidden, clear reset */
  function nextCoreLesson(){
-  try{
-   const c=COURSES[0];if(!c)return{id:41,title:'Lesson 1',done:0,total:0};
-   const done=c.ids.filter(id=>state.done.has(id)).length;
-   const id=c.ids.find(x=>!state.done.has(x));
-   if(id===undefined)return{id:c.ids[c.ids.length-1],title:'SA101 complete — open Courses for the next course',done,total:c.ids.length,complete:true};
-   const l=LESSONS[id];
-   return{id,title:(l?l.title:'Lesson'),done,total:c.ids.length};
-  }catch{return{id:41,title:'Lesson 1',done:0,total:0}}
+  const core=COURSES.flatMap(c=>c.ids.map(lessonById)).filter(l=>!l.practiceOnly);
+  const l=core.find(l=>!state.done.has(l.id))||core[core.length-1];
+  const c=courseOf(l.course),done=c.ids.filter(id=>state.done.has(id)).length;
+  return{id:l.id,title:l.title,course:c.code,done,total:c.ids.length,complete:core.every(l=>state.done.has(l.id))};
  }
  function resetAndStartFresh(){
   if(!confirm('Reset and start fresh? This clears progress saved in this browser (someone else may have used this computer). Theme stays. Export a backup first if this progress is yours.'))return;
@@ -654,9 +570,11 @@
   });
   if(!on)return;
   const n=nextCoreLesson();
+  const milestone=$('#firstMilestone');if(milestone&&hasProgress()){const txt='Your next milestone: '+n.course+' — take one core item at a time. The full curriculum and optional drills are available when you need them.';if(milestone.textContent!==txt)milestone.textContent=txt;}
+  const reset=$('#startFreshBtn');if(reset)reset.hidden=true;
   /* Lessons Continue always points at the real next lesson */
   const zc=$('#zeroContinueBtn');
-  if(zc){zc.href='#lesson/'+n.id;zc.textContent=n.complete?'✅ '+n.title:'▶ Continue next: '+n.title+' (SA101 '+n.done+'/'+n.total+')';}
+  if(zc){zc.href=n.complete?'#page/courses':'#lesson/'+n.id;zc.textContent=n.complete?'✅ Core path reviewed — explore courses':'▶ Continue next: '+n.title+' ('+n.course+' '+n.done+'/'+n.total+')';}
   /* Shared computer: saved progress is named, next step and reset are obvious */
   const actions=$('.welcome-actions');if(!actions)return;
   let card=$('#sharedNextCard');
@@ -665,9 +583,9 @@
    card=document.createElement('div');card.id='sharedNextCard';card.className='muted beginner-gate';card.setAttribute('role','note');
    actions.after(card);
   }
-  const html='👥 <b>Shared computer?</b> This browser has saved progress: SA101 '+n.done+' of '+n.total+' lessons complete. '+
-   (n.complete?'<b>Next:</b> SA101 is complete. ':'<b>Your next lesson:</b> '+esc(n.title)+'. ')+
-   '<a href="#lesson/'+n.id+'">▶ Continue next lesson</a> · <a href="#lesson/41">Open Lesson 1 without clearing</a> · '+
+  const html='👥 <b>Shared computer?</b> This browser has saved progress: '+n.course+' '+n.done+' of '+n.total+' items reviewed/completed. '+
+   (n.complete?'<b>Next:</b> The core path is reviewed. ':'<b>Your next lesson:</b> '+esc(n.title)+'. ')+
+   '<a href="'+(n.complete?'#page/courses':'#lesson/'+n.id)+'">▶ Continue next lesson</a> · <a href="#lesson/41">Open Lesson 1 without clearing</a> · '+
    '<button type="button" class="chip-btn" id="sharedResetBtn">Not you? Reset progress &amp; start fresh</button>';
   if(card.innerHTML!==html){card.innerHTML=html;
    const rb=$('#sharedResetBtn');if(rb)rb.onclick=resetAndStartFresh;}

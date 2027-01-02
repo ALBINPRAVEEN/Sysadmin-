@@ -9,7 +9,7 @@ const base='http://127.0.0.1:8765',server=spawn('python3',['-m','http.server','8
 let browser;
 try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -17,11 +17,47 @@ try{
  assert.match(await page.locator('#deepDive').textContent(),/Read this first — SQL basics/);
  await page.goto(base+'/#page/home');await page.locator('#continueBtn').waitFor();
  assert.equal(await page.evaluate(()=>LESSONS.length),1527);
+ // Fresh student: native choices must survive prior timer intervals and reloads.
+ assert.equal(await page.locator('#zeroModeBtn').getAttribute('aria-pressed'),'true');
+ await page.locator('[data-page-link=courses]').first().click();
+ await page.locator('[data-course=SA102]').click();
+ await page.waitForTimeout(2800);
+ assert.equal(await page.locator('[data-course=SA102]').getAttribute('aria-pressed'),'true');
+ assert.match(await page.locator('#courseDetail').textContent(),/SA102/);
+ await page.locator('#termNav [data-term="2"]').click();
+ await page.waitForTimeout(2800);
+ assert.equal(await page.locator('#termNav [data-term="2"]').getAttribute('aria-pressed'),'true');
+ await page.reload();
+ assert.equal(await page.locator('#termNav [data-term="2"]').getAttribute('aria-pressed'),'true');
+ await page.locator('[data-page-link=lessons]').first().click();
+ assert.match(await page.locator('#catalogCount').textContent(),/527 core items/);
+ await page.locator('#coreOnlyBtn').click();
+ await page.waitForTimeout(2800);
+ assert.equal(await page.locator('#coreOnlyBtn').getAttribute('aria-pressed'),'false');
+ assert.match(await page.locator('#catalogCount').textContent(),/1527 items/);
+ await page.locator('#catalogNext').click();
+ assert.match(await page.locator('#catalogCount').textContent(),/25–48 of 1527/);
+ await page.locator('#coreOnlyBtn').click();
+ assert.match(await page.locator('#catalogCount').textContent(),/1–24 of 527 core items/);
+ await page.locator('#searchInput').fill('what is a file');
+ await page.waitForFunction(()=>document.querySelector('#catalog').textContent.includes('Files, paths'));
+ assert.equal(await page.locator('#searchInput').inputValue(),'what is a file');
+ await page.locator('#searchInput').fill('');
+ await page.locator('#homeBtn').click();
  await page.locator('#continueBtn').click();
  assert.match(await page.locator('#lessonTitle').textContent(),/Computers, operating systems/);
+ assert.equal(await page.locator('#deepDive').isVisible(),true);
+ assert.equal(await page.locator('#connections').isVisible(),true);
+ await page.locator('#conceptNextBtn').click();
+ console.log('PASS: fresh student, course selection persists, level persists, optional drills filter and pagination, natural-language search, first lesson explanation and concept map.');
  assert.equal(await page.locator('#motionBtn').getAttribute('aria-pressed'),'false');
  for(const cmd of ['hostname','free -h','df -h']){await page.locator('#termInput').fill(cmd);await page.locator('#termInput').press('Enter')}
+ // Manually reviewed is not mastery until both parts are done.
+ await page.locator('#completeBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#lessonBanner').textContent.includes('Reviewed — still needed for mastery'));
+ assert.match(await page.locator('#completeBtn').textContent(),/Reviewed/);
  await page.locator('#quizOpts button').nth(1).click();
+ await page.waitForFunction(()=>document.querySelector('#lessonBanner').textContent.includes('Lesson mastered'));
  assert.match(await page.locator('#xpPill').textContent(),/50 XP/);
  assert.match(await page.locator('#progressPct').textContent(),/0.1%/);
  await page.locator('[data-feedback=lesson]').click();
@@ -40,6 +76,19 @@ try{
  await context.setOffline(true);await page.reload();
  assert.match(await page.locator('#lessonTitle').textContent(),/Computers, operating systems/);
  await context.setOffline(false);
+ // Resume points to the next required item and never overwrites the learner's progress.
+ await page.goto(base+'/#page/home');
+ assert.match(await page.locator('#continueBtn').textContent(),/Hardware/);
+ await page.locator('[data-page-link=lessons]').first().click();
+ await page.waitForFunction(()=>document.querySelector('#zeroContinueBtn').getAttribute('href')==='#lesson/50');
+ await page.locator('#zeroContinueBtn').click();
+ assert.match(await page.locator('#lessonTitle').textContent(),/Hardware, peripherals/);
+ await page.goto(base+'/#page/home');
+ // Toggle explicitly before testing advanced tools, rather than filling hidden controls.
+ await page.locator('#zeroModeBtn').click();
+ await page.waitForFunction(()=>document.querySelector('#zeroModeBtn')?.getAttribute('aria-pressed')==='false');
+ assert.equal(await page.locator('[data-page-link=pro]').first().isVisible(),true);
+ console.log('PASS: reviewed vs mastery, resume, persistent mode switch, advanced tools revealed.');
  // Deep links and all pages, search, curriculum links.
  for(const route of ['home','courses','lessons','practice','pro','cheat','labs','interviews']){
   await page.goto(base+'/#page/'+route);await page.waitForFunction(r=>document.body.dataset.page===r,route);

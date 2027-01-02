@@ -177,7 +177,7 @@ function init(){
    if(q&&(current!=='lessons'||($('#home')&&$('#home').hidden)))showPage('lessons',true);
    setTimeout(function(){var st=$('#searchStatus');if(!st)return;
     if(!q){st.textContent='';return}
-    var cc=($('#catalogCount')||{}).textContent||'';var mm=cc.match(/of\s+([\d,]+)\s+items/);var n=mm?parseInt(mm[1].replace(/,/g,''),10):document.querySelectorAll('#catalog [data-go]').length;
+    var cc=($('#catalogCount')||{}).textContent||'';var mm=cc.match(/of\s+([\d,]+)\s+(?:core\s+)?items/);var n=mm?parseInt(mm[1].replace(/,/g,''),10):document.querySelectorAll('#catalog [data-go]').length;
     st.textContent=n?('🔎 '+n+' result'+(n===1?'':'s')+' for \u201c'+q+'\u201d below. Press Enter to jump to them.') : ('No lessons match \u201c'+q+'\u201d. Try a shorter word, like dns or linux.');
    },120);
   });

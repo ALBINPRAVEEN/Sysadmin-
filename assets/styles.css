@@ -311,7 +311,7 @@ img,svg{max-width:100%}
 .room-solved{color:#2fbf71;font-weight:650}
 .room-flag{margin-top:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#10131f;border-radius:16px;padding:16px;font-weight:800}
 .room-flag code{font-size:17px}
-.room-meta{opacity:.8}
+.room-meta{opacity:1;color:var(--muted)}
 @media(max-width:680px){.room-form input{flex-basis:100%}.rooms-card .room-list{grid-template-columns:1fr}}
 /* Academy landing and learning journey */
 [hidden]{display:none!important}
@@ -579,7 +579,7 @@ body:not(.light) .learn-loop b{color:#10131f}
 .play-btn,.brand-mark{background:linear-gradient(135deg,#5143be,#5740b8);color:#fff}
 .skip-link{position:fixed;background:#5143be;color:#fff;z-index:3000}
 .skip-link:focus{left:12px;top:12px}
-#home > footer > .feedback-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;margin:6px 0;white-space:normal}
+footer > .feedback-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;margin:6px 0;white-space:normal}
 #planBox > h2{font-size:1.15rem;margin:0 0 8px}
 .page-guide .guide-col h2{font-size:1rem;margin:0 0 8px}
 
