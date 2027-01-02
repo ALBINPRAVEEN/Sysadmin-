@@ -364,9 +364,9 @@ function renderCmdGuide(l){
  $$('#cmdGuide .cmd-chip').forEach(b=>b.onclick=()=>{$('#termInput').focus();toast('Type it yourself to learn it: '+b.dataset.cmd)});
 }
 function termPrint(text){const out=$('#termOut');out.textContent+=text+'\n';out.scrollTop=out.scrollHeight}
-function resetLab(){const l=LESSONS[state.lesson];state.labIndex=state.labDone.has(l.id)?l.lab.goal.length:0;state.labHint=0;$('#labResetBtn').textContent=state.labDone.has(l.id)?'Practise again':'Reset lab';
+function resetLab(force){const l=LESSONS[state.lesson];state.labIndex=force?0:(state.labDone.has(l.id)?l.lab.goal.length:0);state.labHint=0;$('#labResetBtn').textContent=state.labDone.has(l.id)?'Practise again':'Reset lab';
  $('#termTitle').textContent=l.lab.title;$('#termPrompt').textContent=l.lab.title==='powershell'?'PS>':l.lab.title==='sql'?'sql>':l.lab.title==='cisco'?'Switch>':l.lab.title==='terraform'?'terraform>':'$';
- $('#termOut').textContent=`Sysadmin Academy lab — safe simulation, nothing runs on your machine.\nGoal: run the ${l.lab.goal.length} command${l.lab.goal.length>1?'s':''} from “Commands you'll use” above, in order.\nType "help" anytime.\n`;
+ $('#termOut').textContent=`Sysadmin Academy lab — safe simulation, nothing runs on your machine.\nGoal: run the ${l.lab.goal.length} command${l.lab.goal.length>1?'s':''} from “Commands you'll use” above, in order.\nPrompt ($ or PS>) = type here, press Enter. Spelling matters; output is simulated. Type "help" anytime.\n`;
  $('#labStatus').textContent=state.labDone.has(l.id)?'Lab complete ✓ +30 XP (star kept if you practise again)':''}
 const normCmd=AcademyQuality.normalizeCommand;
 function cmdMatches(typed,goal){const t=normCmd(typed),g=normCmd(goal);if(t===g)return true;
@@ -561,7 +561,7 @@ $('#themeBtn').onclick=()=>{const light=document.body.classList.toggle('light');
 $('#roadmapBtn').onclick=()=>{renderRoadmap();$('#roadmapDialog').showModal()};
 $('#roadmapClose').onclick=()=>$('#roadmapDialog').close();
 $('#hintBtn').onclick=()=>{const l=LESSONS[state.lesson];if(state.labIndex>=l.lab.goal.length){toast('Lab already complete ✓');return}state.labHint=(state.labHint||0)+1;const goal=l.lab.goal[state.labIndex];const teach=(l.lab.teach||[])[state.labIndex]||CMD_TEACH[goal.toLowerCase()]||'';termPrint(state.labHint===1?'💡 What it does: '+teach:state.labHint===2?'💡 It starts with: '+goal.split(' ')[0]+' …':'💡 Full command: '+goal);$('#termInput').focus()};
-$('#labResetBtn').onclick=()=>{if(state.labDone.has(state.lesson)&&!confirm('Practise this lab again? Your star and XP stay earned.'))return;state.labIndex=0;resetLab();$('#termInput').focus()};
+$('#labResetBtn').onclick=()=>{if(state.labDone.has(state.lesson)&&!confirm('Practise this lab again? Your star and XP stay earned.'))return;state.labIndex=0;resetLab(true);$('#termInput').focus()};
 $('#subnetBtn').onclick=calcSubnet;$('#subnetIp').addEventListener('keydown',e=>{if(e.key==='Enter')calcSubnet()});$('#subnetPrefix').addEventListener('keydown',e=>{if(e.key==='Enter')calcSubnet()});
 $('#termForm').onsubmit=e=>{e.preventDefault();runCommand($('#termInput').value);$('#termInput').value=''};
 $$('.mobile-nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.nav;

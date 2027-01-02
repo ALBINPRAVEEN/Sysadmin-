@@ -49,7 +49,7 @@ what happens there. The animation follows the chosen example; actual network top
 | **8,000** interview questions | 1,000 per role across 8 roles, with answers, plus 60 curated cases |
 | **12** official vendor labs | Cisco Packet Tracer, Microsoft Learn, AWS, Google Cloud and more |
 | **500** ticket scenarios | Troubleshooting simulator with search, category filters and random tickets |
-| **34** cheat sheets · **353** entries | Search, copy, download all (.md) and print |
+| **34** cheat sheets · **351** entries | Search, copy, download all (.md) and print |
 | **7** practice tools | Explain like a beginner, ticket simulator, command playground, network builder, subnet visual calculator, interview mock mode, weak-topic detector |
 | **6** Pro studio simulators | Packet capture viewer, AD/Entra sign-in, log analyzer, config validator, incident timeline, cert exam — 100+ original items each |
 
@@ -192,12 +192,15 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix (v51)
+## Latest fix (v52)
 
-Zero-knowledge student blockers: lab commands now match the lesson
-title first (CPU lesson no longer opens an SMB share lab, OSPF/DHCP
-labs fixed), one-tap Core-path-only catalog hiding optional drills,
-clear prerequisite warning before lessons that build on earlier ones,
-official labs badged Free / Free-account / Paid with a free-only
-filter, core-path progress (527 concepts) shown before optional
-drills, and navigation marks the current page.
+Zero-knowledge student journey: one clear home Start button with the
+other choices labelled honestly, core-path progress and the completion
+rule visible without expanding anything, start check reachable from
+home with an honest "I don't know yet" option, simulated-terminal
+preface with tap-to-insert commands, wrong-order feedback and
+practise-again that really re-arms, a browser/phone-only Week 1 path
+(no virtual machine needed), search that never overwrites newer
+typing, 20 first-week glossary words added (A-Z, with count), and
+cheat sheets corrected to 34 sheets / 351 entries with row-level
+search and copy buttons only on runnable commands.

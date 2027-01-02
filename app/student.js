@@ -1,5 +1,5 @@
 'use strict';
-/* v51 zero-knowledge student layer: no blockers, core path first, clear rules. */
+/* v52 zero-knowledge student layer: no blockers, core path first, clear rules. */
 (function(){
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,7 +32,7 @@
  if(si){
   si.addEventListener('input',()=>{
    const q=si.value;
-   requestAnimationFrame(()=>{if(q&&si.value!==q){si.value=q;si.focus();try{si.setSelectionRange(q.length,q.length)}catch{}}});
+   /* v52: never overwrite newer typing */
   },true);
  }
  setInterval(()=>{
@@ -61,7 +61,7 @@
  }
  /* 9. Quiz lock feedback */
  document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('.quiz-opt,.quiz-option,[data-quiz-opt]');
+  const b=e.target.closest&&e.target.closest('#quizOpts button,.quiz-opt,.quiz-option,[data-quiz-opt]');
   if(b&&(b.disabled||b.classList.contains('locked'))){if(window.toast)toast('Answer locked — read the explanation, then continue.')}
  },true);
  /* 10. Scroll margin for all headings under sticky bars */
@@ -130,4 +130,95 @@
    if(target===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  }
  navCurrent();window.addEventListener('hashchange',()=>setTimeout(navCurrent,50));
+ /* 16. v52 Home CTA: one clear start, others labelled honestly */
+ const pb=$('#programBtn'),bb=$('#browseBtn'),fb=$('#fullTimeStart');
+ if(pb)pb.textContent='Courses & roadmap';
+ if(bb)bb.textContent='Find a lesson';
+ if(fb)fb.textContent='140-week plan (optional pace)';
+ const actions=$('.welcome-actions');
+ if(actions&&!$('#ctaNote')){const p=document.createElement('p');p.id='ctaNote';p.className='muted';
+  p.textContent='New to IT? Press the big Start button — Lesson 1 needs no experience and no test. The other buttons are just different ways to browse.';
+  actions.after(p);
+  const sc=document.createElement('button');sc.type='button';sc.className='chip-btn';sc.id='startCheckShortcut';
+  sc.textContent='Not sure where to start? 10-question start check';
+  sc.onclick=()=>{const b=$('#placementBtn');if(b){b.scrollIntoView({block:'center'});b.click()}};
+  p.after(sc);}
+ /* 17. v52 Progress visible: move core progress + rule out of collapsed details */
+ setInterval(()=>{const focus=$('#todayFocus');if(!focus)return;
+  ['coreProgress','completeRule'].forEach(id=>{const el=document.getElementById(id);
+   if(el&&el.closest('details'))focus.after(el)});},1200);
+ /* 18. v52 Start check: explicit Don't know, blanks are honest */
+ new MutationObserver(()=>{$$('#placementOut fieldset').forEach((fs,i)=>{
+   if(fs.dataset.dontKnow)return;fs.dataset.dontKnow='1';
+   const lab=document.createElement('label');
+   lab.innerHTML='<input type="radio" name="place'+i+'" value="-1"> I don’t know yet (that is fine)';
+   fs.append(lab);});}).observe(document.body,{childList:true,subtree:true});
+ /* 19. v52 Terminal: preface, tap-to-insert chips, wrong-order feedback */
+ const term=document.querySelector('.terminal');
+ if(term&&!$('#termPreface')){const p=document.createElement('p');p.id='termPreface';p.className='muted';
+  p.textContent='🧪 Safe simulated terminal — nothing runs on your real computer. Tap a command above to put it in the box (or type it), then press Enter. Do the steps in order: 1, then 2, then 3.';
+  term.before(p);}
+ document.addEventListener('click',e=>{const chip=e.target.closest&&e.target.closest('#cmdGuide .cmd-chip');
+  if(chip){e.preventDefault();e.stopPropagation();const inp=$('#termInput');
+   if(inp){inp.value=chip.dataset.cmd||chip.textContent.trim();inp.focus();
+    if(window.toast)toast('Command put in the box — press Enter to run it.')}}},true);
+ document.addEventListener('submit',e=>{if(e.target.id!=='termForm')return;
+  try{const inp=$('#termInput'),typed=(inp.value||'').trim().toLowerCase();
+   const l=LESSONS[state.lesson];if(!l||!typed)return;
+   const goals=l.lab.goal.map(g=>g.toLowerCase());
+   const later=goals.findIndex((g,i)=>i>state.labIndex&&g===typed);
+   if(later>state.labIndex)setTimeout(()=>{const out=$('#termOut'),st=$('#labStatus');
+    const msg='↩️ That is step '+(later+1)+' — correct command, wrong order. Do step '+(state.labIndex+1)+' first: '+l.lab.goal[state.labIndex];
+    if(out)out.textContent+=msg+'\n';if(st)st.textContent=msg;},60);}catch{}},true);
+ /* 20. v52 Week 1: browser-only path, no VM needed */
+ setInterval(()=>{const d=$('#fullTimeDetail');
+  if(d&&/WEEK 1 OF 140/.test(d.textContent)&&!$('#week1BrowserPath')){
+   const p=document.createElement('p');p.id='week1BrowserPath';p.className='muted';
+   p.innerHTML='<b>Week 1 with only a browser/phone:</b> you do <b>not</b> need a virtual machine yet. 1) Open each reading item below in order. 2) Watch the animation. 3) Type the lab commands in the safe in-browser terminal. 4) Answer the quick check. 5) Tick the evidence box only after you did those steps. VM setup is taught later — skip it for now.';
+   d.prepend(p);}},1200);
+ /* 21. v52 Glossary: first-week words + count */
+ if(typeof GLOSSARY!=='undefined'){
+  const extra=[['Packet','One small piece of data travelling across a network, like one envelope in a long letter.'],
+  ['Port','A numbered door on a computer for one service, e.g. 443 for secure web (HTTPS).'],
+  ['Protocol','Agreed rules for how two computers talk, e.g. DNS or HTTPS.'],
+  ['Client','The device or app asking for something, e.g. your browser.'],
+  ['Server','A computer or program that answers requests, e.g. a website host.'],
+  ['Operating system','The main software that runs a device: Windows, Linux, macOS, Android.'],
+  ['CPU','The processor — the part that does the thinking/calculations.'],
+  ['RAM','Short-term memory programs use while running; cleared when power is off.'],
+  ['Storage','Long-term place for files: SSD or hard disk; keeps data when power is off.'],
+  ['URL','A web address, e.g. https://example.com/page.'],
+  ['Browser','App for opening websites: Chrome, Edge, Firefox, Safari.'],
+  ['SSH','Secure way to control another computer by typing commands remotely.'],
+  ['Virtual machine','A pretend computer running inside a real computer.'],
+  ['Cloud','Someone else’s computers you use over the internet, e.g. Microsoft 365.'],
+  ['API','A defined way for programs to ask each other for data or actions.'],
+  ['Encryption','Scrambling data so only the right key can read it.'],
+  ['Log','A written record of events, used as evidence when troubleshooting.'],
+  ['Permission','A rule saying who may read, change or run something.'],
+  ['Terminal','A text box where you type commands instead of clicking. Also called command line.'],
+  ['Command','One typed instruction, e.g. hostname. Press Enter to run it.']];
+  extra.forEach(e=>{if(!GLOSSARY.some(g=>g[0].toLowerCase()===e[0].toLowerCase()))GLOSSARY.push(e)});
+  GLOSSARY.sort((a,b)=>a[0].localeCompare(b[0]));
+  if(typeof renderGlossary==='function')renderGlossary();
+  const gs=$('#glossarySearch');
+  if(gs&&!$('#glossaryCount')){const c=document.createElement('p');c.id='glossaryCount';c.className='muted';c.setAttribute('aria-live','polite');gs.after(c);
+   const upd=()=>{const items=$$('#glossaryList > *');const vis=items.filter(el=>!el.hidden&&el.offsetParent!==null).length;
+    c.textContent=items.length?('Showing '+vis+' of '+GLOSSARY.length+' words, A–Z. No match? Try a shorter word, like dns or ip.'):''};
+   gs.addEventListener('input',()=>setTimeout(upd,60));setInterval(upd,2000);upd();}}
+ /* 22. v52 Cheat sheets: row-level search, honest copy buttons */
+ setInterval(()=>{const cs=$('#cheatSearch');if(!cs||cs.dataset.v52)return;cs.dataset.v52='1';
+  $$('#cheatSection .cheat-row').forEach(row=>{const code=row.querySelector('code');const btn=row.querySelector('[data-copy]');
+   if(btn&&code){btn.setAttribute('aria-label','Copy: '+code.textContent);
+    if(/^\d+\.|<[^>]+>|\s\/\s|Ctrl\+/.test(code.textContent))btn.hidden=true;}});
+  cs.addEventListener('input',()=>{const q=cs.value.trim().toLowerCase().replace(/[-']/g,' ');
+   const words=q.split(/\s+/).filter(Boolean);let shownRows=0;
+   $$('#cheatSection .cheat-card').forEach(card=>{let any=false;
+    card.querySelectorAll('.cheat-row').forEach(row=>{
+     const hay=row.textContent.toLowerCase().replace(/[-']/g,' ');
+     const hit=!words.length||words.every(w=>hay.includes(w));
+     row.hidden=!hit;if(hit){any=true;shownRows++}});
+    card.hidden=!any;});
+   const cc=$('#cheatCount');if(cc&&words.length)cc.textContent=shownRows?shownRows+' matching entries':'No entries match — try a shorter word like dns, port or linux.';});
+ },1000);
 })();
