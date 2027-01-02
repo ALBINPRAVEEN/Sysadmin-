@@ -370,7 +370,7 @@ var BUILD_CHALLENGES=[];
  for(var i=0;i<100;i++){
   var missing=[];NODES.forEach(function(n,j){if(((i>>j)&1)&&j>0&&j<5)missing.push(n)});
   if(!missing.length)missing=[NODES[1+(i%4)]];
-  BUILD_CHALLENGES.push({title:'Challenge '+(i+1)+' · '+ctx[i%10]+' — missing: '+missing.join(', '),missing:missing});
+  BUILD_CHALLENGES.push({title:'Challenge '+(i+1)+' · '+ctx[i%10]+' — find what is missing',missing:missing});
  }
 })();
 var buildSolved=Object.fromEntries(store.get('builderSolved',[]).map(id=>[id,true]));

@@ -192,21 +192,11 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix (v49)
+## Latest fix (v50)
 
-Student editorial and accessibility review: corrected technical wording
-(including VLANs spanning switches and MFA factor types), clearer
-examples versus guarantees, and accessibility/student-journey audits.
-Audit fixes from v48 remain in place: strict subnet validation
-(fractional prefixes rejected, /31–/32 handled), network-builder
-challenge identity, separate MFA registration/challenge/permission
-states, complete progress export/reset, and safer offline precaching.
-
-Structural validation is not independent expert certification of every
-explanation; verify vendor-specific details against the linked official
-references.
-
-**[Start learning from zero →](https://sysadmin.albinpraveen.com/)**
-
-</div>
-
+Zero-knowledge student fixes: core path (527 concepts) shown before
+optional practice drills in search, challenge titles no longer spoil
+the missing device, glossary A–Z, courses in numeric order, search
+keeps every typed character with no stale result banner, completion
+rule (quiz + lab) explained, duplicate cheat-sheet ports and the
+stray interview strip on Labs removed.

@@ -7,7 +7,7 @@ const PRACTICE_LAB={
  'ipv6-subnets':['bash',a=>'ip -6 addr show eth0'],
  'tcp-ack':['bash',a=>'ss -tin dst 192.168.1.10'],'tcp-wrap':['bash',a=>'ss -tin dst 192.168.1.10'],
  'dns-ttl':['bash',a=>'dig example.com A'],
- 'wire-speed':['bash',a=>'curl -o /dev/null -w "%{speed_download}\n" https://example.com/file.bin'],
+ 'wire-speed':['bash',a=>'python3 -c "print('+(a.size||100)+'*8/'+(a.rate||10)+')"'],
  'packet-loss':['bash',a=>'ping -c '+a.sent+' 192.168.1.1'],
  'mode-decode':['bash',a=>"stat -c '%a %A %n' notes.txt"],
  'umask-file':['bash',a=>'umask'],'umask-dir':['bash',a=>'umask'],
