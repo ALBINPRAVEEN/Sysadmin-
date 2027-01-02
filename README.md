@@ -194,3 +194,7 @@ ask first.
 ## Latest fix (v60)
 
 Shared computers are safe: if this browser already has saved progress, Home names it (SA101 x/46), shows the one real next lesson, and offers “Not you? Reset progress & start fresh” plus “Open Lesson 1 without clearing”. In Zero mode the Advanced practice and Interviews links are hidden entirely (Show everything brings them back; nothing is locked), and the Lessons Continue button always points at your actual next SA101 lesson.
+
+## v61 student regression fixes
+
+Zero mode recommends a core path without overriding selected courses or filters. Drill filters and counts apply before pagination. Reviewed items and mastered lessons are distinguished; progress, preferences and existing lesson IDs are preserved. Mode changes reload safely, and the next core item skips optional drills.

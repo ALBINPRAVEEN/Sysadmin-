@@ -104,13 +104,19 @@ function showPage(p,push){
  if(push&&location.hash!=='#page/'+p){if(fromLesson)history.replaceState(null,'','#page/'+p);else history.pushState(null,'','#page/'+p)}
  window.scrollTo({top:0,behavior:'instant'});
 }
+// Explicit section/guide links should reveal their target, even in Zero mode.
+function revealTarget(target){
+ if(!target)return;
+ for(var el=target;el&&el!==document.body;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true}
+ var fold=target.querySelector(':scope > details.zero-fold');if(fold)fold.open=true;
+}
 function routeFromHash(){
  var m=location.hash.match(/^#page\/([A-Za-z]+)\/?$/);if(m)m[1]=m[1].toLowerCase();
  if(m&&PAGES[m[1]]){if(m[1]!=='lessons')clearSearchLeak();current=m[1];applyVisibility();window.scrollTo({top:0,behavior:'instant'});return true}
  if(location.hash.indexOf('#page/')===0){clearSearchLeak();current='home';history.replaceState(null,'','#page/home');applyVisibility();window.scrollTo({top:0,behavior:'instant'});var t=$('#toast');if(t){t.textContent='That page link does not exist — showing home instead.';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}return true}
  var id=location.hash.replace('#','');
  if(SECTION_PAGE[id]){current=SECTION_PAGE[id];applyVisibility();
-  var t=document.getElementById(id);if(t){var go=function(){if(location.hash==='#'+id)t.scrollIntoView({block:'start',behavior:'instant'})};setTimeout(go,60);setTimeout(go,420)}return true}
+  var t=document.getElementById(id);if(t){var go=function(){if(location.hash==='#'+id){revealTarget(t);t.scrollIntoView({block:'start',behavior:'instant'})}};setTimeout(go,60);setTimeout(go,420)}return true}
  if(location.hash==='#home'||location.hash===''||location.hash==='#'){current='home';applyVisibility();return true}
  return false;
 }
@@ -122,7 +128,7 @@ window.__saGoSection=function(target,opts){
   current=p;applyVisibility();
   if(location.hash.indexOf('#lesson/')!==0&&location.hash!=='#page/'+p)history.pushState(null,'','#page/'+p);
  }
- target.scrollIntoView(opts);
+ revealTarget(target);target.scrollIntoView(opts);
 };
 document.addEventListener('click',function(e){
  var a=e.target.closest?e.target.closest('[data-page-link]'):null;
@@ -132,7 +138,7 @@ document.addEventListener('click',function(e){
   if(SECTION_PAGE[sid]){e.preventDefault();if(window.hideToast)hideToast();current=SECTION_PAGE[sid];
    var homeEl=$('#home');if(homeEl&&homeEl.hidden){var hb=$('#homeBtn');if(hb)hb.click();current=SECTION_PAGE[sid]}
    applyVisibility();if(location.hash!=='#'+sid)history.pushState(null,'','#'+sid);
-   var target=document.getElementById(sid);if(target)setTimeout(function(){target.scrollIntoView({block:'start',behavior:'instant'})},60);return}}
+   var target=document.getElementById(sid);if(target)setTimeout(function(){revealTarget(target);target.scrollIntoView({block:'start',behavior:'instant'})},60);return}}
  var q=e.target.closest?e.target.closest('#quickNav [data-qnav]'):null;
  if(q){var id=(q.dataset.qnav||'').replace('#','');
   if(SECTION_PAGE[id]){current=SECTION_PAGE[id];applyVisibility();
@@ -166,7 +172,7 @@ function init(){
  if(window.ResizeObserver){var ro=new ResizeObserver(measureSticky);
   ['.topbar','#quickNav'].forEach(function(sel){var el=document.querySelector(sel);if(el)ro.observe(el)});}
  window.addEventListener('resize',measureSticky);
- ensureIds();buildHub();installPageNav();
+ ensureIds();buildHub();installPageNav();if(window.academyStudentLayout)window.academyStudentLayout();
  var skip=$('#skipLink');if(skip)skip.addEventListener('click',function(e){
   e.preventDefault();var target=$('#home').hidden?$('#main'):$('#home');if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'})}
  });
@@ -175,9 +181,9 @@ function init(){
   si.addEventListener('input',function(){
    var q=si.value.trim();
    if(q&&(current!=='lessons'||($('#home')&&$('#home').hidden)))showPage('lessons',true);
-   setTimeout(function(){var st=$('#searchStatus');if(!st)return;
+   setTimeout(function(){var st=$('#searchStatus');if(!st||si.value.trim()!==q)return;
     if(!q){st.textContent='';return}
-    var cc=($('#catalogCount')||{}).textContent||'';var mm=cc.match(/of\s+([\d,]+)\s+items/);var n=mm?parseInt(mm[1].replace(/,/g,''),10):document.querySelectorAll('#catalog [data-go]').length;
+    var cc=($('#catalogCount')||{}).textContent||'';var mm=cc.match(/of\s+([\d,]+)\s+(?:core\s+)?items/);var n=mm?parseInt(mm[1].replace(/,/g,''),10):document.querySelectorAll('#catalog [data-go]').length;
     st.textContent=n?('🔎 '+n+' result'+(n===1?'':'s')+' for \u201c'+q+'\u201d below. Press Enter to jump to them.') : ('No lessons match \u201c'+q+'\u201d. Try a shorter word, like dns or linux.');
    },120);
   });
