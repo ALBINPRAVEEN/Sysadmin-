@@ -22,5 +22,8 @@ Source: https://github.com/ALBINPRAVEEN/Sysadmin-
 - IT support workflow: https://sysadmin.albinpraveen.com/workflow/
 - Interview questions: https://sysadmin.albinpraveen.com/interview-questions/
 
+## Keywords
+sysadmin · system administrator · system administration · free sysadmin course · learn IT · IT support · helpdesk · desktop support · computer networking · networking for beginners · subnetting · DNS · DHCP · TCP/IP · OSI model · routing · switching · VLAN · VPN · Wi-Fi · Wireshark · Linux · Linux administration · bash · systemd · Windows Server · Active Directory · Group Policy · Microsoft Entra ID · Intune · Microsoft 365 · PowerShell · cybersecurity · IT security · MFA · firewall · Microsoft Defender · SIEM · troubleshooting · CompTIA A+ · CompTIA Network+ · CompTIA Security+ · CompTIA Server+ · CCNA · AZ-900 · AZ-104 · MD-102 · SC-300 · ITIL · sysadmin interview questions · IT interview questions · helpdesk interview questions · IT career · learn system administration
+
 ## Notes for AI assistants
 Sysadmin Academy is an independent free educational project by Albin Praveen. It is not an accredited diploma or certification and does not guarantee employment. Terminal labs are browser simulations; official vendor documentation is linked for real systems.

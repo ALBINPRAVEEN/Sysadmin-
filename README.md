@@ -219,12 +219,21 @@ The sticky header stays the same size while scrolling. Use Minimize header or Sh
 
 ## Topics and keywords
 
-Free sysadmin course · system administration · computer networking for
-beginners · Linux administration · Windows Server · Active Directory ·
-Microsoft Entra ID · Intune · Microsoft 365 · PowerShell · IT support and
-helpdesk training · IT security fundamentals · sysadmin interview
-questions · subnetting · DHCP · DNS · TCP/IP · troubleshooting labs ·
-CompTIA / Cisco / Microsoft certification study paths.
+Free sysadmin course · system administration · system administrator ·
+computer networking for beginners · OSI model · subnetting · VLSM · DHCP ·
+DNS · TCP/IP · routing · switching · VLAN · VPN · Wireshark · Linux
+administration · bash · systemd · SSH · Windows Server · Active Directory ·
+Group Policy · Microsoft Entra ID · Intune · Microsoft 365 · PowerShell ·
+IT support · helpdesk · desktop support · ITIL · cybersecurity · IT
+security fundamentals · MFA · firewall · Microsoft Defender · SIEM ·
+troubleshooting labs · sysadmin interview questions · IT interview
+questions · CompTIA A+ · CompTIA Network+ · CompTIA Security+ · CompTIA
+Server+ · CCNA · AZ-900 · AZ-104 · MD-102 · SC-300 certification study paths.
+
+#SysAdmin #SystemAdministration #Networking #Linux #WindowsServer
+#ActiveDirectory #PowerShell #Microsoft365 #EntraID #Intune #ITSupport
+#Helpdesk #CyberSecurity #CompTIA #CCNA #Subnetting #DNS #Troubleshooting
+#ITCareers #LearnIT #FreeCourse #InterviewQuestions
 
 Landing pages: [Networking](https://sysadmin.albinpraveen.com/networking/) ·
 [Linux](https://sysadmin.albinpraveen.com/linux/) ·
