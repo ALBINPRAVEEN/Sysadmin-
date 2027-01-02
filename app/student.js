@@ -253,7 +253,7 @@
    const pp=$('#progressPct');if(pp)pp.textContent=pct+'% of '+c.code;
    const pt=$('#progressText');if(pt)pt.textContent=c.code+' '+c.title+': '+done+' of '+c.ids.length+' lessons complete. That is the number that matters — finish this course, then the next.';
    const bar=$('#progressBar');if(bar)bar.style.width=pct+'%';
-   const cn=$('#ctaNote');if(cn&&fresh)cn.textContent='That is the only button you need today. Everything else is folded away for later — nothing is locked.';
+   const cn=$('#ctaNote');if(cn&&!hasProgress())cn.textContent='That is the only button you need today. Everything else is folded away for later — nothing is locked.';
   const pill=$('#xpPill');if(pill&&/%/.test(pill.textContent))pill.textContent=pill.textContent.replace(/·\s*[\d.]+%/,'· '+c.code+' '+done+'/'+c.ids.length);
   }catch{}
  }
@@ -628,4 +628,50 @@
  wirePlainSearch($('#searchInput'));wirePlainSearch($('#catalogSearch'));
  setInterval(()=>{wirePlainSearch($('#searchInput'));wirePlainSearch($('#catalogSearch'));},2500);
 
+
+ /* 38. v60 Shared computer, one next lesson, advanced hidden, clear reset */
+ function nextCoreLesson(){
+  try{
+   const c=COURSES[0];if(!c)return{id:41,title:'Lesson 1',done:0,total:0};
+   const done=c.ids.filter(id=>state.done.has(id)).length;
+   const id=c.ids.find(x=>!state.done.has(x));
+   if(id===undefined)return{id:c.ids[c.ids.length-1],title:'SA101 complete — open Courses for the next course',done,total:c.ids.length,complete:true};
+   const l=LESSONS[id];
+   return{id,title:(l?l.title:'Lesson'),done,total:c.ids.length};
+  }catch{return{id:41,title:'Lesson 1',done:0,total:0}}
+ }
+ function resetAndStartFresh(){
+  if(!confirm('Reset and start fresh? This clears progress saved in this browser (someone else may have used this computer). Theme stays. Export a backup first if this progress is yours.'))return;
+  try{AcademyQuality.reset(localStorage);try{store.set('zeroMode',true)}catch{} location.hash='';location.reload();}
+  catch{if(window.toast)toast('Could not clear storage — use Reset progress in the lesson menu.')}
+ }
+ function sharedNext(){
+  const on=zeroOn();
+  /* Advanced pages hidden (not just folded) in Zero mode; Show everything restores them */
+  $$('[data-page-link="pro"],[data-page-link="interviews"]').forEach(a=>{
+   if(on){a.dataset.zeroHidden='1';a.style.display='none';}
+   else if(a.dataset.zeroHidden){delete a.dataset.zeroHidden;a.style.display='';}
+  });
+  if(!on)return;
+  const n=nextCoreLesson();
+  /* Lessons Continue always points at the real next lesson */
+  const zc=$('#zeroContinueBtn');
+  if(zc){zc.href='#lesson/'+n.id;zc.textContent=n.complete?'✅ '+n.title:'▶ Continue next: '+n.title+' (SA101 '+n.done+'/'+n.total+')';}
+  /* Shared computer: saved progress is named, next step and reset are obvious */
+  const actions=$('.welcome-actions');if(!actions)return;
+  let card=$('#sharedNextCard');
+  if(!hasProgress()){if(card)card.remove();return;}
+  if(!card){
+   card=document.createElement('div');card.id='sharedNextCard';card.className='muted beginner-gate';card.setAttribute('role','note');
+   actions.after(card);
+  }
+  const html='👥 <b>Shared computer?</b> This browser has saved progress: SA101 '+n.done+' of '+n.total+' lessons complete. '+
+   (n.complete?'<b>Next:</b> SA101 is complete. ':'<b>Your next lesson:</b> '+esc(n.title)+'. ')+
+   '<a href="#lesson/'+n.id+'">▶ Continue next lesson</a> · <a href="#lesson/41">Open Lesson 1 without clearing</a> · '+
+   '<button type="button" class="chip-btn" id="sharedResetBtn">Not you? Reset progress &amp; start fresh</button>';
+  if(card.innerHTML!==html){card.innerHTML=html;
+   const rb=$('#sharedResetBtn');if(rb)rb.onclick=resetAndStartFresh;}
+ }
+ sharedNext();setInterval(sharedNext,2000);
+ window.addEventListener('hashchange',()=>setTimeout(sharedNext,200));
 })();

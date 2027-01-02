@@ -191,6 +191,6 @@ ask first.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest fix (v59)
+## Latest fix (v60)
 
-True-zero single path: a fresh student sees one dominant “Start Lesson 1 — 10 min, no experience” action (other starts, study-plan, review queue and section hub folded/hidden until later), search understands plain English (“what is a file” finds file lessons, “glossary” opens the glossary), and lessons are shorter — read → watch → safe lab → quick check up front, with overview/flow/deep-dive folded as optional. Nothing is locked.
+Shared computers are safe: if this browser already has saved progress, Home names it (SA101 x/46), shows the one real next lesson, and offers “Not you? Reset progress & start fresh” plus “Open Lesson 1 without clearing”. In Zero mode the Advanced practice and Interviews links are hidden entirely (Show everything brings them back; nothing is locked), and the Lessons Continue button always points at your actual next SA101 lesson.
