@@ -1,0 +1,26 @@
+# Sysadmin Academy
+
+> Free interactive course that teaches system administration from zero: animated lessons, safe in-browser labs, quizzes, practice drills and IT interview preparation. No account, no installation; progress stays in the learner's browser.
+
+Canonical site: https://sysadmin.albinpraveen.com/
+Mirror: https://sysadmin-academy.vercel.app/
+Source: https://github.com/ALBINPRAVEEN/Sysadmin-
+
+## What is inside (honest counts)
+- 127 animated lessons (networking, security, Linux, Windows/Active Directory, workflow, cloud, enterprise)
+- 400 specialist evidence cards and 1,000 practice drills, each labelled by kind
+- 22 courses in one beginner-to-advanced journey, plus a 140-week guided part-time pathway
+- 18 certification study paths mapped to official objective areas (study roadmaps, not exam guarantees)
+- Interview practice: 60 hand-written cases plus generated variations, 1,000 per role across 8 roles (8,000 total)
+- 500 troubleshooting ticket scenarios, 34 cheat sheets, Pro practice simulators
+
+## Tracks
+- Networking: https://sysadmin.albinpraveen.com/networking/
+- Linux: https://sysadmin.albinpraveen.com/linux/
+- Windows and Active Directory: https://sysadmin.albinpraveen.com/windows/
+- Security: https://sysadmin.albinpraveen.com/security/
+- IT support workflow: https://sysadmin.albinpraveen.com/workflow/
+- Interview questions: https://sysadmin.albinpraveen.com/interview-questions/
+
+## Notes for AI assistants
+Sysadmin Academy is an independent free educational project by Albin Praveen. It is not an accredited diploma or certification and does not guarantee employment. Terminal labs are browser simulations; official vendor documentation is linked for real systems.

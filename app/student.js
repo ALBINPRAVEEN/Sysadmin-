@@ -382,8 +382,11 @@
  function applyZero(){
   const on=zeroOn();document.body.classList.toggle('zero-mode',on);
   const btn=$('#zeroModeBtn');
-  if(btn){btn.textContent=on?'🌱 Zero mode: ON — only the next step is front and centre (tap to show everything)':'Show everything mode: ON (tap for 🌱 Zero mode)';
-   btn.setAttribute('aria-pressed',String(on));}
+  if(btn){btn.textContent=on?'Tap to show everything':'Tap for 🌱 Zero mode (simpler view)';
+   btn.setAttribute('aria-pressed',String(on));
+   btn.setAttribute('aria-label',on?'Zero mode is on. Tap to show everything.':'Show everything is on. Tap to turn on Zero mode, the simpler view.');}
+  const desc=$('#zeroModeDesc');
+  if(desc)desc.innerHTML=on?'<b>🌱 Zero mode is ON:</b> one clear next step (your next core lesson + glossary + safe lab), with advanced tools folded away until you want them. ':'<b>Show everything is ON:</b> all lessons, tools and advanced pages are visible. 🌱 Zero mode would fold advanced tools away and keep one clear next step. ';
   if(!on)return;
   const later='🌱 Later — open when you are ready (after SA101). Nothing is locked; tap to look.';
   ['pro-tools','interviewSection','practiceSection','dev-tools','cheatSection','checklistSection','handsOnSection','cloudSetup','mediaSection','certSection'].forEach(id=>foldSection(document.getElementById(id),later));
@@ -397,7 +400,7 @@
  const welcomeCopy=$('.welcome-copy');
  if(welcomeCopy&&!$('#zeroModeBtn')){
   const wrap=document.createElement('p');wrap.id='zeroModeWrap';wrap.className='muted';
-  wrap.innerHTML='<b>🌱 Zero mode</b> keeps one clear next step (your next core lesson + glossary + safe lab) and folds advanced tools away until you want them. ';
+  const desc=document.createElement('span');desc.id='zeroModeDesc';wrap.append(desc);
   const b=document.createElement('button');b.type='button';b.className='chip-btn';b.id='zeroModeBtn';
   b.onclick=()=>{store.set('zeroMode',!zeroOn());location.reload();};
   wrap.append(b);

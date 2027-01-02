@@ -10,6 +10,8 @@ security, cloud and real enterprise workflows.
 
 ### ▶ [Start learning — sysadmin.albinpraveen.com](https://sysadmin.albinpraveen.com/)
 
+Mirror: [sysadmin-academy.vercel.app](https://sysadmin-academy.vercel.app/)
+
 No account · No installation · No tracking · Progress stays in your browser
 
 ![Sysadmin Academy home](docs/screenshots/home.svg)
@@ -117,7 +119,8 @@ The Cloudflare Pages project is Git-connected to this repository's
 `main` branch and auto-deploys on every push:
 
 - **Live:** <https://sysadmin.albinpraveen.com/> (production release follows main)
-- Mirror: <https://sysadmin-academy-3ar.pages.dev/>
+- Mirror (Vercel, also auto-deploys from `main`): <https://sysadmin-academy.vercel.app/>
+- Mirror (Cloudflare Pages): <https://sysadmin-academy-3ar.pages.dev/>
 - Preview: the `dev` branch deploys to
   <https://dev.sysadmin-academy-3ar.pages.dev/> for testing before merge
 
@@ -191,7 +194,18 @@ ask first.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest fix (v60)
+## Latest fix (v64)
+
+SEO and discoverability: canonical URL, Open Graph / Twitter cards with a
+share image, structured data (WebSite, Course, FAQ), static landing pages
+for each track (`/networking/`, `/linux/`, `/windows/`, `/security/`,
+`/workflow/`, `/interview-questions/`), an expanded sitemap, `llms.txt`
+for AI search engines, and IndexNow indexing. The Zero mode / Show
+everything toggle now states the current mode and what tapping does,
+with matching explanatory text in both modes; the Simple view toggle
+uses the same unambiguous wording.
+
+## v60
 
 Shared computers are safe: if this browser already has saved progress, Home names it (SA101 x/46), shows the one real next lesson, and offers “Not you? Reset progress & start fresh” plus “Open Lesson 1 without clearing”. In Zero mode the Advanced practice and Interviews links are hidden entirely (Show everything brings them back; nothing is locked), and the Lessons Continue button always points at your actual next SA101 lesson.
 
@@ -202,3 +216,22 @@ Zero mode recommends a core path without overriding selected courses or filters.
 ## v62 mobile header stability
 
 The sticky header stays the same size while scrolling. Use Minimize header or Show to change it manually; your choice is remembered. The quick navigation follows the actual header height, including on narrow screens.
+
+## Topics and keywords
+
+Free sysadmin course · system administration · computer networking for
+beginners · Linux administration · Windows Server · Active Directory ·
+Microsoft Entra ID · Intune · Microsoft 365 · PowerShell · IT support and
+helpdesk training · IT security fundamentals · sysadmin interview
+questions · subnetting · DHCP · DNS · TCP/IP · troubleshooting labs ·
+CompTIA / Cisco / Microsoft certification study paths.
+
+Landing pages: [Networking](https://sysadmin.albinpraveen.com/networking/) ·
+[Linux](https://sysadmin.albinpraveen.com/linux/) ·
+[Windows & AD](https://sysadmin.albinpraveen.com/windows/) ·
+[Security](https://sysadmin.albinpraveen.com/security/) ·
+[Workflow](https://sysadmin.albinpraveen.com/workflow/) ·
+[Interview questions](https://sysadmin.albinpraveen.com/interview-questions/)
+
+If Sysadmin Academy helps you, a ⭐ on this repository helps other
+beginners find it.

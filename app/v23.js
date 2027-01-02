@@ -313,7 +313,8 @@
    const b=document.createElement('button');b.type='button';b.id='simpleToggle';b.className='chip-btn';
    const apply=simple=>{
     document.body.classList.toggle('simple-home',simple);
-    b.textContent=simple?'Show everything':'Simple view';
+    b.textContent=simple?'Simple view: ON — tap to show everything':'Showing everything — tap for Simple view';
+    b.setAttribute('aria-label',simple?'Simple view is on. Tap to show everything.':'Showing everything. Tap for Simple view.');
     b.setAttribute('aria-pressed',String(simple));
     store.set('simple',simple)
    };

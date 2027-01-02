@@ -1,2 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://sysadmin.albinpraveen.com/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://sysadmin.albinpraveen.com/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://sysadmin.albinpraveen.com/networking/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://sysadmin.albinpraveen.com/linux/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://sysadmin.albinpraveen.com/windows/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://sysadmin.albinpraveen.com/security/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://sysadmin.albinpraveen.com/workflow/</loc><lastmod>2027-01-02</lastmod></url>
+<url><loc>https://sysadmin.albinpraveen.com/interview-questions/</loc><lastmod>2027-01-02</lastmod></url>
+</urlset>
