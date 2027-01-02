@@ -1,5 +1,5 @@
 'use strict';
-/* v50 zero-knowledge student layer: no blockers, core path first, clear rules. */
+/* v51 zero-knowledge student layer: no blockers, core path first, clear rules. */
 (function(){
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -68,4 +68,66 @@
  const style=document.createElement('style');
  style.textContent='section[id],h1[id],h2[id],.home-section,.dev-card,.stage-card,.quiz-card,.terminal{scroll-margin-top:calc(var(--sticky-h,160px) + 10px)}';
  document.head.append(style);
+
+ /* 11. Path overload: one-tap Core-path-only catalog (drills are optional) */
+ const catControls=$('#catalogSection .catalog-controls');
+ if(catControls&&!$('#coreOnlyBtn')){
+  const b=document.createElement('button');b.id='coreOnlyBtn';b.className='chip-btn';b.type='button';
+  b.textContent='🌱 Core path only (hide optional drills)';b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+   b.textContent=on?'Show optional drills too':'🌱 Core path only (hide optional drills)';
+   $$('#catalog .catalog-item').forEach(el=>{if(/practice drill/i.test(el.textContent))el.style.display=on?'none':''});};
+  catControls.append(b);
+ }
+ /* 12. Prerequisites: warn clearly before a lesson whose prerequisite is unfinished */
+ function prereqNote(){
+  const box=$('#connections');if(!box||box.querySelector('#prereqWarn'))return;
+  const m=box.textContent.match(/Builds on:\s*(.+)/);if(!m)return;
+  const links=[...box.querySelectorAll('button[data-go]')].filter(x=>!/Previous:|Next:/.test(x.textContent));
+  const undone=links.filter(x=>!x.textContent.trim().startsWith('✓'));
+  if(links.length&&undone.length){
+   const p=document.createElement('p');p.id='prereqWarn';p.className='muted';p.setAttribute('role','note');
+   p.textContent='⚠️ New to this? Finish the “Builds on” lesson above first — it teaches the words this lesson uses. You can still read this one; nothing is locked.';
+   box.append(p);
+  }
+ }
+ new MutationObserver(()=>prereqNote()).observe(document.body,{childList:true,subtree:true});
+ /* 13. Labs: clear Free / account / paid badge + Free-only filter */
+ function labBadges(){
+  const sec=$('#officialLabs');if(!sec||sec.dataset.freeBadges)return;sec.dataset.freeBadges='1';
+  const cards=$$('#officialLabs .official-card');
+  const seen=new Set();
+  cards.forEach(card=>{const host=card;if(seen.has(host))return;seen.add(host);
+   const t=host.textContent.toLowerCase();
+   const kind=/mostly paid|subscription|check before paying|paid/.test(t)?'💳 Paid / check terms':/account required|registration|sign up/.test(t)?'🆓 Free · account needed':'🆓 Free';
+   host.dataset.labCost=kind.startsWith('💳')?'paid':'free';
+   const badge=document.createElement('span');badge.className='chip-btn';badge.textContent=kind;host.append(badge);});
+  const h=sec.querySelector('h2');
+  if(h){const b=document.createElement('button');b.className='chip-btn';b.type='button';b.id='freeLabsBtn';
+   b.textContent='Show free labs only';b.setAttribute('aria-pressed','false');
+   b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+    b.textContent=on?'Show all labs':'Show free labs only';
+    seen.forEach(host=>{host.style.display=(on&&host.dataset.labCost!=='free')?'none':''});};
+   h.after(b);}
+ }
+ labBadges();new MutationObserver(()=>labBadges()).observe(document.body,{childList:true,subtree:true});
+ /* 14. Progress that motivates: core path first, drills optional */
+ function coreProgress(){
+  const stats=$('#homeStats');if(!stats||typeof LESSONS==='undefined'||typeof state==='undefined')return;
+  let el=$('#coreProgress');
+  if(!el){el=document.createElement('p');el.id='coreProgress';el.className='muted';stats.after(el);}
+  const core=LESSONS.filter(l=>!l.practiceOnly),drills=LESSONS.filter(l=>l.practiceOnly);
+  const cd=core.filter(l=>state.done.has(l.id)).length,dd=drills.filter(l=>state.done.has(l.id)).length;
+  const pct=core.length?Math.round(1000*cd/core.length)/10:0;
+  el.textContent='🌱 Core path: '+cd+' / '+core.length+' concepts complete ('+pct+'%). Optional practice drills: '+dd+' / '+drills.length+' — repetition only, never required to move on.';
+ }
+ coreProgress();setInterval(coreProgress,3000);
+ /* 15. Nav: mark the page you are on */
+ function navCurrent(){
+  const page=document.body.dataset.page||'home';
+  $$('[data-page-link],a[href^="#page/"]').forEach(a=>{
+   const target=(a.getAttribute('href')||'').replace('#page/','')||a.dataset.pageLink;
+   if(target===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ }
+ navCurrent();window.addEventListener('hashchange',()=>setTimeout(navCurrent,50));
 })();

@@ -62,14 +62,14 @@ const LAB_KEYWORDS=[
  [/printer|print spooler/i,'powershell','Get-Printer | Select-Object Name,DriverName,PortName'],
  [/bitlocker|encryption/i,'powershell','Get-BitLockerVolume | Select-Object MountPoint,ProtectionStatus'],
  [/windows update|patch/i,'powershell','Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5'],
- [/dns/i,'powershell','Resolve-DnsName app.example.test'],
  [/dhcp/i,'powershell','Get-DhcpServerv4Scope'],
- [/smb|share/i,'powershell','Get-SmbShareAccess -Name Data'],
+ [/dns/i,'powershell','Resolve-DnsName app.example.test'],
+ [/\bsmb\b|\bshare\b/i,'powershell','Get-SmbShareAccess -Name Data'],
  [/entra|conditional access|mfa/i,'powershell','Get-MgUser -Top 5 | Select-Object DisplayName,UserPrincipalName'],
  [/intune|compliance|autopilot/i,'powershell','Get-MgDeviceManagementManagedDevice -Top 5'],
  [/group policy|gpo/i,'powershell','gpresult /r'],
- [/cpu|core|thread/i,'powershell','Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors'],
- [/ram|memory pressure|physical memory/i,'powershell','Get-CimInstance Win32_PhysicalMemory | Select-Object Capacity,Speed'],
+ [/\bcpu\b|\bcores?\b|\bthreads?\b/i,'powershell','Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors'],
+ [/\bram\b|memory pressure|physical memory/i,'powershell','Get-CimInstance Win32_PhysicalMemory | Select-Object Capacity,Speed'],
  [/smart|ssd|hdd|disk health/i,'powershell','Get-PhysicalDisk | Select-Object FriendlyName,HealthStatus,Size'],
  [/driver|device manager/i,'powershell','Get-PnpDevice -PresentOnly | Select-Object Status,Class,FriendlyName'],
  [/vlan/i,'cisco','show vlan brief'],[/trunk/i,'cisco','show interfaces trunk'],
@@ -125,7 +125,7 @@ function extractLabCommand(text){
 function realLabFor({title,principle,evidence,track,module}){
  let shell=null,command=extractLabCommand(evidence)||extractLabCommand(title);
  if(command)shell=/^Get-|^Test-/.test(command)?'powershell':/^show /.test(command)?'cisco':'bash';
- if(!command){const hit=LAB_KEYWORDS.find(([re])=>re.test(title+' '+principle));
+ if(!command){const hit=LAB_KEYWORDS.find(([re])=>re.test(title))||LAB_KEYWORDS.find(([re])=>re.test(principle));
   if(hit)[,shell,command]=hit;}
  if(!command){[shell,command]=LAB_MODULE_FALLBACK[module]||
   (track==='windows'||track==='foundations'?['powershell','Get-Service']:['bash','systemctl status app.service']);}

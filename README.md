@@ -192,11 +192,12 @@ ask first.
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
 
-## Latest fix (v50)
+## Latest fix (v51)
 
-Zero-knowledge student fixes: core path (527 concepts) shown before
-optional practice drills in search, challenge titles no longer spoil
-the missing device, glossary A–Z, courses in numeric order, search
-keeps every typed character with no stale result banner, completion
-rule (quiz + lab) explained, duplicate cheat-sheet ports and the
-stray interview strip on Labs removed.
+Zero-knowledge student blockers: lab commands now match the lesson
+title first (CPU lesson no longer opens an SMB share lab, OSPF/DHCP
+labs fixed), one-tap Core-path-only catalog hiding optional drills,
+clear prerequisite warning before lessons that build on earlier ones,
+official labs badged Free / Free-account / Paid with a free-only
+filter, core-path progress (527 concepts) shown before optional
+drills, and navigation marks the current page.
