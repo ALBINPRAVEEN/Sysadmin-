@@ -264,7 +264,7 @@ for(const g of EXPANSION_GROUPS){
 /* Deeper job / enterprise lessons */
 const JOB=[
  ['SA302','workflow','Major incident: command, comms and post-incident review',14,'Run a multi-team outage like a professional: roles, cadence, evidence, honest updates.',
-  ['Declare severity by impact. Assign incident lead, technical lead and comms owner — one person cannot do all three well.',
+  ['Declare severity by impact. Assign incident lead, technical lead and communications owner as incident scale permits.',
    'Update on a fixed cadence even when the update is "still investigating, next update in 30 minutes". Silence destroys trust.',
    'Freeze unrelated changes during a major incident. Every action is logged with time and owner.',
    'Post-incident review is blameless and specific: timeline, root cause, contributing factors, actions with owners and dates.'],
@@ -282,7 +282,7 @@ const JOB=[
  ['SA202','windows','Entra Conditional Access and MFA in depth',14,'Policy design that protects without locking everyone out.',
   ['Conditional Access evaluates user, device, location and sign-in risk, then allows, blocks, or requires MFA/compliant device.',
    'Report-only mode first: see who would be blocked before enforcing. Exclusions are documented and time-limited.',
-   'Break-glass accounts: excluded from policies, long random passwords, monitored alerts on any use.',
+   'Maintain at least two protected cloud-only emergency access accounts, use independent phishing-resistant authentication, exclude them from lockout-prone policies as appropriate, monitor all use and test regularly.',
    'Phishing-resistant MFA (passkeys/FIDO2) for admins; number-matching push for everyone else.'],
   ['dsregcmd /status','Get-MgAuditLogSignIn -Top 5'],QQ('Before enforcing a new Conditional Access policy, you should…',
    ['Enforce immediately for all users','Run it in report-only and review who would be blocked','Exclude all executives forever','Disable MFA to avoid complaints'],1,
@@ -297,7 +297,7 @@ const JOB=[
    'Non-compliant devices are commonly blocked from mail by policy.'),[1486],'https://learn.microsoft.com/en-us/mem/intune/protect/device-compliance-get-started'],
  ['SA603','windows','Microsoft 365 mail flow and message trace',13,'Prove where a message went: accepted, filtered, delivered, or rejected — with evidence.',
   ['Message trace shows the path and final status. Start there before changing rules.',
-   'SPF, DKIM and DMARC prove sending identity; failures land in junk or get rejected by receivers.',
+   'SPF checks authorized sending hosts, DKIM verifies signed message data, and DMARC evaluates alignment to the visible From domain. Receiver policy determines handling; passing checks does not prove a message is safe.',
    'Transport rules and connectors change flow tenant-wide — scope narrowly, test, and document owner and expiry.',
    'Shared mailboxes are opened via delegation; nobody signs in as the mailbox.'],
   ['Get-MgUser -Top 5','dig example.com MX +short'],QQ('A user says an external email never arrived. First evidence step?',
@@ -313,7 +313,7 @@ const JOB=[
    'Rings limit blast radius while keeping cadence.'),[35],'https://learn.microsoft.com/en-us/windows/deployment/update/windows-update-overview'],
  ['SA302','workflow','ITIL in practice: incident, problem, change, request',12,'The service-management words every enterprise ticket system uses.',
   ['Incident = unplanned interruption. Problem = underlying cause of incidents. Change = controlled modification. Request = standard service ask.',
-   'Emergency change still gets recorded, approved retrospectively and reviewed — speed is not an excuse for no record.',
+   'Emergency changes use an expedited authorization process defined by policy; record the decision, review outcomes and document any permitted exception.',
    'Known-error records stop teams re-diagnosing the same fault every month.',
    'SLA clocks, priority matrices and escalation paths must be visible to the user, not tribal knowledge.'],
   ['hostname','whoami'],QQ('The same printer fault returns monthly. After fixing it again, you should raise…',
@@ -339,7 +339,7 @@ for(const [course,track,title,mins,summary,concepts,goal,quiz,prereq,source] of 
 /* Real scripting course content for SA204 */
 const SCRIPT=[
  ['PowerShell pipeline: filter, sort, export evidence',['Get-Service | Where-Object Status -eq Running','Get-Process | Sort-Object CPU -Descending | Select-Object -First 5'],'Objects flow through the pipeline; Where-Object filters, Sort-Object orders, Select-Object picks properties. Export-Csv writes evidence you can attach to a ticket.'],
- ['PowerShell safety: -WhatIf, errors and transcripts',['Get-Service -Name Spooler','Start-Transcript -Path .\\lab-transcript.txt'],'Cmdlets supporting ShouldProcess preview with -WhatIf. $ErrorActionPreference and try/catch decide failure behaviour. Transcripts prove what ran.'],
+ ['PowerShell safety: -WhatIf, errors and transcripts',['Get-Service -Name Spooler','Start-Transcript -Path .\\lab-transcript.txt'],'Cmdlets supporting ShouldProcess preview with -WhatIf. $ErrorActionPreference and try/catch decide failure behaviour. Transcripts record session input/output within their limitations; treat logs as evidence, not exhaustive proof, and protect sensitive content.'],
  ['Python for sysadmins: files, CSV and JSON',['python3 --version','python3 -c "import csv,json;print(csv,json)"'],'Python reads logs and CSV/JSON exports, transforms them, and writes reports. Use pathlib, context managers and explicit encoding.'],
  ['Bash scripting: loops, tests and exit codes',['bash -n script.sh','echo $?'],'Quote variables, test before acting ([ -f file ]), check exit codes, and use set -euo pipefail carefully in real scripts.'],
  ['Git workflow: branch, commit, review, merge',['git status --short --branch','git log --oneline -5'],'Branch per change, small commits with clear messages, review the diff, merge only after checks pass. Never commit secrets.'],

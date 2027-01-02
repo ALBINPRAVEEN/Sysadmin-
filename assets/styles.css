@@ -569,3 +569,16 @@ select,#scenarioSelect,#diagnosis{max-width:100%;box-sizing:border-box}
 @media(max-width:680px){.welcome h1{font-size:36px}.welcome h1 em{display:inline}.hero-terminal{margin:0}.today-focus{padding:12px}.lesson-extra,.page-guide-more{padding:10px}.storage-warning{bottom:80px}}
 
 .feedback-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:16rem;overflow:auto;font-size:.9rem;padding:12px;border:1px solid var(--line);border-radius:8px}
+
+
+/* Student accessibility: preserve the accent palette with legible button text. */
+body:not(.light) .chip-btn.accent,
+body:not(.light) .track-tabs button.on,
+body:not(.light) .level-filter button.on,
+body:not(.light) .learn-loop b{color:#10131f}
+.play-btn,.brand-mark{background:linear-gradient(135deg,#5143be,#5740b8);color:#fff}
+.skip-link{position:fixed;background:#5143be;color:#fff;z-index:3000}
+.skip-link:focus{left:12px;top:12px}
+#home > footer > .feedback-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;margin:6px 0;white-space:normal}
+#planBox > h2{font-size:1.15rem;margin:0 0 8px}
+.page-guide .guide-col h2{font-size:1rem;margin:0 0 8px}

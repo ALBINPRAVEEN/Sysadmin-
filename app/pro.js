@@ -362,8 +362,8 @@ function installCleanNav(){
   ['#glossarySection','📖 Glossary','words terms meaning'],
   ['#interviewSection','💼 Interviews','jobs questions 8000']];
  nav.innerHTML='<label class="qnav-find"><span aria-hidden="true">⌕</span><input id="qnavFind" type="search" placeholder="Find a section… packet, ticket, cheat" aria-label="Find a section"></label>'+
-  '<div class="qnav-row" role="list">'+links.map(function(l){
-   return '<a role="listitem" href="'+l[0]+'" data-qnav="'+l[0]+'" data-find="'+esc((l[1]+' '+l[2]).toLowerCase())+'">'+l[1]+'</a>'}).join('')+'</div>';
+  '<div class="qnav-row">'+links.map(function(l){
+   return '<a href="'+l[0]+'" data-qnav="'+l[0]+'" data-find="'+esc((l[1]+' '+l[2]).toLowerCase())+'">'+l[1]+'</a>'}).join('')+'</div>';
  if(toggle)nav.appendChild(toggle);
  Array.prototype.forEach.call(nav.querySelectorAll('[data-qnav]'),function(a){
   a.onclick=function(e){e.preventDefault();goTo($(a.dataset.qnav))};});

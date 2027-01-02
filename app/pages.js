@@ -48,7 +48,7 @@ function buildHub(){
  /* page header shown on subpages */
  var head=document.createElement('section');
  head.id='pageHead';head.className='page-head';head.hidden=true;
- head.innerHTML='<button type="button" class="chip-btn" id="pageBack">← Back to home</button><h2 id="pageTitle"></h2><p class="muted" id="pageDesc"></p><p id="searchStatus" class="search-status" role="status" aria-live="polite"></p><div id="pageGuide" class="page-guide"></div>';
+ head.innerHTML='<button type="button" class="chip-btn" id="pageBack">← Back to home</button><h1 id="pageTitle" tabindex="-1"></h1><p class="muted" id="pageDesc"></p><p id="searchStatus" class="search-status" role="status" aria-live="polite"></p><div id="pageGuide" class="page-guide"></div>';
  var nav=$('#quickNav');
  if(nav)nav.after(head);else home.prepend(head);
  $('#pageBack').onclick=function(){showPage('home',true)};
@@ -76,7 +76,7 @@ function applyVisibility(){
   $('#pageTitle').textContent=PAGES[current].label.replace(/^\S+\s/,'');
   $('#pageDesc').textContent=PAGES[current].desc;var ss=$('#searchStatus');if(ss)ss.hidden=current!=='lessons';
   var g=GUIDES[current],gd=$('#pageGuide');
-  if(g&&gd)gd.innerHTML='<details class="page-guide-more"><summary>How to use this section</summary><div class="page-guide-grid"><div class="guide-col"><h3>What you will learn here</h3><ul>'+g.learn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="guide-col"><h3>Best order</h3><ol>'+g.order.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><p class="guide-outcome">🎯 '+esc(g.outcome)+'</p></div></div></details>'+ (PAGES[current].sections.length>1?'<nav class="jump-links" aria-label="Page sections">'+PAGES[current].sections.map(function(id){var t=document.getElementById(id);var h=t&&t.querySelector('h2');return h?'<a href="#'+id+'">'+esc(h.textContent)+'</a>':''}).join('')+'</nav>':'');
+  if(g&&gd)gd.innerHTML='<details class="page-guide-more"><summary>How to use this section</summary><div class="page-guide-grid"><div class="guide-col"><h2>What you will learn here</h2><ul>'+g.learn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div><div class="guide-col"><h2>Best order</h2><ol>'+g.order.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol><p class="guide-outcome">🎯 '+esc(g.outcome)+'</p></div></div></details>'+ (PAGES[current].sections.length>1?'<nav class="jump-links" aria-label="Page sections">'+PAGES[current].sections.map(function(id){var t=document.getElementById(id);var h=t&&t.querySelector('h2');return h?'<a href="#'+id+'">'+esc(h.textContent)+'</a>':''}).join('')+'</nav>':'');
  }
  if(!home.hidden)document.title=current==='home'?'Sysadmin Academy • Learn IT from the ground up':PAGES[current].title+' • Sysadmin Academy';
  /* quick nav active state */
@@ -167,6 +167,9 @@ function init(){
   ['.topbar','#quickNav'].forEach(function(sel){var el=document.querySelector(sel);if(el)ro.observe(el)});}
  window.addEventListener('resize',measureSticky);
  ensureIds();buildHub();installPageNav();
+ var skip=$('#skipLink');if(skip)skip.addEventListener('click',function(e){
+  e.preventDefault();var target=$('#home').hidden?$('#main'):$('#home');if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'})}
+ });
  var si=$('#searchInput');
  if(si&&!si.dataset.pages){si.dataset.pages='1';
   si.addEventListener('input',function(){

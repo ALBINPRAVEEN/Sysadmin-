@@ -1,0 +1,35 @@
+name: Academy student and reference review
+on:
+  pull_request:
+    paths:
+      - 'tests/student-audit.mjs'
+      - 'tests/reference-audit.mjs'
+      - '.github/workflows/student-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: academy-student-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-references:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/validate.mjs --export-review
+      - run: node tests/reference-audit.mjs
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.57.0 axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/student-audit.mjs

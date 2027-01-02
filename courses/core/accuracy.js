@@ -117,3 +117,43 @@ const QUIZ_FIX={45:{opts:['No — a VM shares the host operating system like a c
 75:{opts:['Yes — DNSSEC encrypts every query','No — DNSSEC proves answers are authentic; it does not hide the names queried','Yes — but only for A records','No — DNSSEC hides names but not answers'],a:1},
 76:{opts:['No — private applications should reach it privately, without a public IP','Yes — every database needs a public IP','Only if it uses TLS','Yes — otherwise backups cannot run'],a:0}};
 for(const [id,fix] of Object.entries(QUIZ_FIX)){LESSONS[id].quiz.opts=fix.opts;LESSONS[id].quiz.a=fix.a}
+
+// Student editorial review: distinguish examples, guarantees and observations.
+idea(7,1,'For ordinary IPv4 subnets (/30 or shorter), the network address has host bits zero; the directed broadcast has host bits one. /31 point-to-point links and /32 host routes are exceptions.');
+idea(7,2,'VLSM: allocate the largest needs first, using aligned blocks. Explicitly check each range for overlap and reserve space for growth.');
+LESSONS[7].source='https://www.rfc-editor.org/rfc/rfc3021';
+revise(12,{summary:'Routing picks paths. NAT translates addresses; PAT can let several clients share a public IPv4 address. An encrypted VPN can protect traffic over an untrusted network.'});
+idea(12,1,'NAT translates IP addresses. PAT (also called NAPT) can translate transport ports and tracks mappings.');
+stepText(12,1,'In this PAT example the router translates the source to a public address and records a transport-port mapping.');
+idea(13,2,'TCP endpoints advertise their own maximum segment size (MSS) during connection setup. 1460 bytes is a common IPv4 example for a 1500-byte MTU and 20-byte IP and TCP headers.');
+revise(15,{summary:'PAT lets multiple internal connections share a public IPv4 address by tracking transport mappings. Inspect the actual translation table before drawing conclusions.'});
+correctQuiz(15,'How does PAT match replies to internal sessions?','By tracking protocol and the relevant address/port tuples','A translated port can be shared across different destinations on some NATs. The mapping must distinguish replies unambiguously.');
+LESSONS[15].source='https://www.rfc-editor.org/rfc/rfc7857';
+stepText(15,3,'The router matches the response to the recorded protocol and address/port mapping and rewrites the destination to 192.168.1.42:51514.');
+idea(17,1,'STP elects a root bridge and selects loop-free forwarding paths. Other ports may be blocking or discarding, depending on port role and protocol.');
+stepText(17,2,'A redundant Layer 2 path could create a loop. STP selects a loop-free topology; the alternate port in this example is discarding.');
+stepText(17,3,'Two 1 Gbit/s members can provide up to 2 Gbit/s aggregate capacity in one direction across multiple flows; an individual flow is generally limited to one member.');
+correctQuiz(19,'A capture shows repeated SYNs but no SYN-ACK or RST. What can you conclude?','The handshake is not completing; compare capture points and reachability','Filtering, packet loss, host availability and an asymmetric or failed return path are possible. These packets alone do not establish the cause.');
+stepText(19,5,'Repeat the same test after the fix; compare handshake success, retransmissions, latency and application behaviour. Attach the relevant evidence to the ticket.');
+idea(22,1,'A certificate binds a subject identity to a public key through an issuer signature. The TLS handshake demonstrates possession of the corresponding private key; the client must verify trust and identity.');
+correctQuiz(22,'What does a valid TLS server certificate provide when verified against a trusted issuer and expected name?','A trusted binding between the server identity and public key','The certificate binds identity to a key. CertificateVerify in TLS 1.3 demonstrates possession of the associated private key; neither proves a website is harmless.');
+stepText(22,4,'The handshake authenticates the server with proof of key possession and derives session keys; HTTP application data is then protected by TLS.');
+idea(23,1,'EDR monitors endpoint activity and may use behaviour, signatures and other telemetry. Detection and response depend on configuration and coverage.');
+correctQuiz(23,'What is still unknown if a backup has never been test-restored?','Whether it can be restored successfully within recovery objectives','A successful backup job is useful evidence, but only a representative restore can verify recoverability and elapsed recovery time.');
+revise(24,{summary:'Zero Trust means no implicit trust based on location. Access decisions use identity, device state, resource and risk signals according to the configured policy.'});
+idea(24,1,'Configured Conditional Access can use device compliance as a requirement for selected resources; enforcement is policy dependent.');
+correctQuiz(24,'What is a core Zero Trust principle?','Grant resource access explicitly based on evaluated policy and context','Trust is not inherited simply from network location. Evaluate access for the relevant session/resource and reassess when supported and appropriate.');
+revise(25,{summary:'Investigate suspected incidents using the response plan. Coordinate containment, evidence preservation, eradication and verified recovery according to impact and safety.'});
+correctQuiz(25,'A confirmed compromised endpoint poses an active risk. What should the response team prioritize?','Coordinate containment and preserve evidence using the response plan','Containment must account for safety, critical services, scope and evidence. Do not reimage or destroy volatile evidence prematurely.');
+revise(26,{summary:'Linux represents files, devices and many resources through a filesystem interface. Use a shell to navigate, inspect and automate tasks locally or remotely.'});
+revise(28,{summary:'systemd manages units on many Linux distributions. Inspect status, service logs and dependencies to investigate failures.'});
+stepText(28,3,'Use available logs and status as evidence; investigate dependencies or additional logs if the root cause is not yet clear.');
+stepText(28,4,'Restart=on-failure can restart eligible failed processes, subject to restart limits and unit configuration.');
+correctQuiz(28,'Which read-only checks are useful first for a failed systemd service?','systemctl status + journalctl','These show unit state and available journal messages. Additional logs or dependency checks may be needed.');
+idea(29,0,'apt and dnf resolve dependencies and verify repository or package integrity according to their configured trust and signature policies.');
+idea(30,0,'Use protected SSH keys and verify server host keys. MFA or hardware-backed keys can add protection where supported.');
+idea(30,1,'Confirm a second working login and documented recovery access before changing root, password or keyboard-interactive authentication policy.');
+correctQuiz(30,'What is a strong starting point when hardening SSH on a managed server?','Use protected keys and restrict direct root access after testing recovery','Requirements differ. Test key-based access, host-key verification, effective policy and a recovery path before disabling other login methods; consider MFA.');
+revise(35,{summary:'Synchronize supported identities to Microsoft Entra ID, choose an appropriate sign-in method, and configure Conditional Access for the resources and identities it should protect.'});
+stepText(47,1,'Ordinary Linux containers share a kernel with their Linux host or VM. Other isolation modes, such as Hyper-V isolation on Windows, may use a separate kernel.');
+LESSONS[49].quiz.why='Verified fencing or an equivalent single-writer mechanism is required. Quorum can help determine which node may operate, but does not alone guarantee the old writer is stopped.';
