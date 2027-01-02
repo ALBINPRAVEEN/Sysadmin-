@@ -474,4 +474,56 @@
  zeroLeakage();setInterval(zeroLeakage,2500);
  window.addEventListener('hashchange',()=>setTimeout(zeroLeakage,200));
 
+
+ /* 36. v58 Zero gating: home, lesson top, roadmap, courses, lessons, practice */
+ function zeroGating(){
+  if(!zeroOn())return;
+  /* Home: no unexplained terminal jargon beside the beginner pitch; one dominant action */
+  const term=$('.hero-terminal');
+  if(term&&!$('#zeroHeroNote')){
+   term.style.display='none';
+   const d=document.createElement('div');d.id='zeroHeroNote';d.className='hero-terminal';
+   d.innerHTML='<p><b>🌱 Your first 10 minutes</b></p><p>1. Open Lesson 1.<br>2. Read the plain-English explanation.<br>3. Watch the slow animation.<br>4. Type 3 safe commands in the pretend terminal inside the lesson.<br>5. Answer 1 question. Done.</p><p class="muted">No installation. No account. Nothing can break.</p>';
+   term.after(d);
+  }
+  ['fullTimeStart'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});
+  const progBtn=$('#programBtn');if(progBtn&&!/later/i.test(progBtn.textContent))progBtn.textContent='Courses (later)';
+  const browseBtn=$('#browseBtn');if(browseBtn&&!/later/i.test(browseBtn.textContent))browseBtn.textContent='Find a lesson (later)';
+  /* Lesson top: one clear job, optional stuff is later */
+  const lessonTitle=$('#lessonTitle');
+  if(lessonTitle&&!$('#zeroLessonTop')){
+   const p=document.createElement('p');p.id='zeroLessonTop';p.className='muted beginner-gate';
+   p.innerHTML='🌱 <b>Zero mode:</b> only this lesson matters now — read, watch, safe lab, 1 quick check. Anything marked optional/later can be skipped.';
+   lessonTitle.after(p);
+  }
+  /* Roadmap overlay: you-are-here framing, rest collapsed */
+  const rb=$('#roadmapBody');
+  if(rb&&rb.children.length&&!$('#zeroRoadmapNote')){
+   const p=document.createElement('p');p.id='zeroRoadmapNote';p.className='muted beginner-gate';
+   p.innerHTML='🌱 <b>You are here: SA101, Lesson 1.</b> Ignore every other course below for now — this map is for later, not homework.';
+   rb.prepend(p);
+   rb.querySelectorAll('details.road-track').forEach(d=>{if(d.dataset.course!=='SA101')d.open=false;});
+  }
+  /* Courses: SA101 card visibly selected, certs folded (applyZero), no CCNA preselect text */
+  $$('#courseGrid .course-card').forEach(c=>{
+   const on=c.dataset.course==='SA101';
+   c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on));
+  });
+  /* Lessons: drills OFF by default + Continue button */
+  const co=$('#coreOnlyBtn');
+  if(co){co.setAttribute('aria-pressed','true');co.textContent='Show optional drills too';}
+  $$('#catalog .catalog-item').forEach(el=>{if(/practice drill/i.test(el.textContent)&&!($('#catalogSearch')?.value||'').trim())el.style.display='none';});
+  const catSec=$('#catalogSection');
+  if(catSec&&!$('#zeroContinueBtn')){
+   const a=document.createElement('a');a.id='zeroContinueBtn';a.className='play-btn';a.href='#lesson/41';
+   a.textContent='▶ Continue: Lesson 1 (SA101 core path)';
+   const banner=$('#zeroLessonsBanner');if(banner)banner.after(a);else catSec.prepend(a);
+  }
+  /* Practice: Troubleshooting Lab folded like every other later tool */
+  foldSection($('#practiceSection'),'🌱 Later: Troubleshooting Lab — after SA101. Nothing is locked; tap to look.');
+ }
+ zeroGating();setInterval(zeroGating,2500);
+ window.addEventListener('hashchange',()=>setTimeout(zeroGating,200));
+ const rBtn=$('#roadmapBtn');if(rBtn)rBtn.addEventListener('click',()=>setTimeout(zeroGating,100));
+
 })();

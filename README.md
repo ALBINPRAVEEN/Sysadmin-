@@ -191,6 +191,6 @@ ask first.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,527 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest fix (v57)
+## Latest fix (v58)
 
-Zero-mode leakage fixed on Courses, Lessons and Practice: SA101 is always the default course in Zero mode (no inherited SA102), the 140-week plan and full roadmap are folded away, Lessons defaults to the core path with optional drills hidden and an honest count, and Practice gives no weak-topic verdict before a few SA101 lessons are done. Nothing is locked — tap to open anything.
+Zero-mode gating finished: Home hides the unexplained terminal panel behind a plain “first 10 minutes” card with one dominant start action, every lesson top says only this lesson matters now, the Roadmap overlay opens with “You are here: SA101, Lesson 1”, Courses visibly selects SA101, Lessons defaults to core-only with drills off plus a Continue button, and the Practice Troubleshooting Lab is folded away until after SA101. Nothing is locked — tap to open anything.
