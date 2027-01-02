@@ -10,6 +10,24 @@ let browser;
 try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
+ // Public SEO pages render all content without JavaScript, including on a phone.
+ const publicContext=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false,serviceWorkers:'block'});
+ const publicPage=await publicContext.newPage();
+ const sitemap=await readFile('sitemap.xml','utf8');
+ const publicUrls=[...sitemap.matchAll(/<loc>https:\/\/sysadmin\.albinpraveen\.com(\/(?:learn|guides)\/[^<]*)<\/loc>/g)].map(m=>m[1]);
+ assert.equal(publicUrls.length,48);
+ for(const route of publicUrls){
+  const resp=await publicPage.goto(base+route);
+  assert.equal(resp.status(),200,route);assert.equal(await publicPage.locator('h1').count(),1,route);
+  assert.equal(await publicPage.locator('h1').isVisible(),true,route);
+  assert.equal(await publicPage.locator('link[rel=canonical]').getAttribute('href'),'https://sysadmin.albinpraveen.com'+route);
+  assert.ok(await publicPage.locator('main').evaluate(el=>el.innerText.length>200),route);
+  assert.ok(await publicPage.locator('body').evaluate(el=>el.scrollWidth<=window.innerWidth+1),route+' horizontal overflow');
+ }
+ await publicPage.goto(base+'/guides/computer-basics/');
+ assert.equal(await publicPage.locator('a.cta').getAttribute('href'),'/#lesson/41');
+ await publicContext.close();
+ console.log('PASS: all 48 new public pages render without JavaScript on mobile, with correct canonicals and valid lesson links.');
  // Slow first-load regression: hold the app and final routing scripts before their execution.
  for(const [hash,destination] of [['','home'],['#page/courses','courses'],['#lesson/41','lesson']]){
   const fresh=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});

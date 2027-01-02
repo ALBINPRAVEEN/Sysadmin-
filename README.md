@@ -201,7 +201,11 @@ and are not covered by this licence.
 | Course order | 22 courses | `courses/college.js` (order, prerequisites) + `app/v20-data.js` (interleaving) |
 | Diagrams | 1,558 | `diagrams/concepts.js` + `diagrams/diagram-devices.js` |
 
-## Latest development (v70)
+## Latest development (v71)
+
+Search-friendly public course outlines (22) and study guides (24) render real curriculum content without JavaScript. The 55-URL sitemap includes both public catalogs, six legacy track pages, and the academy. Run `node scripts/build-seo.mjs` after editing curriculum data; CI checks generated pages, canonical URLs and internal links. The existing interactive routes and student storage are unchanged.
+
+## v70
 
 Initial navigation now keeps the home and lesson surfaces hidden until the requested route is ready; direct links, fresh visits, and slow loads show a neutral loading state rather than flashing the wrong page.
 
