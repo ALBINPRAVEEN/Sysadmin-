@@ -313,24 +313,6 @@ function render(){
 }
 
 
-/* Phone: minimize ALL sticky top bars while scrolling down, restore on scroll up */
-function installScrollMin(){
- if(document.body.dataset.scrollMin)return;document.body.dataset.scrollMin='1';
- var lastY=window.scrollY,ticking=false;
- function update(){
-  ticking=false;
-  var y=window.scrollY,dy=y-lastY;
-  if(window.innerWidth<=760){
-   if(y>140&&dy>6)document.body.classList.add('sticky-min');
-   else if(y<80||dy<-6)document.body.classList.remove('sticky-min');
-  }else document.body.classList.remove('sticky-min');
-  lastY=y;
- }
- window.addEventListener('scroll',function(){
-  if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
- window.addEventListener('resize',update);
-}
-
 /* Clean navigation: one-row sticky finder for every section + card jumps */
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function goTo(el){
@@ -405,7 +387,7 @@ function installCleanNav(){
  }
 }
 
-function init(){installHeaderMin();installScrollMin();if(!$('#pro-tools'))render();installCleanNav();setTimeout(installCleanNav,400)}
+function init(){installHeaderMin();if(!$('#pro-tools'))render();installCleanNav();setTimeout(installCleanNav,400)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50)});else setTimeout(init,50);
 })();
 
