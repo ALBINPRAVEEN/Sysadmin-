@@ -177,8 +177,15 @@ are linked to, not copied. Vendor, product and certification names (for
 example Microsoft, Cisco, CompTIA, ITIL) are trademarks of their
 respective owners and are used only to identify the technologies taught.
 Sysadmin Academy is not affiliated with or endorsed by any vendor or
-certification body. No licence is granted to reuse the site content;
-ask first.
+certification body.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2027 Albin Praveen. You may
+use, copy, modify and distribute this project, including commercially,
+as long as the copyright and licence notices are kept. The vendor
+trademarks named above remain the property of their respective owners
+and are not covered by this licence.
 
 <div align="center">
 
